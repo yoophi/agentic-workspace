@@ -8,7 +8,7 @@
 
 ## Technical Context
 
-**Language/Version**: 기존 Rust workspace edition2024, TypeScript 기존 toolchain.
+**Language/Version**: 대상 workbench-core Rust edition2021 (다른 workspace crate와 구분), TypeScript 기존 toolchain.
 **Primary Dependencies**: 기존 serde/serde_json/rusqlite/hash crate 재사용 후보. archive 압축/새 dependency 없이 strict uncompressed framing을 우선 검토한다.
 **Storage**: server6JSON+workbench/ledger.sqlite, desktop3JSON. 기존 SQLite v3 publication/outbox를 복사 검증하되 containment 완료로 해석하지 않는다.
 **Testing**: pure parser/manifest fixture, read-only immutable DB 검사, temp staging/reopen fault tests, 실제 maintenance barrier 및 macOS release restore는 gate 뒤 별도 검증.
