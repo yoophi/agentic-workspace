@@ -94,3 +94,7 @@ job `review-mum8fbjo-to2qky`, thread `01a0eb9f-6bf5-7ee3-b015-90e28ba330a4`, bas
 ### MF1 수정 OCR delegate (Codex 선행)
 
 base `cfe7a19`/head `d7cf5ef`, 자동 total5/reviewable2 Rust/excluded3 Markdown, host 전체5/5 실제 검토/skipped0. 결과 `aw-046-diagnostic-ocr-host-review.json`, verdict approve/findings0. global key64/value128은 기존 유효 format1 string 길이를 허용하며 original strict typed grammar·byte limit·동일 heap budgets를 유지한다. escaped preflight scratch의 비용을 0이라고 주장하지 않고 실제 peak를 보존한다. 다음 Codex는 실제 바뀐 parser code를 확인하며 이전 리뷰와 합쳐 final22 diff 전체 coverage를 판정한다.
+
+### MF1 반영 뒤 Codex --wait / source 합집합
+
+job `review-mum8qc2n-2gq88b`, thread `01a0eba7-42cf-7a71-8d25-5ddd686b4540`, base `cfe7a19`/head `db86da6`, result `/private/tmp/aw-046-diagnostic-codex-review.md`, CLI exit0. 실제5파일(2 Rust/3 Markdown) 검토, verdict **approve**, material findings0, MF1 reproduced cases 해결 확인. previous22 승인 source 중 현재 바뀐 Rust는 backup_manifest.rs/backup_memory.rs 두 파일뿐임을 직접 git diff로 확인했다. 나머지 source는 동일하므로 이전22 coverage와 최신5 review의 합집합이 final22를 덮는다. Markdown3은 수동 검토이며 자동 OCR 통계로 과장하지 않는다. 이 review는 partial foundation 승인이고 T008/production/merge gate는 그대로 PENDING이다. 다음 exact HEAD8단계 gate를 수행한다.
