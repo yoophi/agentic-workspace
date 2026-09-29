@@ -145,3 +145,10 @@ scalar/reference 최신 `cargo clippy -p workbench-core --all-targets -- -D warn
 ### Scalar/reference OCR delegate (Codex 선행)
 
 base06fad47/head df6a830, automatic total6/reviewable3 Rust/excluded3 Markdown, host manual6/6/skipped0. `/private/tmp/aw-046-shape-ocr-{preview,rules,host-review}.json`, verdict approve/findings0. 실제 변경3 source/test와3문서를 검토해 iterative graph의 ID 존재/중복 선행·no recursion·indegree 일관성·정상 별개 generation 방향, read-only constant SQL의 NULL/type/JSON shape·기존 SF2 오류분류 및 미래 typed result/projection 미완료 경계를 확인했다. 이 승인과 이전9파일 최신 source 범위의 합집합은 owned/nested checkpoint를 덮되 새 schema_verifier/두 regression test는 후속 Codex에서 최종 확인한다.
+
+
+### Scalar/reference Codex --wait 및 실제 지적 판별
+
+job `review-muma468k-e4c4s5`, thread `01a0ebca-bd4b-79f2-8254-ad28768b60b8`, base06fad47/head d4368db(source df6a830), result `/private/tmp/aw-046-shape-codex-review.md`/`.exit`, actual CLI exit0. supplied diff 전체6/6(3 Rust/3 Markdown) 검토, 원 verdict **needs-attention**, Medium1을 보존한다. read-only source 추가 조회 tool이 제한돼 원 함수의 변경되지 않은 선행 predicate를 보지 못한 검토였다. 결과를 approve로 덮어쓰지 않는다.
+
+C-S1: “음수 contract_revision 통과”는 **오탐**이다. 새 upper-bound predicate 이전 `invalid_rows`가 이미 `contract_revision IS NULL OR contract_revision < 1`을 거절한다(schema_verifier.rs). 원본 그대로 actual complete path를 실행한 `contract_revision_lower_and_upper_bounds_use_the_complete_validation_path`에서 -1/0/4294967296 모두 InvalidDatabase, 1/4294967295는 성공 및 directory byte 불변을 확인했다. `aw-046-contract-bound-finding.log`/`.exit` schema11pass/0fail/0filtered exit0. production/validator code는 수정하지 않았고 이 경계 시험만 추가했다. 유효 지적0/오탐1/미판정0이며 T008 partial/7of31·045 gate는 유지한다. 단순 green gate로 기각한 것이 아니라 기존 predicate+5구체 입력으로 판별했다. 추가 시험과 판정 문서의 순차 리뷰는 별도 수행한다.

@@ -321,3 +321,42 @@ fn sqlite_scalar_types_and_json_results_are_validated_without_mutation() {
         assert_eq!(directory_bytes(dir.path()),before);
     }
 }
+
+#[test]
+fn contract_revision_lower_and_upper_bounds_use_the_complete_validation_path() {
+    // Codex looked at the new upper-bound predicate; the pre-existing state
+    // predicate already rejects revisions < 1. Exercise the complete path.
+    for revision in [-1_i64, 0, 4_294_967_296] {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("fixture.sqlite");
+        ledger(&path, 3);
+        let db = Connection::open(&path).unwrap();
+        db.execute(
+            "UPDATE operation_ledger SET contract_revision=?1",
+            [revision],
+        )
+        .unwrap();
+        db.close().unwrap();
+        let before = directory_bytes(dir.path());
+        assert_eq!(
+            inspect_ledger_fixture(&path, 3).unwrap_err(),
+            FixtureFailure::InvalidDatabase
+        );
+        assert_eq!(directory_bytes(dir.path()), before);
+    }
+    for revision in [1_i64, 4_294_967_295] {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("fixture.sqlite");
+        ledger(&path, 3);
+        let db = Connection::open(&path).unwrap();
+        db.execute(
+            "UPDATE operation_ledger SET contract_revision=?1",
+            [revision],
+        )
+        .unwrap();
+        db.close().unwrap();
+        let before = directory_bytes(dir.path());
+        inspect_ledger_fixture(&path, 3).unwrap();
+        assert_eq!(directory_bytes(dir.path()), before);
+    }
+}

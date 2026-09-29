@@ -53,3 +53,6 @@ T008 owned checkpoint strict Clippy `cargo clippy -p workbench-core --all-target
 `aw-046-reference-dag-red.log`6pass/1fail exit101, `aw-046-sql-shape-red.log` nested7pass/schema9pass1fail exit101을 보존했다. 이후 affected4 harness의 `aw-046-shape-dag-green.log`/`.exit`는 nested7/schema10/owned4/binding3 =24pass/0fail/0ignored/0filtered exit0다. unchanged inventory/manifest/archive/memory22개는 직전43 targeted 성공과 코드 동일하므로 반복하지 않는다. 현재 core targeted의 최종 서로 다른 시험 coverage는46개이고 이전 native3까지 합집합49개이며 전체 workspace fresh 수량으로 표현하지 않는다. 기존 exact8bc9ddd8gate 및 각 source checkpoint를 보존한다. 이번 strict Clippy 결과와 순차 리뷰는 실제 종료 후 기록한다.
 
 scalar/reference 최신 `cargo clippy -p workbench-core --all-targets -- -D warnings`도 actual exit0(`aw-046-shape-dag-clippy.log`/`.exit`)이다.
+
+
+Codex C-S1 음수 contract revision 지적은 기존 선행 `<1` predicate와5경계 입력(-1,0,u32MAX+1 거절;1,u32MAX 허용)의 실제 complete-path 시험으로 오탐 판정했다. validator code 변경 없음. `aw-046-contract-bound-finding.log`/`.exit` schema11pass/0fail/0filtered exit0, fixture directory 불변. 새 시험까지 현재 독립 core coverage47개, 이전 native3 포함 합집합50개이며 전체 gate 수량으로 주장하지 않는다. 후속 순차 리뷰/Clippy는 실제 종료 결과를 따로 기록한다.
