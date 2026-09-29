@@ -228,3 +228,8 @@ C-L1 ‘Publication attempt ID can pass inspection with an unreadable SQLite typ
 `aw-046-ledger-results-red.log`/`.exit` actual101:3개 모두 실패하여 old checker의 wrong typed DTO/fault/state 승인 경로를 재현했다. 반영 뒤 `aw-046-ledger-results-green.log`/`.exit`3harness22pass/0fail/0filtered actual0. `aw-046-settings-policy-red.log`/`.exit` actual101은 새 report API 미구현 compile 실패이며 기능 assertion red/통과로 세지 않는다.
 
 최종 `/private/tmp/aw-046-results-settings-targeted.log`/`.exit`8harness57pass/0fail/0ignored/0filtered actual0: ledgercontract8/results3/nested7/graph12/owned8/binding3/schema11/settings5. strict all-target Clippy actual0(`aw-046-results-settings-clippy.log`/`.exit`), default `cargo check -p workbench-core --lib --no-default-features` actual0(`aw-046-results-settings-default-check.log`/`.exit`). core targeted 서로 다른79/기존 native3 합집합82는 fresh workspace gate 수량이 아니다. exact8bc9ddd 전체8gate 증거는 이전 코드로 보존하며 새 코드 전체 gate로 표현하지 않는다. 다음 OCR→Codex는 이 cohesive diff와 C-L1 오탐 회귀/원 verdict 보존을 함께 검토한다.
+
+
+### Typed result/settings cohesive OCR delegate
+
+base ded55d4/head8d20924, automatic total13/reviewable9 Rust reviewed9/9/excluded4 Markdown unsupported_ext。 host manual13/13·skipped0·findings0·approve와 automatic 분류를 구분한다. Git union13/중복0 정확 일치. `/private/tmp/aw-046-results-settings-ocr-{preview,rules,host-review}.json`. full validator의 unchanged 선행 <1/typeof guard, 원 SQLite complete/fail/reconcile/apply_row, 원 Durable registry/output/fault DTO, 원 normalizer/effective_profiles 및 app-global selector를 대조했다. typed shape와 모든 result의 미완료 projection/replay 수량, immutable settings evidence와 actual catalog/launch 미입증 경계, C-L1 원 verdict/오탐 회귀 및 T008 partial을 확인했다. 이어 동일 source에서 Codex --wait를 실행하며 변경 diff13개와 관련 원 전체 함수/validator/helpers/DTO를 literal source context로 직접 제공한다.
