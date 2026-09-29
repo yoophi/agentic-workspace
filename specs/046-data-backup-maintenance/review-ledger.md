@@ -140,3 +140,8 @@ owned-image 공식 리뷰 완료 후 동일 T008의 독립 pure fixture 작업�
 수정 후 `aw-046-shape-dag-green.log`/`.exit`는 nested7/schema10/owned4/binding3 =24pass/0fail/0filtered/exit0. self parent/dependency/previous/successor와 두 task dependency cycle을 거절하면서 정상 bidirectional generation history 및 앞선 retained notification/input-response/historical run 검증을 유지했다. SQL9 mutation fixture는 NULL key, fractional contract/revision, invalid/missing result, negative aggregate revision, fractional schema version, unsupported publication state/invalid publication result를 실제 검사했고 source directory byte 불변을 확인했다. typed operation/result schema·full DDL/projection admission은 여전히 미완료이며 task7/31·T008 partial·045 T010 PENDING/T016 prohibition을 유지한다. 이번 code 변경의 순차 OCR→Codex를 수행한다.
 
 scalar/reference 최신 `cargo clippy -p workbench-core --all-targets -- -D warnings`도 actual exit0(`aw-046-shape-dag-clippy.log`/`.exit`)이다.
+
+
+### Scalar/reference OCR delegate (Codex 선행)
+
+base06fad47/head df6a830, automatic total6/reviewable3 Rust/excluded3 Markdown, host manual6/6/skipped0. `/private/tmp/aw-046-shape-ocr-{preview,rules,host-review}.json`, verdict approve/findings0. 실제 변경3 source/test와3문서를 검토해 iterative graph의 ID 존재/중복 선행·no recursion·indegree 일관성·정상 별개 generation 방향, read-only constant SQL의 NULL/type/JSON shape·기존 SF2 오류분류 및 미래 typed result/projection 미완료 경계를 확인했다. 이 승인과 이전9파일 최신 source 범위의 합집합은 owned/nested checkpoint를 덮되 새 schema_verifier/두 regression test는 후속 Codex에서 최종 확인한다.
