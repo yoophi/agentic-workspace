@@ -47,7 +47,7 @@ cargo test -p process-supervisor --test platform_feasibility -- --nocapture
 
 ### macOS 배포 prerequisite probe
 
-`scripts/check-macos-endpoint-security-feasibility.sh`는 C fixture를 SDK와 `-lEndpointSecurity`로 link하고, `SYSX`/`com.apple.system-extension.endpoint-security` bundle shape를 만들고, plist와 ad-hoc signature를 검증한다. 2026-09-29 로컬 실행은 ordinary process에서 `ES_NEW_CLIENT_RESULT_ERR_NOT_PRIVILEGED`, SDK link/bundle/ad-hoc 검증 성공, code-signing identity 2개, Endpoint Security entitlement를 가진 provisioning profile 0개를 기록했다. 따라서 runtime API 존재와 배포 권한을 분리한다. ad-hoc 서명은 Apple 승인 entitlement, matching Developer ID/profile, `/Applications` 설치, 사용자 system extension 승인, Full Disk Access를 대신하지 않으며 activation/event/crash 시험은 수행하지 않았다. actual CI 결과는 아래 exact-HEAD 기록에 추가한다.
+`scripts/check-macos-endpoint-security-feasibility.sh`는 C fixture를 SDK와 `-lEndpointSecurity`로 link하고, `SYSX`/`com.apple.system-extension.endpoint-security` bundle shape를 만들고, plist와 ad-hoc signature를 검증한다. 2026-09-29 로컬 실행은 ordinary process에서 `ES_NEW_CLIENT_RESULT_ERR_NOT_PRIVILEGED`, SDK link/bundle/ad-hoc 검증 성공, code-signing identity 2개, Endpoint Security entitlement를 가진 provisioning profile 0개를 기록했다. actual CI의 passwordless-root 재실행은 privilege 단계 다음의 `ES_NEW_CLIENT_RESULT_ERR_NOT_ENTITLED`까지 도달했다. 따라서 runtime API 존재와 배포 권한을 분리한다. ad-hoc 서명은 Apple 승인 entitlement, matching Developer ID/profile, `/Applications` 설치, 사용자 system extension 승인, Full Disk Access를 대신하지 않으며 activation/event/crash 시험은 수행하지 않았다.
 
 `EscapedPidCleanup`은 시험 잔여물 정리용이다. fixture가 기록한 최초 `ProcessStartIdentity`와 signal 직전 identity 전체를 비교하지만, 비교와 `kill(pid)`는 원자적이지 않다. 이 guard의 성공을 production feasibility 근거로 세지 않는다.
 
@@ -71,6 +71,7 @@ cargo test -p process-supervisor --test platform_feasibility -- --nocapture
 - run `36507261720`, exact HEAD `4e2b3f927d7fd57d961085162d13adb7b8753e79`, Windows job `109211378930`: Windows feasibility 3 passed, exit 0. owner kill 오류 없음, owner/direct/descendant process handle의 5초 bounded wait가 모두 완료됐다. 전체 run도 success다.
 - run `36508048667`, exact HEAD `278232ca286f3822c962c0511474c13272c53350`, Linux job `109213830925`: 일반 runner suite 9 passed/1 delegated test ignored 뒤, 별도 `systemd-run` `Delegate=yes` service에서 ignored test를 명시 실행해 1 passed/0 ignored, exit 0. `clone3(CLONE_INTO_CGROUP)`, env-clear descendant membership, `cgroup.kill`, `populated 0`을 관측했다. 세 feasibility jobs는 success다.
 - 같은 `278232c` run의 validate는 변경 범위와 무관한 `markdown-annotation-react` 2,000-block CPU budget이 2,337.075ms로 2,000ms를 초과해 exit 1이었다. 해당 package diff는 없고 직전 exact `4e2b3f9` 전체 run은 success다. threshold/skip은 바꾸지 않으며 다음 exact-HEAD run으로 재검증한다.
+- run `36508483949`, exact HEAD `a5e51d699875112a5c6ab7a605b19e77fe3fd094`, macOS job `109215175426`: process-supervisor unit 6, platform 10, inventory 2 passed; Endpoint Security SDK link/bundle/ad-hoc 검증 성공. ordinary result는 `not_privileged`, root result는 `not_entitled`, CI signing identity/profile은 0/0, job exit 0이다. 이 성공은 권한 blocker를 정확히 관측했다는 의미이며 containment PASS가 아니다.
 
 0-test fixture binary harness는 compile 확인일 뿐 위 passed 수에 합산하지 않는다. 이 matrix 성공은 spike가 관측과 실패 경계를 예상대로 기록했다는 의미이며 세 target containment가 모두 성립했다는 뜻이 아니다. run `36429844170`의 전체 validate는 최종 success였지만, 그 결과도 이후 platform 변경의 검증으로 확대하지 않는다.
 
