@@ -368,3 +368,8 @@ Gate4 exact5c64bc9(codeeeee80f)의 complete/8단계0, Rust1171/0/7/0filtered, cl
 - build 설정은 이전 disk recovery와 동일 CARGO_INCREMENTAL=0/dev+test debug0/jobs2. gate4 source/cached package 및 native3 parity 근거와 이번 core 변경 검증을 구분한다.
 
 T008 partial, 실제31 task 중7완료/24잔여다. 목록 수량/Compatible나 fail-closed 정책은 SemanticArchive/RestorableBackup·source omission/provenance·T020/T021/T022 실제 production proof를 대신하지 않는다. 045 T010 PENDING/T016 금지·production freeze/restore gate 그대로. 순차 OCR→Codex 결과는 아래 별도로 기록한다.
+
+
+### Finite reader-policy OCR delegate
+
+basecadfe58→acdf668, 7file(3Rust4Markdown) union은 실제git diff와 일치/중복0.OCR preview 자동reviewable3/excluded4unsupported_ext; host는4Markdown도 직접 검토하여 수동7/7、skipped0、coverage100%. 새material findings0, approve는 이 정적fixture 변경만이며 전체T008/production readiness가 아니다. 원read_all、collection/ACP reader、native canonical 및settings/service 의미를 대조했고 bytes/key/result 불변과 원history/opaque의 서로 다른 분류를 확인했다.artifact `/private/tmp/aw-046-reader-policy/ocr-{preview,rules,host-review}.json`。이후 고정tree에서 Codex --wait를 실행하고 원needs-attention 및production prerequisites는 덮어쓰지 않는다.
