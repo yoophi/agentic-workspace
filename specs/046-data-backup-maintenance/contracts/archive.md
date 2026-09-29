@@ -47,3 +47,9 @@ sink callback은 hash 완료 전 provisional bytes를 받으므로 실패 시 di
 `inspect_ledger_fixture`는 caller-owned closed immutable DB의 selected column names, schema1–3 선언 일치, integrity 및 outbox parent/event identity를 읽기 전용으로 검사한다. DB16MiB/operation rows10000, cache2MiB는 fixture workload 제한이다. `immutable=1` 입력은 WAL/SHM/journal가 없어야 하며 path preflight는 production TOCTOU-safe identity open을 입증하지 않는다. source DB migrate/GC/reconcile 없이 close/reopen/no-file-write fixture를 실행한다. 모든 SQL column type/constraint·operation result/projection/replay 검증을 완료했다고 주장하지 않는다.
 
 두 report는 StructuralArchive digest/동일 immutable payload ownership에 연결되지 않았으며 credential projection도 검증하지 않는다. 따라서 이 단계에서 SemanticArchive/RestorableBackup을 발급하거나 report를 그러한 capability로 암시 전환하지 않는다. T008의 full semantic boundary·payload binding 및 T020/T022의 projection/replay prerequisite를 미완료로 유지한다.
+
+### 추가 immutable payload/native parity 증거
+
+`ImmutableFixturePayloads`는 StructuralArchive와 closed10 `[Option<Box<[u8]>>;10]`의 소유권을 받아 모든 presence/length/SHA256을 재검증한다. read-only slice만 돌려주며 source path/reopen/mutable borrowed bytes를 받지 않는다. caller가 구성하는 메모리와 retained payload 한도는 구분하고 nonzero max_retained_bytes·전체 byte quota를 검사한다. binding 자체는 payload를 복사하지 않는다. 이 타입도 schema/reference/credential projection을 완료했다는 SemanticArchive가 아니다. SQLite schema report를 이 owned image에 연결하는 단계는 미완료다.
+
+AW app의 integration fixture는 실제 native AppearancePreferences/SessionWindowState/WorkspaceLayoutSettings를 읽어 mirror inspector와 shape/default/normalization 결과를 비교한다. 3개 시험은 i8 overflow/정상5step/범위 밖 normalization, flattened x/y/u32 범위와 필수 필드, optional width/map/null 및 알려진 legacy unused field를 포함한다. 실제 repository의 canonical rewrite/recovery·설치본 restore/세대 전환을 입증하는 시험은 아니다.

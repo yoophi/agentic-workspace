@@ -72,3 +72,9 @@ base `88cee36`/head `55c68d9`: 자동 total8/reviewable4 Rust/excluded4 Markdown
 ### SF1/SF2 반영 후 전체 Codex --wait
 
 job `review-mum82c1z-zwnew6`, thread `01a0eb96-2b9b-7ba1-964c-42b405548ff4`, base `8b09a85`/head `f4faaed`, result `/private/tmp/aw-046-schema-codex-review.md`, CLI exit0. 전체18파일(13 Rust/5 Markdown)을 실제 검토했고 verdict **approve**, material findings0, reviewer 시험/쓰기0이다. OCR 최초13 + fixture8의 path 합집합이 실제18 diff와 정확히 일치함을 `aw-046-combined-ocr-coverage.json`에 보존했다(중복 문서3, missing0/skipped0). T008 partial·SemanticArchive/RestorableBackup 미발급·production gate 유지가 정합함을 확인했다. 이것은 전체 backup 출하 승인이 아니며 다음 T008 native parity/payload binding을 계속한다.
+
+## T008 native parity / immutable payload owner checkpoint
+
+원 native type을 app 안의 fixture test에서 재사용하며 core가 app code를 import하지 않는다. `backup_schema_parity.rs` 3 pass/0 fail/0 filtered exit0(`aw-046-native-parity.log`). `ImmutableFixturePayloads` ownership/hash/presence/exact retention quota3 pass/0 fail/0 filtered exit0(`aw-046-binding-green.log`, compile-red101도 보존). core+AW `--tests` strict Clippy exit0(`aw-046-binding-native-clippy.log`). schema/frame/manifest/allocator/native/binding의 현재 targeted 총36은 서로 다른 시험 집합의 합이며 전체 workspace fresh 실행으로 표현하지 않는다.
+
+T008은 계속 미완료다. payload 소유권/hash binding 자체는 추가했지만 file-backed SQLite report를 같은 owned image에 연결하는 것과 full nested/cross-store reference·실제 restore parity·projection/SemanticArchive admission은 남아 있다. 이 타입은 StructuralArchive 이상을 주장하지 않는다. task31 완료7/잔여24(독립1/gated23), parent045 T010 PENDING/T016 금지를 유지한다. 다음 OCR→Codex는 final diff 전체 파일을 실제 검토하고 그 뒤 이 코드의8단계 repository gate를 수행한다. 결과가 green이어도 전체046나 PR merge readiness가 아니다.

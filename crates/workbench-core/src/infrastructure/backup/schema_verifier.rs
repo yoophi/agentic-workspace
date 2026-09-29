@@ -7,6 +7,8 @@ use std::{path::Path, time::Duration};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum FixtureFailure {
+    InvalidLimits,
+    PayloadMismatch,
     Unavailable,
     QuotaExceeded,
     InvalidDatabase,

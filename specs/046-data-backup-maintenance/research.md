@@ -50,3 +50,7 @@ settings save는 DTO를 ledger result_json으로 저장한다. source handler94�
 ## R6 — immutable fixture SQLite 경계
 
 2026-09-29 공식 [SQLite URI](https://www.sqlite.org/uri.html)의 `immutable=1`은 read-only지만 locking/change detection을 생략하며 실제 파일이 바뀌면 잘못된 결과가 가능하다고 설명한다. 따라서 test-hooks 경로에서 caller가 배타적으로 소유하고 닫은 immutable fixture에만 사용하며 live root를 받는 production verifier로 연결하지 않는다. URI path의 `?/#/%`를 포함한 bytes를 percent-encode하고 mode=ro/read-only flag를 같이 쓴다. WAL/SHM/journal가 있는 fixture는 거절한다. [PRAGMA integrity_check](https://www.sqlite.org/pragma.html#pragma_integrity_check)는 구조 검사의 근거이며 모든 application reference/projection·snapshot epoch를 대신하지 않는다. 현재 inspect 결과는 selected schema/reference report일 뿐 SemanticArchive/RestorableBackup이 아니다. Production no-follow/identity-safe immutable handle의 계약은 gated adapter 과제로 유지한다.
+
+### R6 후속 후보 — owned SQLite image
+
+현 file-backed inspector와 immutable payload owner를 연결할 안전한 read-only image 경로는 아직 구현하지 않았다. 기존 로컬 rusqlite0.40.2의 serialize 모듈과 공식 [sqlite3_deserialize](https://www.sqlite.org/c3ref/deserialize.html)를 2026-09-29 조회했다. 공식 API는 WAL image를 그대로 deserialize하면 CANTOPEN이고 byte18/19 rollback-mode materialization 대안을 명시한다. 이 후보는 원본 digest/bytes를 보존하고 typed compatibility·정확한 copied-image 수명/실패 cleanup·SQLite allocation을 검증해야 한다. 이번 변경은 serialize feature/unsafe 코드/원본 header 변이를 추가하지 않았다. file-backed v3 통과를 owned image 검증 통과로 확대하지 않으며 이 미해결을 T008에서 추적한다.
