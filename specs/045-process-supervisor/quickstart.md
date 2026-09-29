@@ -1,5 +1,7 @@
 # Quickstart: ProcessSupervisor 검증
 
+> 현재 적용 범위 (2026-09-29): macOS-only. Linux/Windows 기술·증거는 후속 참고이며 이번 필수 완료/gate 대상이 아니다. macOS 보장 수준과 공통 데이터/출력/생명주기 계약은 유지한다.
+
 ## 전제
 
 - feature 구현 branch의 clean tree
@@ -63,7 +65,7 @@ direct child, grandchild, signal-ignore, env-clear+exec, leader exit, session/gr
 
 ## 6. platform matrix
 
-macOS, Linux, Windows의 실제 CI job에서 [platform-containment.md](./contracts/platform-containment.md) 표를 채운다. 한 target의 결과를 다른 target 근거로 쓰지 않는다.
+이번 필수 target인 macOS 실제 CI/설치본 검증에서 [platform-containment.md](./contracts/platform-containment.md) 표를 채운다. 한 target의 결과를 다른 target 근거로 쓰지 않는다.
 
 production consumer migration 전에 격리된 feasibility spike로 target별 API/권한, nonce 제거 descendant 추적, 재사용 안전 signal handle, keeper death ownership을 입증한다. 입증하지 못한 target은 미완료 blocker로 남기며 group-kill 통과나 다른 target 결과로 대체하지 않는다.
 

@@ -138,3 +138,7 @@ foundation 구현 검증은 다음처럼 구분한다.
 | CI1 | Medium | 유효 | arbitrary `event_kind`/`event_id`를 제거하고 `PublicationKind::{Accepted,Started}` 폐쇄 enum을 도입했다. event id는 attempt+kind에서 내부 생성하며 SQLite는 kind 허용값과 derived event-id 식을 모두 `CHECK`한다. raw invalid kind/ID와 기존 event 충돌이 publication을 Pending/result 없음으로 유지하고 outbox를 새로 쓰거나 바꾸지 않는 회귀시험을 추가했다. 기존 result/payload replay mismatch는 유지했다. |
 
 Codex 반영 targeted 검증은 publication integration 7/7, SQLite ledger unit 14/14, strict Clippy exit 0, diff check exit 0이다. T016 containment/production migration과 T020 실제 reconnect/process-restart projection은 계속 미완료다.
+
+## 2026-09-29 macOS-only 범위 amendment
+
+2026-09-29 사용자의 명시적 범위 변경에 따라 이번 AW 독립 HTTP/WS 서버 + thin desktop 전환의 지원·배포·완료 판정 대상은 macOS Apple Silicon이다. Linux/Windows는 이번 delivery에서 제외하고 후속 범위로 보존한다. macOS containment·데이터 내구성/복구·배포·CLI/TUI/MCP·호환 경로 정리 요구는 유지한다. 기존 리뷰/CI의 Linux/Windows 문구는 당시 범위의 역사적 기록이며 현재 T010 필수 target을 늘리지 않는다. `e207d10`은 `refs/archive/045-linux-owner-crash-e207d10`에 보존하고 Linux-only owner-crash step/fixture/script를 delivery에서 분리했다. run `36508483949` exact `a5e51d6` 전체 success를 확인했다. macOS deployment blocker는 Apple 승인 entitlement/profile·activation/TCC와 실제 descendant/crash/identity matrix 미검증이다. T016/production migration은 계속 금지하며 pure output T036/T038/T039의 독립 가능성을 이번 순차 설계 리뷰로 판정한다.

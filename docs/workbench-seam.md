@@ -235,6 +235,8 @@ flowchart LR
 
 ## 독립 서버 (044, 5단계 첫 증분)
 
+2026-09-29 사용자 범위 변경: 이번 전체 AW 서버 전환의 지원·배포·완료 판정은 macOS-only다. Linux/Windows는 후속 지원으로 보존하며 필수 CI/잔여 작업 수에서 제외한다. 045 macOS containment gate와 데이터·설치/업데이트·CLI/TUI·MCP·compatibility 제거까지의 잔여 목표는 유지한다.
+
 Workbench 런타임·HTTP/WS 어댑터·MCP 서버를 데스크톱 밖의 독립 프로세스로 옮겼다([ADR 0009](adr/0009-standalone-server-and-owner-principal.md)). 데스크톱은 기본(외부 서버) 모드에서 thin client다. 5단계 전체 완료는 아니며, 남은 항목은 `specs/044-standalone-server/reviews/implementation-review.md`의 후속 미완료 표에 있다.
 
 - **조립**: `crates/workbench-host`가 런타임 + HTTP 상태 + MCP + launch decorator + 생명주기를 조립한다. 실행 파일 `apps/agentic-workbench-server`(`serve --data-dir`)는 명령줄과 `main`만 갖는다. AW embedded 모드(`AW_WORKBENCH_MODE=embedded`, 개발·시험, 8단계 제거)도 같은 조립을 쓴다.

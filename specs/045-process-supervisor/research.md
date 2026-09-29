@@ -1,5 +1,7 @@
 # Research: 서버 자식 프로세스 감독
 
+> 현재 적용 범위 (2026-09-29): macOS-only. Linux/Windows 기술·증거는 후속 참고이며 이번 필수 완료/gate 대상이 아니다. macOS 보장 수준과 공통 데이터/출력/생명주기 계약은 유지한다.
+
 ## R1. 공통 경계와 owner 순서
 
 **Decision**: `crates/process-supervisor`가 OS child handle, containment, output drain, cancel/wait를 소유한다. durable business execution은 기존 domain store/ledger에 owner와 attempt를 먼저 예약한다. read-only helper의 domain 의미는 transient지만 모든 ServerOwned child는 supervisor store에 durable containment recovery anchor를 가진다. supervisor가 `UnpublishedProcessLease`를 반환한 뒤 publication CAS와 outbox commit이 끝나야 accepted/started를 공개한다.
@@ -31,7 +33,9 @@
 
 ## R3. Unix containment
 
-**Decision**: macOS/Linux에서 composition-root executable의 내부 `__process-keeper` mode를 사용하되 process group을 전체 containment로 간주하지 않는다. keeper는 256-bit attempt nonce를 payload launch environment에 넣고 payload PID/start identity와 nonce를 handshake한 뒤에만 Adopted를 알린다. keeper는 target process inventory에서 같은 uid, 같은 nonce, launch 이후 start identity인 live process 집합을 유지한다. leader가 먼저 끝나거나 descendant가 새 group/session을 만들고 double-fork로 reparent돼도 nonce/start identity로 집합에 남는다. control pipe EOF 또는 terminate command에서 먼저 원 process group에 signal하고, 이어 identity 집합의 각 process를 start identity 재검증 후 종료한다. live set이 연속된 quiescence window 동안 0이고 direct payload/keeper wait가 끝나야 cleanup complete다.
+**현재 Decision (2026-09-29)**: ordinary keeper+nonce 방식은 actual env-clear/session escape와 combined crash 실패로 required containment 후보에서 제외됐다. 현재 macOS delivery는 표준 ES signed system extension/broker 후보를 T010 actual entitlement/event/crash/identity matrix로 검증한다. group/nonce는 보조 경로일 수 있으나 descendant live-set 완료 판정이 아니다. Linux 설계/증거는 후속으로 보존한다.
+
+**초기 설계의 한계**: nonce 상속을 제거하는 descendant, observer event loss/restart, identity-check/signal 경쟁은 별도 안전한 OS identity/recovery evidence 없이는 보장되지 않는다.
 
 **Rationale**: process group은 빠른 signal 단위일 뿐 `setsid`, 새 group과 double-fork를 막지 못한다. macOS `EVFILT_PROC NOTE_TRACK/NOTE_CHILD`는 SDK에서 10.5 이후 미지원으로 표시돼 자동 fork tree 추적 근거로 사용할 수 없다. Linux parent-death signal도 생성한 parent thread 기준이며 fork 자식에 상속되지 않는다. 따라서 leader/ppid/group이 아니라 attempt identity를 독립적으로 검증해야 한다. [Apple setpgid(2)](https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man2/setpgid.2.html), [Linux PR_SET_PDEATHSIG](https://www.man7.org/linux/man-pages/man2/PR_SET_PDEATHSIG.2const.html)
 
@@ -184,7 +188,7 @@ OCR/Codex 설계 리뷰는 nonce 상속 fixture만으로 전체 containment를 �
 
 **Linux 후보**: AW server를 systemd service/scope 또는 D-Bus transient unit으로 시작하고 `Delegate=yes`인 cgroup v2 subtree를 attempt별 containment boundary로 쓴다. kernel 문서상 delegatee가 sub-hierarchy를 만들려면 명시적 delegation이 필요하다. payload를 일반 spawn한 뒤 PID를 옮기면 그 사이 실행·fork가 가능하므로 통과할 수 없다. `clone3(CLONE_INTO_CGROUP)` 또는 payload instruction 전에 membership이 완료됨을 결정적으로 입증한 stopped/pre-exec 동등 경로를 사용한다. CI runner의 unified hierarchy와 `cgroup.kill`은 존재했지만 현재 unit 아래 mkdir은 `EACCES(13)`였다. supported distro의 설치된 user/system unit에서 birth-time placement, env-clear/double-fork membership, `cgroup.kill`, `cgroup.events populated=0`, daemon crash와 startup reconcile을 실행해야 한다. direct shell launch에서 delegation을 획득할 수 없으면 명시적 bootstrap 또는 fail-closed UX를 정의한다.
 
-**독립 후속 작업**: publication CAS/outbox storage transaction, pure lifecycle reducer와 output parser/policy는 OS process를 생성·adopt하지 않는 구조로 분리할 수 있다. registry lease/adopt, recovery anchor와 platform launcher는 viable containment adapter 의미에 직접 의존하므로 분리 후보가 아니다. 현재 T010 hard gate는 T011 이후 전체를 막는다. 설계 재리뷰가 gate를 정확한 task 단위로 바꿀 때만 platform-neutral 작업을 시작한다. 상위 AW standalone server 전환 범위와 세 target 지원 조건은 유지한다.
+**독립 후속 작업**: publication CAS/outbox storage transaction, pure lifecycle reducer와 output parser/policy는 OS process를 생성·adopt하지 않는 구조로 분리할 수 있다. registry lease/adopt, recovery anchor와 platform launcher는 viable containment adapter 의미에 직접 의존하므로 분리 후보가 아니다. T011–T015 pure foundation은 이전 설계 재검토로 독립 허용되어 구현됐다. 이번 설계 amendment는 T036/T038/T039의 in-memory parser/policy도 독립 허용 대상으로 검토한다. OS spawn/adopt/registry와 production consumer는 macOS T010 뒤다. 상위 AW standalone server 전체 목표는 유지하며 Linux/Windows 지원만 사용자 요청으로 후속 분리한다.
 
 **검증 출처(조회일 2026-09-28)**:
 

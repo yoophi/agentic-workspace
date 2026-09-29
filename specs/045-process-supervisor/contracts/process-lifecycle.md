@@ -1,5 +1,7 @@
 # Contract: Process lifecycle
 
+> 현재 적용 범위 (2026-09-29): macOS-only. Linux/Windows 기술·증거는 후속 참고이며 이번 필수 완료/gate 대상이 아니다. macOS 보장 수준과 공통 데이터/출력/생명주기 계약은 유지한다.
+
 ## 1. 호출 순서
 
 1. durable business execution은 domain owner/attempt를 먼저 예약한다. read-only helper는 authenticated request/server owner만 만들고 domain 의미는 transient로 유지한다.

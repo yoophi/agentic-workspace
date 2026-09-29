@@ -1,5 +1,7 @@
 # Contract: Production process inventory
 
+> 현재 적용 범위 (2026-09-29): macOS-only. Linux/Windows 기술·증거는 후속 참고이며 이번 필수 완료/gate 대상이 아니다. macOS 보장 수준과 공통 데이터/출력/생명주기 계약은 유지한다.
+
 | Source | Category | Owner | Stream contract | Supervisor |
 |---|---|---|---|---|
 | `crates/acp-agent-core/src/infrastructure/acp/runner.rs` | ServerOwned | Run attempt | stdin/stdout protocol, stderr display | required |

@@ -1,30 +1,51 @@
 # Contract: Platform containment
 
-## macOS / Linux
+## 현재 적용 범위
 
-- composition root는 normal startup 전에 숨은 keeper mode를 판별한다.
-- keeper는 payload를 새 process group에 spawn하고 256-bit attempt nonce를 launch identity로 주입한다.
-- keeper가 payload PID/start identity/nonce handshake를 완료하고 target inventory에서 동일 identity를 확인하기 전 server는 Adopted로 보지 않는다.
-- keeper는 같은 uid, 동일 nonce, launch 이후 start identity를 모두 만족하는 live process 집합을 유지한다. PID, PPID 또는 process group 하나만으로 소유를 판정하지 않는다.
-- server control pipe EOF, cancel, timeout, shutdown에서 keeper가 원 group graceful → timeout → force를 수행한 뒤, 집합에 남은 이탈 process를 매 signal 직전 start identity 재검증 후 종료한다.
-- cleanup complete는 (a) 원 group에 live process 0, (b) nonce+start identity live set 0이 연속 quiescence window 동안 유지, (c) direct payload/keeper wait 완료를 모두 만족할 때다.
-- leader가 먼저 끝나도 keeper는 live set이 0이 되기 전 완료하지 않는다.
-- 새 process group/session, double-fork+reparent, inherited control FD close fixture가 장기 실행한 뒤 server/keeper parent가 종료돼도 live set이 0으로 수렴해야 한다.
-- target inventory가 이탈 descendant identity를 증명하지 못하면 group kill 결과를 성공으로 반환하지 않고 containment capability unavailable로 fail-closed한다. 이 상태에서는 045 platform gate가 실패한다.
+2026-09-29 사용자 결정으로 이번 delivery의 필수 지원/배포/완료 대상은 macOS Apple Silicon이다. Linux/Windows 계약과 증거는 후속 범위로 보존하고 현재 gate·잔여 완료 수에서 제외한다. macOS 보장 수준은 유지한다.
 
-## Unix에서 아직 검증할 가정
+## macOS 채택 후보와 hard gate
 
-- descendant가 `env_clear` 또는 새 `execve` environment로 nonce를 제거한 뒤에도 추적 가능한 OS identity 수단이 필요하다. nonce 상속만 통과하면 전체 containment 증거가 아니다.
-- 같은 uid process environment/identity inventory가 실제 app sandbox·hardened runtime·배포 권한에서 허용되어야 한다.
-- identity 확인과 signal 사이에는 재사용 불가능한 handle 또는 동등한 원자적 검증이 필요하다. `pid + start time 확인 → 나중에 kill(pid)`만으로 통과할 수 없다.
-- keeper 자체 hard kill에서는 다음 server startup이 durable unfinished `process_attempt`을 읽어 정리 주체가 되어야 한다. server control EOF를 관측할 keeper가 살아 있다고 가정하지 않는다.
-- live server는 keeper process handle/exit를 항상 감시한다. adoption 전 keeper death는 spawn failure+abort이며, publication 뒤 death는 containment-lost로 readiness를 내리고 server가 durable anchor를 기준으로 즉시 cleanup ownership을 인계한다.
-- cleanup 인계는 재사용 안전 handle/동등한 OS identity로 descendant를 확보할 수 있을 때만 signal한다. 안전한 인계가 불가능한 target은 capability unavailable이며 consumer migration을 시작하지 않는다.
-- server와 keeper가 함께 죽으면 다음 startup이 모든 durable containment anchor를 먼저 reconcile한 뒤 readiness를 연다. transient domain helper도 recovery anchor에서는 제외하지 않는다.
+- ordinary keeper+nonce/start identity 방식은 env-clear+new-session 이탈과 combined crash에서 실패했다. nonce inventory나 group=0을 전체 descendant 완료 판정으로 사용하지 않는다.
+- 현재 후보는 macOS 11+ 표준 Endpoint Security client를 포함한 signed system extension/broker다. 새 macOS 27+ descendant client는 이번 macOS 15 배포 해법이 아니다.
+- SDK link와 ad-hoc bundle shape는 성공했지만 entitlement-bearing client activation, TCC, event/crash/identity matrix는 아직 미입증이다. typed `not_privileged`/`not_entitled` 관측을 containment PASS로 세지 않는다.
+- Apple 승인 entitlement와 matching Developer ID/profile, 사용자 extension 승인/Full Disk Access, 설치·업데이트·제거 경로가 실제 release-shaped artifact에서 검증되어야 한다.
+- launch 전에 attempt owner/recovery anchor를 reserve하고 검증된 observer가 root/descendant identity를 놓치지 않는 birth/adopt 경계를 확인한 뒤에만 publication을 허용한다. event observation만으로 containment나 exact signal을 가정하지 않는다.
+- env-clear/exec, leader 조기 종료, 새 group/session, double-fork/reparent와 control FD close 뒤에도 모든 live descendant를 안전하게 확보·종료해야 한다.
+- signal은 audit token 또는 동등한 재사용 안전 OS identity로 수행한다. `start time 확인 → kill(pid)`만으로 완료하지 않는다.
+- event loss/sequence gap, observer reconnect/death는 containment-lost이며 readiness를 내리고 검증된 durable recovery ownership으로 정리한다. 안전한 재획득이 불가능하면 fail-closed하고 성공을 반환하지 않는다.
+- keeper는 보조 group/pipe/wait 경로다. keeper death를 감시하고 adoption 전 death는 abort, publication 뒤 death는 containment-lost/takeover로 처리한다. observer/server/keeper가 모두 죽은 경우에도 next startup이 unfinished anchors를 reconcile한 뒤 readiness를 연다.
+- transient domain helper도 durable containment anchor에서 제외하지 않는다. publication winner와 resolver abort의 CAS, outbox 계약은 `process-lifecycle.md`를 따른다.
+- cleanup complete는 검증된 descendant live set 0과 identity 재획득/관측 gap 없음, direct child/keeper wait 완료를 모두 만족해야 한다. 빠른 leader exit나 group=0만으로 종료 판정을 내리지 않는다.
+- 위 ownership/recovery/signaling이 T010에서 실제 통과하기 전 T016/production launcher/consumer migration은 금지다.
 
-이 네 항목은 platform spike와 OCR/Codex 설계 리뷰 대상이다. 해결 전에는 macOS/Linux containment 구현 task를 green으로 처리하지 않는다.
+## macOS 필수 실제 검증표
 
-## Windows
+| Scenario | Required outcome |
+|---|---|
+| graceful direct child | graceful 종료와 wait 완료 |
+| signal-ignore force fallback | deadline 후 force tree kill |
+| grandchild tree / leader early exit | live descendant 0 |
+| new process group/session | 안전한 descendant 추적/종료 |
+| double-fork / reparent / control FD close | 동일 attempt ownership 유지 |
+| env cleared before exec | env에 의존하지 않는 identity 유지 |
+| rapid exit before publish / cancel during adopt | winner·child cleanup·reply 정합성 |
+| server hard kill | descendant 0 또는 next-start 안전 recovery 완료 |
+| observer/keeper hard kill while server live | containment-lost·readiness 하강·cleanup takeover |
+| server + observer/keeper hard kill | startup reconcile-before-readiness |
+| event loss / reconnect | gap 감지·quarantine·안전한 전체 identity 재획득 |
+| identity-check/signal PID reuse control | unrelated process 생존, exact identity만 종료 |
+| stdout/stderr pressure | bounded memory·cancel responsiveness·protocol 정확성 |
+| unreaped direct child | 0 |
+| installed artifact / OS compatibility | entitlement·activation/TCC·서명/업데이트·최소 지원 OS 실제 증거 |
+
+macOS 15 actual API probe가 현재 증거다. 기존 macOS 14+ 계획 범위는 호환 검증 예정이며 macOS 14 actual 설치본 증거가 없으므로 지원 완료로 선언하지 않는다. 최소 지원 OS 변경이 필요하면 별도 사용자 scope 결정을 거친다.
+
+## 후속 보존 — Linux (이번 범위 제외)
+
+ordinary keeper+nonce는 env-clear 이탈을 발견하지 못했다. delegated systemd service의 `clone3(CLONE_INTO_CGROUP)` birth placement는 실제 통과했지만 installed daemon crash/startup recovery/direct-launch fail-closed는 미완료다. 기존 fixture/CI 증거는 보존하고 새 구현/검증은 시작하지 않는다.
+
+## 후속 보존 — Windows (이번 범위 제외)
 
 - Job Object를 만들고 kill-on-close를 설정한다.
 - payload primary thread는 suspended 상태로 생성한다.
@@ -33,28 +54,5 @@
 - assign/resume 실패는 process terminate+wait 뒤 spawn failure다.
 - server crash로 마지막 Job handle이 닫히면 전체 associated tree가 종료된다.
 
-## 공통 검증
 
-| Scenario | macOS | Linux | Windows |
-|---|---:|---:|---:|
-| graceful direct child | required | required | required |
-| signal-ignore force fallback | required | required | required |
-| grandchild tree | required | required | required |
-| leader exits before descendant | required | required | required |
-| new process group/session escape | required | required | Job breakaway denied |
-| double-fork, reparent, control FD closed | required | required | Job membership retained |
-| env cleared before exec | required | required | Job membership retained |
-| rapid exit before publish | required | required | required |
-| cancel during adopt | required | required | required |
-| server hard kill | required | required | required |
-| keeper hard kill + startup recovery | required | required | N/A (Job owned by server) |
-| keeper hard kill while server live | required | required | N/A (Job owned by server) |
-| server + keeper hard kill | required | required | server hard kill case |
-| identity-check/signal PID reuse race | safe handle required | safe handle required | process handle required |
-| PID reuse/control process | required | required | required |
-| stdout/stderr pressure | required | required | required |
-| unreaped direct child | zero | zero | zero |
-
-각 Unix escape case는 원 group 생존 수와 nonce+start identity live-set 수를 따로 기록한다. `group=0`만으로 통과하지 않는다. Windows는 Job accounting/active process count와 direct wait를 함께 기록한다.
-
-실제 target job이 없는 결과를 다른 platform의 통과로 대체하지 않는다. 미지원 OS API가 확인되면 feature 완료가 아니라 명시적 blocker로 처리하고 spec scope 변경 리뷰를 거친다.
+명시적 Job close와 owner hard-kill은 actual CI에서 통과했다. rapid-exit/adopt-cancel, graceful/force와 PID-reuse control 잔여는 후속이며 이번 완료 수에 합산하지 않는다.

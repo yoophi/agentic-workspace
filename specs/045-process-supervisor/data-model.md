@@ -1,5 +1,7 @@
 # Data Model: 서버 자식 프로세스 감독
 
+> 현재 적용 범위 (2026-09-29): macOS-only. Linux/Windows 기술·증거는 후속 참고이며 이번 필수 완료/gate 대상이 아니다. macOS 보장 수준과 공통 데이터/출력/생명주기 계약은 유지한다.
+
 ## ProcessOwner
 
 - `kind`: `Run | Terminal | Git | WatcherHelper | CatalogHelper | ShellProbe | Server`
@@ -35,8 +37,8 @@
 - `process_id`: supervisor 내부 UUID
 - `owner`
 - `state`
-- `platform_identity`: Unix keeper/payload PID+start identity+nonce 또는 Windows Job/process handle identity
-- `descendant_identities`: Unix에서 nonce+start identity로 확인한 live/terminated descendant 집합 또는 Windows Job accounting snapshot
+- `platform_identity`: macOS의 T010 검증된 observer/keeper/root audit identity와 recovery anchor(선택 API는 미확정). nonce/PID 단독은 충분하지 않으며 Windows Job identity는 후속 참고
+- `descendant_identities`: macOS 검증된 observer가 env와 무관하게 유지·안전하게 재획득하는 live/terminated descendant identity 집합. event gap은 quarantine이고 nonce inventory만으로 0 판정하지 않는다
 - `started_at`, `published_at`, `exited_at`, `reaped_at`
 - `exit_reason`
 - `stdout_state`, `stderr_state`

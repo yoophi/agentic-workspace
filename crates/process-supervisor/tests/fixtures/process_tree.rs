@@ -61,7 +61,6 @@ fn main() {
         "windows-job-owned-payload" => windows_job_owned_payload(),
         "linux-clone-into-cgroup" => linux_clone_into_cgroup(),
         "linux-cgroup-payload" => linux_cgroup_payload(),
-        "linux-delegated-owner" => linux_delegated_owner(),
         "new-process-group" => {
             #[cfg(unix)]
             // SAFETY: the fixture is single-threaded and changes only its own
@@ -300,28 +299,6 @@ fn linux_cgroup_payload() -> ! {
     sleep_forever();
 }
 
-#[cfg(target_os = "linux")]
-fn linux_delegated_owner() -> ! {
-    let result_path = env::args().nth(2).expect("result path argument");
-    let relative = fs::read_to_string("/proc/self/cgroup")
-        .expect("read owner cgroup")
-        .lines()
-        .find_map(|line| line.strip_prefix("0::").map(str::to_owned))
-        .expect("owner belongs to unified cgroup hierarchy");
-    let current = std::path::Path::new("/sys/fs/cgroup").join(relative.trim_start_matches('/'));
-    let attempt = current.join(format!("aw-045-crash-attempt-{}", std::process::id()));
-    fs::create_dir(&attempt).expect("create crash attempt cgroup in delegated subtree");
-    let executable = env::current_exe().expect("fixture executable");
-    let status = Command::new(executable)
-        .arg("linux-clone-into-cgroup")
-        .arg(&attempt)
-        .arg(result_path)
-        .status()
-        .expect("run crash birth-placement fixture");
-    assert!(status.success(), "birth-placement launcher must succeed");
-    sleep_forever();
-}
-
 #[cfg(not(target_os = "linux"))]
 fn linux_clone_into_cgroup() {
     panic!("Linux cgroup fixture is Linux-only");
@@ -330,11 +307,6 @@ fn linux_clone_into_cgroup() {
 #[cfg(not(target_os = "linux"))]
 fn linux_cgroup_payload() -> ! {
     panic!("Linux cgroup payload fixture is Linux-only");
-}
-
-#[cfg(not(target_os = "linux"))]
-fn linux_delegated_owner() -> ! {
-    panic!("Linux delegated owner fixture is Linux-only");
 }
 
 #[cfg(not(windows))]

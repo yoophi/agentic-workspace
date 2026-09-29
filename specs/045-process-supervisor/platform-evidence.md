@@ -2,7 +2,7 @@
 
 ## 판정
 
-production consumer migration prerequisite는 **PENDING**이다. Windows owner hard-kill과 Linux delegated birth-time placement는 actual target에서 통과했지만, macOS entitlement-bearing 배포와 Linux daemon crash/startup recovery, 나머지 플랫폼 matrix는 아직 입증되지 않았다. 이 상태는 045 전체 목표를 포기하거나 scope를 줄인다는 뜻이 아니며, release-shaped 대안 spike를 계속하기 위한 gate다.
+이번 macOS production consumer migration prerequisite(T010)는 **PENDING**이다. macOS entitlement-bearing activation, 전체 containment/crash/recovery/identity matrix는 미입증이다. Linux/Windows 증거와 잔여 작업은 이번 범위 제외/후속으로 보존하며 T010 판정에 합산하지 않는다. 이 상태는 045 전체 목표를 포기하거나 scope를 줄인다는 뜻이 아니며, release-shaped 대안 spike를 계속하기 위한 gate다.
 
 ## 실행 환경
 
@@ -75,7 +75,7 @@ cargo test -p process-supervisor --test platform_feasibility -- --nocapture
 
 0-test fixture binary harness는 compile 확인일 뿐 위 passed 수에 합산하지 않는다. 이 matrix 성공은 spike가 관측과 실패 경계를 예상대로 기록했다는 의미이며 세 target containment가 모두 성립했다는 뜻이 아니다. run `36429844170`의 전체 validate는 최종 success였지만, 그 결과도 이후 platform 변경의 검증으로 확대하지 않는다.
 
-## Linux
+## 후속 보존 증거 — Linux (이번 범위 제외)
 
 - same-UID `/proc/<pid>/environ` marker 관측과 env-clear 후 marker 소실을 실제 runner에서 확인했다.
 - `pidfd_open`으로 exact known child handle을 확보하고 `pidfd_send_signal` 뒤 2초 안에 wait 및 원 start identity 소실을 확인했다.
@@ -84,7 +84,7 @@ cargo test -p process-supervisor --test platform_feasibility -- --nocapture
 - 별도 delegated service에서는 attempt cgroup을 먼저 만들고 `clone3(CLONE_INTO_CGROUP)`으로 payload를 birth-time 배치했다. payload가 environment를 지우고 새 session descendant를 만든 뒤에도 두 identity가 같은 attempt cgroup에 있었고, `cgroup.kill` 후 `populated 0`과 원 identity 소실을 확인했다.
 - 이 1건은 birth placement/descendant containment 경로만 입증한다. installed AW daemon owner hard-kill, next-start reconciliation, direct launch fail-closed는 아직 시험하지 않았으므로 Linux 전체 prerequisite는 PENDING이다.
 
-## Windows
+## 후속 보존 증거 — Windows (이번 범위 제외)
 
 | Target | Actual executed tests | Result | Evidence status |
 |---|---:|---|---|
@@ -95,9 +95,13 @@ Windows 실제 API 시험은 suspended create, assign-before-resume, primary thr
 
 현재 branch에는 `045-process-supervisor` push에서 actual-target matrix를 실행하는 임시 trigger가 있다. 정식 PR 전 feasibility 증거를 얻기 위한 것이며 최종 workflow 정책은 구현 리뷰에서 다시 판정한다.
 
-## 다음 feasibility 작업
+## macOS 필수 잔여 작업
 
 1. macOS 15 release-shaped 표준 Endpoint Security system extension의 entitlement/signing/TCC/event/crash recovery를 검증한다.
-2. Linux birth-time placement 통과 경로를 installed AW systemd unit의 daemon hard-kill/startup recovery와 direct-launch fail-closed로 확장한다.
+2. macOS event loss/extension death/server crash/startup recovery의 안전한 소유권 재획득을 actual 설치본에서 검증한다.
 3. PID 재사용 경합을 결정적으로 유발해 safe handle과 unsafe PID check→signal을 대조한다.
-4. Windows에서 남은 rapid-exit/adopt-cancel, graceful/force, PID-reuse control을 실제 target에서 검증한다.
+4. macOS rapid-exit/adopt-cancel, graceful/force, PID-reuse control과 output pressure/reap를 검증한다. Linux/Windows 미완료는 후속이며 새 실행을 시작하지 않는다.
+
+## 최신 전체 CI 증거
+
+run `36508483949`, exact HEAD `a5e51d699875112a5c6ab7a605b19e77fe3fd094`는 전체 **success**, validate job `109215175243`도 success다. 이후 macOS-only scope amendment나 구현 변경의 검증으로 확대하지 않는다. 로컬-only `e207d1005d8100f8b978dd5f9388cdd2d5df5256`는 `refs/archive/045-linux-owner-crash-e207d10`에 보존했다. Linux 전용 3파일은 additive 복원으로 delivery에서 제외하며 같은 commit의 macOS 증거 문서는 유지한다.

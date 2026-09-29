@@ -8,6 +8,10 @@
 
 **Input**: User description: "독립 Workbench 서버가 만드는 모든 자식 프로세스를 공통 감독 경계로 옮기고, 실행 공개 순서·프로세스 트리 종료·출력 제한·회수를 보장한다."
 
+## 적용 범위 변경
+
+2026-09-29 사용자의 명시적 범위 변경에 따라 이번 AW 독립 HTTP/WS 서버 + thin desktop 전환의 지원·배포·완료 판정 대상은 macOS Apple Silicon이다. Linux/Windows는 이번 delivery에서 제외하고 후속 범위로 보존한다. macOS containment·데이터 내구성/복구·배포·CLI/TUI/MCP·호환 경로 정리 요구는 유지한다. 브라우저/VS Code 비교와 Logseq 저장은 설명 작업이며 구현 범위가 아니다.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - 시작했다고 거짓 보고하지 않기 (Priority: P1)
@@ -119,7 +123,7 @@ agent나 helper가 stdout 또는 stderr를 빠르게 내보내거나 줄바꿈 �
 - **FR-022**: remote 사용에서 cwd, executable과 filesystem path가 server host에 속한다는 계약을 공개 인터페이스와 오류에 명시해야 한다.
 - **FR-023**: 서버 상태와 진단은 민감 정보를 제외한 owner, purpose, lifecycle, 종료 이유와 현재 감독 수를 제공해야 한다.
 - **FR-024**: production process 실행 inventory는 자동 검사 가능해야 하며, 새 직접 spawn 경로가 정본 분류와 감독 경계를 우회하면 검증이 실패해야 한다.
-- **FR-025**: 플랫폼별 containment 동작은 macOS, Linux, Windows의 지원 방식과 한계를 각각 기록하고 실제 target 검증을 가져야 한다.
+- **FR-025**: 이번 지원 대상인 macOS의 containment 동작과 한계를 기록하고 실제 배포 target 검증을 가져야 한다. Linux/Windows는 후속 지원 범위이며 기존 증거를 보존한다.
 - **FR-026**: desktop이 standalone server를 시작하는 launcher는 시작 대상 서버 자신의 supervisor에 종속되지 않아야 하며, 기존 단일 daemon·readiness·stop 계약을 유지해야 한다.
 
 ### Key Entities
@@ -156,7 +160,7 @@ agent나 helper가 stdout 또는 stderr를 빠르게 내보내거나 줄바꿈 �
 - **SC-006**: production spawn inventory의 서버 소유 항목 100%가 공통 감독 진입점을 통과하며, 미분류 직접 spawn은 0개다.
 - **SC-007**: 기존 ACP run, terminal, Git/history/status, watcher refresh, catalog 조회, server stop 통합 시나리오가 기대 결과 변경 없이 통과한다.
 - **SC-008**: 로그·오류·이벤트 fixture에 주입한 credential sentinel이 모든 산출물에서 0회 나타난다.
-- **SC-009**: macOS, Linux, Windows 검증표에 각 target의 containment·graceful/force·reap·crash 결과와 미지원 한계가 빈칸 없이 기록된다.
+- **SC-009**: macOS 검증표에 containment·graceful/force·reap·crash 결과와 배포 권한이 빈칸 없이 기록되며 required 항목이 실제 통과한다. Linux/Windows 미완료는 이번 범위 제외/후속으로 표시한다.
 
 ## Assumptions
 

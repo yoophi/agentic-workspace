@@ -1,6 +1,8 @@
 # Agentic Workbench 서버-클라이언트 전환 조사와 마이그레이션 제안
 
 > 조사 기준일: 2026-08-18
+> 현재 지원 범위: macOS Apple Silicon만 이번 delivery 대상이다. Linux/Windows는 후속이며 데이터·배포·CLI/TUI/MCP·정리 요구는 유지한다.
+
 > 범위: Agentic Workbench(AW)의 Tauri 기반 단일 데스크톱 앱 구조를 독립 서버 + 데스크톱/TUI/CLI 클라이언트 구조로 전환하고, 에이전트가 호출할 수 있는 CLI 및 MCP Interface를 제공하는 방안
 > 재점검: 같은 날짜의 공식 Tauri·MCP·OpenAPI 자료와 현재 저장소를 다시 대조하고 독립 비판 검토를 거쳐 daemon 생명주기, 저장 내구성, event race, process containment, agent 권한, 업데이트·배포, loopback 보안, 계약 생성의 누락을 보완했다.
 >
@@ -899,12 +901,12 @@ MCP tool은 input/output JSON Schema와 structured content를 제공하고, 실�
 - `agentic-workbench-server` binary와 독립 composition root를 만들고 3단계의 동일 router/runtime 조립을 사용한다.
 - Tauri `externalBin`에 target triple별 server binary를 포함한다.
 - frontend shell plugin이 추적하는 child, Rust가 단순 spawn한 child, 독립 daemon launcher를 구분한다. 짧은 startup lock과 server-owned lifetime lock, owner-only atomic descriptor, authenticated version handshake, startup recovery, readiness와 drain/idle state machine을 구현한다.
-- 모든 ACP/terminal/Git child를 공통 `ProcessSupervisor`로 옮기고 target별 process-tree containment와 cancel/reap state machine을 통과시킨다.
+- 모든 ACP/terminal/Git/watcher/catalog/PATH child를 공통 `ProcessSupervisor`로 옮기고 macOS process-tree containment와 cancel/reap state machine을 통과시킨다.
 - 기존 Tauri app-data의 domain 파일은 `DataPaths`로 그대로 열거나 one-time import하고 server만 쓰게 한다. appearance·window bounds·layout은 desktop-local에 남긴다.
 - 전체 preflight/snapshot/staging/commit migration과 `aw backup ...` restore를 구현한다. Linux AppImage 등 임시 bundle target은 서명/hash 검증한 versioned executable cache에서 server를 실행한다.
 - desktop close가 active run을 취소하지 않도록 바꾼다.
 - desktop/server/CLI protocol compatibility와 storage schema를 handshake로 검사하고, active run이 있으면 updater가 daemon을 강제 교체하지 않게 한다.
-- Apple Silicon macOS부터 target-triple sidecar 포함, 서명/notarization, daemon quiesce, update 후 readiness를 실제 설치본에서 검증하고 Windows·Linux packaging matrix를 별도 CI job으로 확장한다.
+- Apple Silicon macOS부터 target-triple sidecar 포함, 서명/notarization, daemon quiesce, update 후 readiness를 실제 설치본에서 검증하고 Windows·Linux packaging matrix는 이번 범위 제외/후속으로 보존한다.
 
 완료 조건: Tauri process가 실제로 종료된 뒤에도 CLI로 같은 run을 조회·관찰·취소할 수 있고, updater가 단일 writer와 storage schema를 깨지 않고 desktop/server를 함께 교체한다.
 
@@ -973,7 +975,7 @@ MCP tool은 input/output JSON Schema와 structured content를 제공하고, 실�
 5. **snapshot에 없는 agent output을 재시작 뒤에도 보존하는가?** 보존한다면 memory journal은 맞지 않으므로 output event의 durable retention·redaction·quota를 먼저 결정한다. 보존하지 않는다면 UI와 CLI에 epoch gap 뒤 일부 transcript가 사라질 수 있음을 명시한다.
 6. **agent CLI의 기본 권한은 무엇인가?** 기본은 read-only + 현재 run/workspace에 한정된 capability가 권장값이다. 필요한 write operation만 profile로 allowlist하되 worktree 삭제, 임의 process/env, permission 대리 승인, confirmation 발급은 agent에 노출하지 않는다.
 7. **daemon의 설치·업데이트 owner는 누구인가?** 첫 릴리스는 Tauri bundle이 server binary를 공급하고 coordinated update하는 것이 권장값이다. 임시 bundle target은 versioned cache로 materialize한다. 독립 설치/자동 시작은 서명된 별도 channel과 uninstall ownership을 설계한 뒤 추가한다.
-8. **지원 target은 어디까지인가?** 현재 검증된 Apple Silicon macOS를 첫 gate로 삼되, Windows/Linux를 지원한다고 선언하기 전 native crate target compile, sidecar target triple, 서명, updater, process containment matrix를 통과해야 한다.
+8. **지원 target은 어디까지인가?** 이번 전체 전환의 필수 지원/배포/완료 대상은 macOS Apple Silicon뿐이다. Windows/Linux는 후속 지원이며 기존 증거를 보존하되 이번 잔여 수와 CI gate에서 제외한다. macOS containment·서명·updater·데이터·CLI/TUI/MCP·정리 완료 요구는 유지한다.
 9. **mutation 저장 경계는 무엇인가?** 권장값은 read-only JSON 유지 + SQLite WAL operation ledger/outbox 선도입이다. 모든 domain JSON을 한 번에 옮길 필요는 없지만 원자성을 제공하지 못하는 mutation을 먼저 HTTP로 열어서는 안 된다.
 
 가장 중요한 순서 결정은 **Workbench/StorageCoordinator → durable mutation ledger → event envelope와 atomic subscription → embedded HTTP/WS → desktop 전환 → supervised standalone server → CLI/TUI → MCP**다. MCP나 TUI부터 만들면 현재 Tauri 결합을 각각 다시 포장하게 되어 Depth와 Locality를 얻지 못한다.

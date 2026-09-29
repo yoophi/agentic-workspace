@@ -5,6 +5,8 @@ description: "독립 Workbench 서버의 모든 자식 프로세스를 공통 �
 
 # Tasks: 서버 자식 프로세스 감독
 
+**범위**: 2026-09-29 사용자의 명시적 범위 변경에 따라 이번 AW 독립 HTTP/WS 서버 + thin desktop 전환의 지원·배포·완료 판정 대상은 macOS Apple Silicon이다. Linux/Windows는 이번 delivery에서 제외하고 후속 범위로 보존한다. macOS containment·데이터 내구성/복구·배포·CLI/TUI/MCP·호환 경로 정리 요구는 유지한다.
+
 **Input**: `/specs/045-process-supervisor/`의 spec, plan, research, data model, contracts
 
 **Tests**: lifecycle, CAS/outbox, process tree, output, inventory는 안전 경계이므로 테스트와 격리 fixture를 구현보다 먼저 작성한다. filtered 0은 통과 근거가 아니다.
@@ -32,14 +34,12 @@ description: "독립 Workbench 서버의 모든 자식 프로세스를 공통 �
 
 **Purpose**: 실제 플랫폼 API/권한과 핵심 상태 전이를 입증한다. 이 phase가 끝나기 전 production consumer를 변경하지 않는다.
 
-**⚠️ CRITICAL GATE**: macOS/Linux/Windows target 중 하나라도 required containment를 입증하지 못하면 실패 근거와 대안을 설계 리뷰로 되돌린다. group kill, nonce 상속만의 통과, skip, threshold 완화로 다음 phase를 열지 않는다.
+**⚠️ CRITICAL GATE**: macOS required matrix에서 한 항목이라도 required containment를 입증하지 못하면 실패 근거와 대안을 설계 리뷰로 되돌린다. group kill, nonce 상속만의 통과, skip, threshold 완화로 다음 phase를 열지 않는다.
 
-- [ ] T005 `crates/process-supervisor/tests/platform_feasibility.rs`에 macOS/Linux의 process inventory 권한, env-clear+exec escape, keeper-only/server+keeper hard kill, safe identity-check-and-signal race를 재현하는 non-zero isolated tests를 먼저 작성한다. 현재 known-child pidfd/audit-token과 unsafe PID check→signal 한계는 확인했지만 PID 재사용 경합의 결정적 fixture는 미구현이다
-- [ ] T006 [P] `crates/process-supervisor/tests/windows_job_feasibility.rs`에 suspended create, Job assign-before-resume, breakaway denial, kill-on-close/direct+descendant wait에 더해 owner/server hard-kill, rapid-exit/adopt-cancel, graceful/force와 PID-reuse control fixture를 작성한다. owner/server hard-kill과 5초 bounded direct/descendant wait는 run `36507261720` job `109211378930`에서 통과했고 나머지 fixture는 미완료다
-- [ ] T007 `crates/process-supervisor/src/platform/unix/feasibility.rs`와 release-shaped platform fixtures에서 macOS 15 표준 Endpoint Security system extension 및 Linux delegated systemd cgroup의 birth-time placement를 spike하고 event/crash gap, direct-launch fail-closed, recovery를 PASS 또는 구체적 blocker로 판정한다. Linux delegated birth placement/env-clear descendant/kill/quiescence는 run `36508048667` job `109213830925`에서 통과했고 daemon crash/recovery/direct-launch와 macOS entitlement-bearing activation은 미완료다
-- [x] T008 [P] `crates/process-supervisor/src/platform/windows/feasibility.rs`에서 Windows Job Object spike를 구현하고 T006을 실제 Windows target에서 실행 가능하게 한다
-- [ ] T009 `.github/workflows/quality.yml`에 release-shaped macOS entitlement artifact, delegated Linux service/scope와 Windows server-crash feasibility jobs를 추가하고 exact HEAD의 API, 권한, test 수, exit code, leak/identity 결과를 기록한다
-- [ ] T010 `specs/045-process-supervisor/platform-evidence.md`의 prerequisite matrix를 판정한다. 실패 target은 review input으로 기록하며 T016 containment/lease와 모든 production migration을 막는다. OS process를 생성·adopt하지 않는 T011–T015 pure reducer/publication/outbox는 완료된 설계 재검토에 따라 독립 진행할 수 있다
+- [ ] T005 `crates/process-supervisor/tests/platform_feasibility.rs`에 macOS의 process inventory 권한, env-clear+exec escape, keeper-only/server+keeper hard kill, safe identity-check-and-signal race를 재현하는 non-zero isolated tests를 먼저 작성한다. 현재 협력 direct-child audit-token과 unsafe PID check→signal 한계는 확인했지만 PID 재사용 경합의 결정적 fixture는 미구현이다
+- [ ] T007 `crates/process-supervisor/src/platform/unix/feasibility.rs`와 release-shaped platform fixtures에서 macOS 14+ 배포를 위한 표준 Endpoint Security system extension를 spike하고 event/crash gap, direct-launch fail-closed, recovery를 PASS 또는 구체적 blocker로 판정한다. SDK link/bundle/ad-hoc shape는 통과했지만 Apple 승인 entitlement/profile, activation/TCC와 전체 event/crash/identity matrix는 미완료다
+- [ ] T009 `.github/workflows/quality.yml`에 release-shaped macOS entitlement artifact와 actual macOS containment/crash feasibility job를 추가하고 exact HEAD의 API, 권한, test 수, exit code, leak/identity 결과를 기록한다
+- [ ] T010 `specs/045-process-supervisor/platform-evidence.md`의 macOS prerequisite matrix를 판정한다. 실패 항목은 review input으로 기록하며 T016 containment/lease와 모든 production migration을 막는다. OS process를 생성·adopt하지 않는 T011–T015 pure reducer/publication/outbox는 완료된 설계 재검토에 따라 독립 진행할 수 있다
 - [x] T011 `crates/process-supervisor/src/spec.rs`와 `crates/process-supervisor/src/state.rs`에 `ProcessSpec`, owner/attempt, stream policy, `Reserved/Spawning/Adopted/Published/Active/Aborting/Terminal` reducer를 구현한다
 - [x] T012 [P] `crates/workbench-core/src/ports/process_publication_store.rs`와 `crates/workbench-core/src/ports/mod.rs`에 containment 의미가 없는 domain publication/outbox typed CAS port를 정의한다
 - [x] T013 `crates/workbench-core/src/infrastructure/sqlite_ledger.rs`에 publication/outbox 전용 additive v3 migration, conditional transition과 unique event id를 구현한다. containment anchor schema/retention은 T016 전까지 추가하지 않는다
@@ -81,24 +81,22 @@ description: "독립 Workbench 서버의 모든 자식 프로세스를 공통 �
 
 **Goal**: cancel, timeout, shutdown, keeper death, server crash에서 descendant와 unreaped direct child를 0으로 만든다.
 
-**Independent Test**: 각 지원 target에서 escape fixture에 graceful/force, keeper-only kill, server+keeper kill을 적용하고 unrelated PID-reuse 대조 process 생존을 확인한다.
+**Independent Test**: macOS에서 escape fixture에 graceful/force, keeper-only kill, server+keeper kill을 적용하고 unrelated PID-reuse 대조 process 생존을 확인한다.
 
 ### Tests for User Story 2
 
 - [ ] T027 [P] [US2] `crates/process-supervisor/tests/unix_containment.rs`에 group 생존 수와 identity live set을 분리 기록하는 leader/session/double-fork/env-clear/keeper-death 회귀시험을 추가한다
-- [ ] T028 [P] [US2] `crates/process-supervisor/tests/windows_containment.rs`에 Job active count, breakaway denial, graceful/force, server-crash kill-on-close, direct wait 회귀시험을 추가한다
 - [ ] T029 [P] [US2] `crates/workbench-host/tests/process_supervisor_shutdown.rs`에 live keeper death takeover, server drain/force barrier, startup unfinished-anchor reconcile와 desktop daemon launcher의 독립 daemon/readiness/stop 불변식 시험을 추가한다
 
 ### Implementation for User Story 2
 
-- [ ] T030 [US2] `crates/process-supervisor/src/platform/unix.rs`에 prerequisite에서 입증된 containment/identity handle, keeper control, graceful/force, quiescence, reap를 구현한다
-- [ ] T031 [US2] `crates/process-supervisor/src/platform/windows.rs`에 suspended spawn, Job assign-before-resume, kill-on-close, graceful/force와 wait를 구현한다
+- [ ] T030 [US2] `crates/process-supervisor/src/platform/unix.rs`에 macOS prerequisite에서 입증된 containment/identity handle, keeper control, graceful/force, quiescence, reap를 구현한다
 - [ ] T032 [US2] `crates/workbench-host/src/process_keeper.rs`와 `apps/agentic-workbench-server/src/main.rs`에 internal keeper mode와 handshake를 조립한다
 - [ ] T033 [US2] `apps/agentic-workbench/src-tauri/src/main.rs`에 embedded compatibility keeper entry를 조립하되 daemon bootstrap ownership은 변경하지 않는다
 - [ ] T034 [US2] `crates/process-supervisor/src/registry.rs`에 keeper handle 감시, live-server cleanup takeover, combined-crash anchor recovery와 idempotent terminal arbitration을 구현한다
 - [ ] T035 [US2] `crates/workbench-host/src/lifecycle/server.rs`에 startup reconcile-before-readiness와 `shutdown_all(deadline)` live=0/unreaped=0 barrier를 연결한다
 
-**Checkpoint**: User Story 2는 각 target의 실제 containment matrix로 독립 검증되며 다른 target 결과로 대체하지 않는다.
+**Checkpoint**: User Story 2는 macOS 실제 containment matrix로 독립 검증되며 다른 target 결과로 대체하지 않는다.
 
 ---
 
@@ -154,7 +152,7 @@ description: "독립 Workbench 서버의 모든 자식 프로세스를 공통 �
 **Purpose**: 문서, 실제 target evidence, consumer 회귀와 전체 gate를 최종 코드에 연결한다.
 
 - [ ] T051 [P] `docs/workbench-process-supervision.md`에 owner/attempt, CAS/outbox, transient domain/recovery anchor, output, platform 운영 계약을 한국어와 Mermaid로 문서화한다
-- [ ] T052 [P] `specs/045-process-supervisor/platform-evidence.md`에 최종 macOS/Linux/Windows test 수, exit code, API/권한, leak/reap/PID 대조 결과를 갱신한다
+- [ ] T052 [P] `specs/045-process-supervisor/platform-evidence.md`에 최종 macOS test 수, exit code, API/권한, leak/reap/PID 대조 결과를 갱신한다
 - [ ] T053 `specs/045-process-supervisor/review-ledger.md`에 구현 후 OCR delegate findings/verdict/coverage와 반영을 기록한다
 - [ ] T054 `specs/045-process-supervisor/review-ledger.md`에 OCR 반영 후 최종 HEAD Codex adversarial `--wait` job id, 11+code 전체 범위, findings/verdict/반영을 기록한다
 - [ ] T055 `specs/045-process-supervisor/quickstart.md`의 inventory, lifecycle, output, containment, consumer regression과 credential sentinel 전 산출물 0회를 filtered 0 없이 실행하고 단계별 test 수와 exit code를 `specs/045-process-supervisor/validation.md`에 기록한다
@@ -168,11 +166,11 @@ description: "독립 Workbench 서버의 모든 자식 프로세스를 공통 �
 ### Phase Dependencies
 
 - **Setup (Phase 1)**: 즉시 시작 가능
-- **Foundational (Phase 2)**: Setup 뒤 실행. T005/T006 fixture → T007/T008 spike → T009 actual target jobs → T010 evidence 판정 순서다. OS process를 생성·adopt하지 않는 T011–T015는 설계 재검토 반영 뒤 독립 진행할 수 있다
-- **Hard gate**: T010 prerequisite 판정 전에는 T016 containment/lease, platform launcher와 production consumer 파일을 변경하지 않는다
+- **Foundational (Phase 2)**: Setup 뒤 실행. T005 macOS fixture → T007 macOS spike → T009 actual target jobs → T010 evidence 판정 순서다. OS process를 생성·adopt하지 않는 T011–T015는 설계 재검토 반영 뒤 독립 진행할 수 있다
+- **Hard gate**: T010 macOS prerequisite 판정 전에는 T016 containment/lease, platform launcher와 production consumer 파일을 변경하지 않는다
 - **User Story 1 (Phase 3)**: foundation 완료 뒤 시작
 - **User Story 2 (Phase 4)**: foundation 완료 뒤 시작하며 US1의 registry/publication core를 재사용한다
-- **User Story 3 (Phase 5)**: foundation 완료 뒤 시작하고 ACP 연결 T040은 T023 뒤다
+- **User Story 3 (Phase 5)**: pure output T036/T038/T039는 T011과 설계 리뷰 반영 뒤 T010과 독립 실행할 수 있다. OS spawn/drain·registry 연결 T041과 ACP 연결 T037/T040은 T010/T016/T023 뒤다
 - **User Story 4 (Phase 6)**: foundation과 blocking facade 뒤 consumer별로 진행한다
 - **Polish (Phase 7)**: 모든 story 완료 뒤 OCR → Codex 순서와 전체 gate를 실행한다
 
@@ -180,13 +178,13 @@ description: "독립 Workbench 서버의 모든 자식 프로세스를 공통 �
 
 - **US1**: T011–T016 foundation에 의존한다
 - **US2**: T007–T010 platform evidence와 T016 registry에 의존한다
-- **US3**: T011 spec/state에 의존하며 ACP transport 연결은 US1 runner migration 뒤다
+- **US3**: pure parser/policy T036/T038/T039는 T011만 의존하며 OS process를 생성·adopt하지 않는 in-memory I/O 시험으로 진행한다. ACP transport/registry 연결은 T010/T016/US1 runner migration 뒤다
 - **US4**: T011/T016과 T045 blocking facade에 의존하며 helper별 migration은 서로 독립적이다
 
 ### Parallel Opportunities
 
 - T003/T004 fixture 작성은 병렬 가능하다
-- T005 Unix와 T006 Windows red tests, T007 Unix와 T008 Windows spike는 target별 병렬 가능하다
+- T006/T008/T028/T031은 이번 범위 제외/후속이며 새 구현·검증을 시작하지 않는다
 - US1의 T017–T020, US2의 T027–T029, US3의 T036–T037, US4의 T042–T044는 서로 다른 test file에서 병렬 가능하다
 - T046–T048 consumer migration은 common facade가 고정된 뒤 파일군별 병렬 가능하다
 - 실제 리뷰는 순차 제약 때문에 OCR 완료·반영 뒤 Codex를 시작한다
@@ -204,8 +202,17 @@ description: "독립 Workbench 서버의 모든 자식 프로세스를 공통 �
 
 ## Done When
 
-- [ ] T001–T057이 실제 증거에 맞게 완료됐다
-- [ ] 세 target feasibility/containment matrix에 빈칸과 대체 근거가 없다
+- [ ] 이번 범위의 active task가 실제 증거에 맞게 완료됐고 제외/후속 task를 완료로 세지 않았다
+- [ ] macOS feasibility/containment matrix에 빈칸과 대체 근거가 없다
 - [ ] production ServerOwned direct spawn과 미분류 경로가 0개다
 - [ ] publication/cleanup CAS와 outbox crash/replay fixture가 모두 non-zero로 통과한다
 - [ ] 구현 후 OCR/Codex 순차 리뷰와 최종 8단계 gate가 같은 final HEAD를 검증했다
+
+## 이번 범위 제외 — 후속 보존
+
+Linux/Windows 지원은 2026-09-29 사용자 요청으로 이번 전체 전환 범위에서 제외됐다. 아래 원 ID/checkbox/증거는 역사적 상태를 보존하며 active task 수와 완료 판정에서 제외한다. 혼합 task의 Linux 세부 항목과 남은 Linux owner-crash 작업도 후속 범위이고 macOS active 요구를 줄이지 않는다.
+
+- [ ] T006 [P] `crates/process-supervisor/tests/windows_job_feasibility.rs`에 suspended create, Job assign-before-resume, breakaway denial, kill-on-close/direct+descendant wait에 더해 owner/server hard-kill, rapid-exit/adopt-cancel, graceful/force와 PID-reuse control fixture를 작성한다. owner/server hard-kill과 5초 bounded direct/descendant wait는 run `36507261720` job `109211378930`에서 통과했고 나머지 fixture는 미완료다 — **이번 범위 제외/후속: 원 checkbox는 과거 구현 상태이며 이번 완료 수에 포함하지 않는다.**
+- [x] T008 [P] `crates/process-supervisor/src/platform/windows/feasibility.rs`에서 Windows Job Object spike를 구현하고 T006을 실제 Windows target에서 실행 가능하게 한다 — **이번 범위 제외/후속: 원 checkbox는 과거 구현 상태이며 이번 완료 수에 포함하지 않는다.**
+- [ ] T028 [P] [US2] `crates/process-supervisor/tests/windows_containment.rs`에 Job active count, breakaway denial, graceful/force, server-crash kill-on-close, direct wait 회귀시험을 추가한다 — **이번 범위 제외/후속: 원 checkbox는 과거 구현 상태이며 이번 완료 수에 포함하지 않는다.**
+- [ ] T031 [US2] `crates/process-supervisor/src/platform/windows.rs`에 suspended spawn, Job assign-before-resume, kill-on-close, graceful/force와 wait를 구현한다 — **이번 범위 제외/후속: 원 checkbox는 과거 구현 상태이며 이번 완료 수에 포함하지 않는다.**
