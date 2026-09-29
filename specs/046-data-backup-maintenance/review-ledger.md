@@ -213,3 +213,9 @@ SQLite cohesive strict Clippy actual0(`/private/tmp/aw-046-ledger-contract-clipp
 ### SQLite cohesive OCR delegate
 
 base7ca3de8/headcd7288f, automatic12total/7Rust reviewed7/7/5Markdown excluded unsupported_ext. 원 DDL 전체·publication transaction/replay/ack 함수·identifier/registry를 대조하고 Markdown5개 포함 host manual12/12·skipped0·지적0·approve를 기록했다. Git union12/중복0 정확 일치. `/private/tmp/aw-046-ledger-contract-ocr-{preview,rules,host-review}.json`. 이어 동일 source에서 Codex --wait를 실행하며 원 DDL/관련 함수 및 full validator를 source context로 직접 제공한다.
+
+### SQLite cohesive Codex 및 C-L1 판정
+
+job `review-mumc5jbn-5ldu0u`, thread `01a0ebfe-f7cb-7261-8ff8-e0b8598a0b10`, base7ca3de8/headded55d4(sourcecd7288f), `/private/tmp/aw-046-ledger-contract-codex-review.md`/`.exit` actual0. supplied diff 전체12/12 및 supplied production source를 검토했다고 보고했다. 원 verdict needs-attention·Medium1을 보존한다. source context104956bytes/9sections는 직접 focus 인수에 제공했고 `/private/tmp/aw-046-ledger-contract-codex-source-context.md`/`source-manifest.json`/`focus.txt`에 exact HEAD·범위/byte/SHA256을 보관한다. 독립 test 실행은 없었다.
+
+C-L1 ‘Publication attempt ID can pass inspection with an unreadable SQLite type’은 **오탐**이다. unchanged bad_publication_shape의 첫 predicate는 이미 `typeof(attempt_id) <> 'text'`이며 winner 검사보다 먼저 InvalidDatabase를 반환한다. 전체 source를 제공했지만 reviewer는 이 선행 조건을 누락했다. 실제 original-v3 closed fixture에 pending/no-outbox BLOB primary key와 NULL primary key를 각각 넣은 complete-path 시험은 InvalidDatabase, text key는 성공 및 원 DB byte 불변이다. `/private/tmp/aw-046-publication-id-finding.log`/`.exit` ledgercontract8pass/0fail/0filtered actual0. validator code 변경 없음. 유효0/오탐1/미판정0이며 green만으로 기각하지 않고 구체 predicate와 원 지적 counterexample으로 판별했다. 추가 회귀 시험/판정 문서는 다음 cohesive T008 변경의 OCR→Codex에 포함하며 기록만으로 기존 유효 리뷰·통과 검사를 반복하지 않는다. T008 partial7/31과 production gate를 유지한다.

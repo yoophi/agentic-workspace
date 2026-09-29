@@ -73,3 +73,5 @@ C-G2 최종 affected4 harness38pass/0fail/0filtered actual0(`aw-046-main-root-fi
 SQLite cohesive targeted6 harness48pass/0fail/0ignored/0filtered actual0: `/private/tmp/aw-046-ledger-contract-targeted.log`/`.exit`. 서로 다른 core targeted70/이전 native3 합집합73은 전체 fresh gate 수량이 아니다. original schema/winner/key evidence만 추가했으며 operation-specific result/projection/physical quiescence/admission은 미입증으로 유지한다. intermediate101 3건은 review-ledger에 원인별 보존한다.
 
 SQLite cohesive strict Clippy actual0(`/private/tmp/aw-046-ledger-contract-clippy.log`/`.exit`)와 `cargo check -p workbench-core --lib --no-default-features` actual0(`/private/tmp/aw-046-ledger-contract-default-check.log`/`.exit`)를 확인했다. T008 partial과 test-hooks-only 경계를 유지한다.
+
+C-L1 BLOB/NULL publication key 지적은 기존 선행 typeof predicate와 실제 complete-path 부정2/정상1 fixture로 오탐 판정했다. `/private/tmp/aw-046-publication-id-finding.log`/`.exit` ledgercontract8/0/0filtered actual0; validator 변경 없음. 기존48 affected 검증과 구분하며 core targeted71/이전 native3 합집합74는 fresh workspace gate 수량이 아니다. 원 Codex needs-attention 결과/coverage를 보존한다.

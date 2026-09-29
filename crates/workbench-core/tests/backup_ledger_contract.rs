@@ -207,3 +207,30 @@ fn original_check_and_foreign_key_policy_cannot_be_removed_from_compatible_layou
         assert_eq!(fs::read(&path).unwrap(), before);
     }
 }
+
+#[test]
+fn complete_publication_scalar_path_rejects_blob_and_null_primary_keys() {
+    // C-L1 missed the preceding typeof(attempt_id) guard. Exercise the complete
+    // original-layout path, including the exact pending/no-outbox counterexample.
+    for identity in ["X'707269766174652D6964'", "NULL"] {
+        let (_dir, paths) = original();
+        let db = Connection::open(paths.ledger_file()).unwrap();
+        db.execute_batch(&format!(
+            "INSERT INTO process_publication VALUES({identity},'pending',NULL,'now','now')"
+        ))
+        .unwrap();
+        db.close().unwrap();
+        assert_eq!(
+            inspect_unchanged(&paths),
+            Err(FixtureFailure::InvalidDatabase)
+        );
+    }
+    let (_dir, paths) = original();
+    let db = Connection::open(paths.ledger_file()).unwrap();
+    db.execute_batch(
+        "INSERT INTO process_publication VALUES('private-id','pending',NULL,'now','now')",
+    )
+    .unwrap();
+    db.close().unwrap();
+    inspect_unchanged(&paths).unwrap();
+}
