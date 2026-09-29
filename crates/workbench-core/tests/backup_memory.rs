@@ -206,3 +206,35 @@ fn exact_limit_valid_manifest_and_streamed_payload_have_bounded_heap() {
     assert_eq!(delivered, payload_bytes * 10);
     assert!(peak <= budget);
 }
+
+#[test]
+fn escaped_unknown_key_and_enum_errors_do_not_amplify_past_parser_budget() {
+    // Last escape forces serde's scratch growth; derived unknown-field/variant
+    // diagnostics may additionally format the large private string before the
+    // public parser discards their content. Build input outside accounting.
+    let long = format!("{}{}", "a".repeat(256 * 1024), r#"\u0061"#);
+    let cases = [
+        ("unknown-key", format!(r#"{{"{long}":0}}"#)),
+        ("unknown-source", format!(r#"{{"source":"{long}"}}"#)),
+    ];
+    let mut measurements = Vec::new();
+    for (case, input) in cases {
+        let limits =
+            ManifestLimits::new(input.len(), 128 * 1024 * 1024, 1024 * 1024 * 1024).unwrap();
+        LIVE.with(|v| v.set(0));
+        PEAK.with(|v| v.set(0));
+        ENABLED.with(|v| v.set(true));
+        let result = CheckedManifest::parse(input.as_bytes(), limits);
+        let rejected = matches!(result, Err(ManifestFailure::InvalidManifest));
+        drop(result);
+        ENABLED.with(|v| v.set(false));
+        let peak = PEAK.with(Cell::get);
+        let budget = limits.parser_heap_budget_bytes();
+        println!("case={case} peak={peak} budget={budget}");
+        measurements.push((case, rejected, peak, budget));
+    }
+    for (case, rejected, peak, budget) in measurements {
+        assert!(rejected);
+        assert!(peak <= budget, "case={case} peak={peak} budget={budget}");
+    }
+}

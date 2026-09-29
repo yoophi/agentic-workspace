@@ -5,6 +5,83 @@ use crate::domain::backup::{
     SnapshotSource, StoreId,
 };
 use serde::Deserialize;
+
+// All valid manifest keys fit 64 bytes and string values fit 128 bytes.
+// Check borrowed strings before derived unknown-field/variant diagnostics can
+// format an attacker-sized name. The visitor retains no JSON Content/Value.
+struct ManifestStrings;
+impl<'de> serde::de::DeserializeSeed<'de> for ManifestStrings {
+    type Value = ();
+    fn deserialize<D: serde::Deserializer<'de>>(self, d: D) -> Result<(), D::Error> {
+        d.deserialize_any(self)
+    }
+}
+impl<'de> serde::de::Visitor<'de> for ManifestStrings {
+    type Value = ();
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("bounded manifest strings")
+    }
+    fn visit_unit<E: serde::de::Error>(self) -> Result<(), E> {
+        Ok(())
+    }
+    fn visit_bool<E: serde::de::Error>(self, _: bool) -> Result<(), E> {
+        Ok(())
+    }
+    fn visit_i64<E: serde::de::Error>(self, _: i64) -> Result<(), E> {
+        Ok(())
+    }
+    fn visit_u64<E: serde::de::Error>(self, _: u64) -> Result<(), E> {
+        Ok(())
+    }
+    fn visit_f64<E: serde::de::Error>(self, _: f64) -> Result<(), E> {
+        Ok(())
+    }
+    fn visit_str<E: serde::de::Error>(self, text: &str) -> Result<(), E> {
+        if text.len() > 128 {
+            Err(E::custom("invalid manifest string length"))
+        } else {
+            Ok(())
+        }
+    }
+    fn visit_seq<S: serde::de::SeqAccess<'de>>(self, mut seq: S) -> Result<(), S::Error> {
+        while seq.next_element_seed(ManifestStrings)?.is_some() {}
+        Ok(())
+    }
+    fn visit_map<M: serde::de::MapAccess<'de>>(self, mut map: M) -> Result<(), M::Error> {
+        while map.next_key::<ManifestKey>()?.is_some() {
+            map.next_value_seed(ManifestStrings)?;
+        }
+        Ok(())
+    }
+}
+struct ManifestKey;
+impl<'de> Deserialize<'de> for ManifestKey {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        struct Key;
+        impl serde::de::Visitor<'_> for Key {
+            type Value = ManifestKey;
+            fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                f.write_str("bounded manifest key")
+            }
+            fn visit_str<E: serde::de::Error>(self, text: &str) -> Result<ManifestKey, E> {
+                if text.len() > 64 {
+                    Err(E::custom("invalid manifest key length"))
+                } else {
+                    Ok(ManifestKey)
+                }
+            }
+        }
+        d.deserialize_str(Key)
+    }
+}
+fn check_manifest_strings(bytes: &[u8]) -> Result<(), ManifestFailure> {
+    use serde::de::DeserializeSeed;
+    let mut parser = serde_json::Deserializer::from_slice(bytes);
+    ManifestStrings
+        .deserialize(&mut parser)
+        .map_err(|_| ManifestFailure::InvalidManifest)?;
+    parser.end().map_err(|_| ManifestFailure::InvalidManifest)
+}
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct RawManifest {
@@ -151,6 +228,7 @@ impl CheckedManifest {
         if bytes.len() > limits.manifest_bytes {
             return Err(ManifestFailure::QuotaExceeded);
         }
+        check_manifest_strings(bytes)?;
         // Fixed ten-entry array avoids unbounded Vec growth for tiny records.
         // serde errors are intentionally discarded: member names/values may be private.
         let raw: RawManifest =

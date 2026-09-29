@@ -86,3 +86,7 @@ base `678b1d9`/head `d4b123c`, 자동 total10/reviewable5 Rust/excluded5 Markdow
 ### Native/binding 이후22파일 Codex --wait
 
 job `review-mum8fbjo-to2qky`, thread `01a0eb9f-6bf5-7ee3-b015-90e28ba330a4`, base `8b09a85`/head `376e677`(code `d4b123c`), result `/private/tmp/aw-046-final-codex-review.md`, CLI exit0. 전체22파일(16 Rust/6 Markdown) 실제 검토, verdict **approve**, material findings0. SF1/SF2 해결 및 T008 partial/미발급 capability/045 production gate·branch 미준비 경계를 확인했다. OCR path 합집합22/22과 자동16/6을 `aw-046-final-ocr-coverage.json`에 별도로 보존했다. 이 유효한 결과는 보존하며 다음 allocator 오류 경로 추가 검증이나8gate로 대체하지 않는다.
+
+## MF1 host 추가 memory 지적 (기존 유효 리뷰 보존)
+
+22파일 리뷰가 종료한 뒤 긴 escaped root key/source enum의 derived diagnostics heap 경로를 추가 재현했다. **Medium1 유효**: 공개 error 문자열 discard 전 formatter/scratch가 이미 peak1048608B/1048612B를 할당하여 선언 budget794660B/794681B를 넘었다. `aw-046-escaped-diagnostic-memory.log` exit101/executed1/filtered2 보존. limits/threshold를 높이지 않고 current format1 valid key64/value128을 먼저 검사하는 non-retaining streaming preflight로 차단한다. duplicate/unknown/per-field grammar의 본 검사는 유지한다. 수정 후 두 case524395B/524398B, manifest8/archive7/allocator3 모두 green/filtered0/exit0(`aw-046-escaped-diagnostic-green.log`). 현재 targeted 총37개이며 이것은 전체 fresh gate 수량이 아니다. production latency/OS RSS/semantic SQLite heap·모든 입력의 엄밀 상한을 입증했다고 주장하지 않는다. MF1 code 변경은 다음 순차 OCR→Codex에 넘기되 이전 approve 결과를 기록 순서만으로 무효화하지 않는다.
