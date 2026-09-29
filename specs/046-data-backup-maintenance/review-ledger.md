@@ -98,3 +98,9 @@ base `cfe7a19`/head `d7cf5ef`, 자동 total5/reviewable2 Rust/excluded3 Markdown
 ### MF1 반영 뒤 Codex --wait / source 합집합
 
 job `review-mum8qc2n-2gq88b`, thread `01a0eba7-42cf-7a71-8d25-5ddd686b4540`, base `cfe7a19`/head `db86da6`, result `/private/tmp/aw-046-diagnostic-codex-review.md`, CLI exit0. 실제5파일(2 Rust/3 Markdown) 검토, verdict **approve**, material findings0, MF1 reproduced cases 해결 확인. previous22 승인 source 중 현재 바뀐 Rust는 backup_manifest.rs/backup_memory.rs 두 파일뿐임을 직접 git diff로 확인했다. 나머지 source는 동일하므로 이전22 coverage와 최신5 review의 합집합이 final22를 덮는다. Markdown3은 수동 검토이며 자동 OCR 통계로 과장하지 않는다. 이 review는 partial foundation 승인이고 T008/production/merge gate는 그대로 PENDING이다. 다음 exact HEAD8단계 gate를 수행한다.
+
+## Gate1 repository milestone (feature/production 미완료 유지)
+
+exact `8bc9ddd`, clean start, `/private/tmp/aw-046-foundation-gate-1/`, sole executor handle3280 actual exit0. fmt/clippy/workspace all-targets cargo/check-types/pnpm test/build/client integration/AW integration8/8 actual exit0/complete. Rust1105/0/7/filtered0, AW fresh679, integration7/14. cache counts는 validation.md에 구분했다. Task7/31 complete·24 remain 및 macOS T010 PENDING/T016 금지를 유지한다. source/lock 변경 없이 이 기록만 추가하며 유효 리뷰/시험을 반복하지 않는다. 다음 T008 owned SQLite image 작업은 새 code 변경으로 별도 targeted 검증/순차 리뷰를 수행한다.
+
+T008의 독립 잔여는 fixture schema/reference와 동일 owned image의 read-only inspection·capability 구분이다. 실제 repository 복구/설치본 restore parity는 T015/T028 등 gated 전체 기능 과제이며 독립 T008의 완료 조건과 혼동하지 않는다. credential projection/replay 실제 export·restore는 T020/T022의 별도 prerequisite로 유지하고 전제 없이 SemanticArchive를 발급하지 않는다.

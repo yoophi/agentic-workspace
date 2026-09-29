@@ -61,7 +61,7 @@ Goal: 장시간 작업을 기다리지 않는 시작/조회/취소와 멱등 재
 
 ## Dependencies / execution
 
-T001→T002→T003→T004→T005→T006→T007→T008은 독립 fixture 순서다. T007은 원 schema 및 부정 fixture 시험 작성·실행 완료이며 T008은 selected fixture report, native 원 모델 parity3 및 immutable payload 소유권/hash binding3 시험을 구현했다. full nested/cross-store reference·실제 repository/restore parity·SQLite report와 동일 owned image 연결·SemanticArchive boundary는 아직 완수하지 않았다. credential projection/replay 전 SemanticArchive 승격은 없으며 이것은 T020/T022의 production prerequisite와 구분한다. T009는 045 T010/T016 실제 gate에 의존하며 문서만으로 완료할 수 없다. T010–T015(US1), T016–T023(US2), T024–T026(US3), T027–T031 순서로 진행한다. cross-domain parser/validation root들은 full schema/projection 및 trusted provenance 전 RestorableBackup을 발급하지 않는다.
+T001→T002→T003→T004→T005→T006→T007→T008은 독립 fixture 순서다. T007은 원 schema 및 부정 fixture 시험 작성·실행 완료이며 T008은 selected fixture report, native 원 모델 parity3 및 immutable payload 소유권/hash binding3 시험을 구현했다. full fixture schema/reference·SQLite report와 동일 owned image 연결·SemanticArchive boundary는 아직 완수하지 않았다. 실제 repository/설치본 restore parity는 gated T015/T028에서 검증한다. credential projection/replay 전 SemanticArchive 승격은 없으며 이것은 T020/T022의 production prerequisite와 구분한다. T009는 045 T010/T016 실제 gate에 의존하며 문서만으로 완료할 수 없다. T010–T015(US1), T016–T023(US2), T024–T026(US3), T027–T031 순서로 진행한다. cross-domain parser/validation root들은 full schema/projection 및 trusted provenance 전 RestorableBackup을 발급하지 않는다.
 
 병렬 가능한 후보는 prerequisite 완료 뒤 서로 다른 부정 fixture/원문 대조뿐이며 이번 writer/test executor는 host 하나다. US1 snapshot fixture와 US2 crash fixture도 shared runtime 조립이 고정된 뒤에만 병렬 가능하다. 두 리뷰는 항상 OCR 반영 후 Codex 순차 실행한다.
 

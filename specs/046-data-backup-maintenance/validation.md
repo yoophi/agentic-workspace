@@ -24,10 +24,14 @@ parser: borrowed input 제외 `3*manifest_limit+8192`, decoder: retained manifes
 
 ## 전체8단계 gate / 남은 검증
 
-최신 fixed code의 순차 OCR→Codex 반영 뒤 새 gate를 실행할 예정이다. fmt/clippy/workspace all-target Rust/check-types/pnpm test/build/workbench-client integration/AW integration은 각 실제 exit를 저장하고 실패 단계에서 종료한다. 전체 gate는 아직 완료 기록이 없으며 T030 전체 feature checkbox를 완료하지 않는다.
+순차 OCR→Codex 반영 뒤 exact `8bc9dddefab411ec999dc8698fcf8e674a69af86`/initial clean tree에서 `/private/tmp/aw-046-foundation-gate-1/run.sh`를 실행했다. CARGO_INCREMENTAL=0, script actual exit0/status8/8 exit0/complete이며 결과는 `summary.json`에 보존했다. fmt/clippy/workspace all-target Rust/check-types/pnpm test/build/workbench-client integration/AW integration은 각 실제 exit를 저장하고 실패 단계에서 종료한다. 이 partial checkpoint의 repository gate는 완료했지만 T030 전체 feature checkbox는 미완료다.
 
 T008의 full reference/projection/owned SQLite image 및 실제 data-root/generation/fence/replay/installed restore는 미완료다. macOS prerequisite와 분리 가능한 fixture 작업을 계속하며 전체 목표를 complete/blocked로 축소 판정하지 않는다.
 
 ## 추가 오류 경로 red/green
 
 긴 escaped unknown root key/source enum은 기존 typed derive 오류 생성에서 peak1048608B/1048612B > budget794660B/794681B로 실제 실패했다(`aw-046-escaped-diagnostic-memory.log`, exit101, executed1/filtered2). 공개 오류를 discard하는 것만으로 allocation 비용을 제거하지 못한다. non-retaining string preflight 반영 뒤 peak524395B/524398B로 감소했다. `aw-046-escaped-diagnostic-green.log`는 manifest8/archive7/allocator3 모두 pass/0fail/0filtered, exit0이며 원 late-state/duplicate/absent 및 정상10MiB 순서/예산을 보존했다. escaped hash 최신 peak8302B/156848B, decoder57854B/206400B; 이전 수치는 이전 checkpoint 증거로 유지한다.
+
+### Gate1 actual counts / 실행·캐시 구분
+
+Rust110 harnesses, 1105 pass/0 fail/7 ignored/0 measured/0 filtered. 신규 targeted37개도 이 전체 실행에 포함됐다. check-types13 successful 중12 cache/1 AW fresh; pnpm test12 successful 중11 cache/1 AW fresh(92 files/679 tests pass); build5 successful 중4 cache/1 AW fresh. client integration3 files/7 tests, AW integration3 files/14 tests는 실제 실행해 모두 통과했다. legacy cached 출력에 다른 worktree 경로가 포함된 것은 cache provenance이며 전체 frontend fresh 실행으로 주장하지 않는다. package/Cargo/pnpm lock 변경 없음. release bundle/실제 UI smoke/containment/restore 완료를 이 결과로 대체하지 않는다.
