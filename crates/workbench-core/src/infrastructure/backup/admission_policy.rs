@@ -25,6 +25,7 @@ pub enum FixtureRequirementKind {
     CatalogAgentTypeVerification,
     NativeReaderAndDisplayPolicy,
     NativeReaderNormalizationCompatibility,
+    OrchestrationReaderNormalizationCompatibility,
     StartingRunResolution,
     ActiveRunResolution,
     RunAssociationCompatibility,
@@ -146,21 +147,26 @@ pub(super) fn assess(
     let mut requirements = Vec::new();
     let mut add = |store, kind, observations: u64| {
         use FixturePolicyDecision::*;
+        // Unknown replay contracts and projection-sensitive opaque Values fail closed
+        // without rewriting state, keys, results, or unsupported historical bytes.
         // Original save invariants and a false declared exclusion are decidable
         // without runtime proof. No auto-repair/normalization/selection rewrite.
         let decision = match kind {
-            SettingsInvariantRepair | DeclaredEnvMismatch => Rejected,
-            IgnoredMemberCompatibility
+            SettingsInvariantRepair
+            | DeclaredEnvMismatch
             | UnknownReplayCompatibility
+            | LedgerContractCompatibility
+            | OpaqueLedgerProjection => Rejected,
+            IgnoredMemberCompatibility
             | SettingsNormalizationDecision
             | ProfileIdentifierDecision
             | MissingSelectedProfile
             | DisabledSelectedProfile
             | AmbiguousSelectedProfile
             | CatalogAgentTypeVerification
-            | LedgerContractCompatibility
             | NativeReaderNormalizationCompatibility
-            | OpaqueLedgerProjection => CompatibilityRequired,
+            | OrchestrationReaderNormalizationCompatibility
+            | LegacyAcceptedNotificationReconciliation => CompatibilityRequired,
             LegacyAbsentStore if store == StoreId::Ledger => CompatibilityRequired,
             LegacyLedgerMigration => CompatibilityRequired,
             // Matched/starting/missing/retained metadata and known profiles are
@@ -199,6 +205,11 @@ pub(super) fn assess(
             id,
             NativeReaderNormalizationCompatibility,
             row.native_reader_adjustments() as u64,
+        );
+        add(
+            id,
+            OrchestrationReaderNormalizationCompatibility,
+            row.orchestration_reader_adjustments() as u64,
         );
         // Original appearance may canonically rewrite; windows require current
         // display geometry; layout save normalization/merge is not restore policy.

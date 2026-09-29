@@ -382,6 +382,7 @@ pub use super::settings_policy::SettingsFixtureAudit;
 #[derive(Debug)]
 pub struct JsonFixtureReport {
     native_reader_adjustments: usize,
+    orchestration_reader_adjustments: usize,
     ignored_member_values: usize,
     records: usize,
     font_size_step: Option<i8>,
@@ -389,6 +390,11 @@ pub struct JsonFixtureReport {
     settings_policy: Option<super::settings_policy::SettingsFixtureAudit>,
 }
 impl JsonFixtureReport {
+    /// Deterministic original read_all clone changes: one per legacy session
+    /// version and one per Accepted notification. No persistence or retry occurs.
+    pub fn orchestration_reader_adjustments(&self) -> usize {
+        self.orchestration_reader_adjustments
+    }
     /// Original native font normalization/window save no-op/layout normalization
     /// differences only, not current display fit or installed restore parity.
     pub fn native_reader_adjustments(&self) -> usize {
@@ -829,6 +835,7 @@ pub fn inspect_json_fixture(
     }
     let Some(bytes) = bytes else {
         return Ok(JsonFixtureReport {
+            orchestration_reader_adjustments: 0,
             native_reader_adjustments: 0,
             unsupported_replay_records: 0,
             ignored_member_values: 0,
@@ -843,6 +850,7 @@ pub fn inspect_json_fixture(
     };
     inspect_json_shape(bytes)?;
     let mut native_reader_adjustments = 0;
+    let mut orchestration_reader_adjustments = 0;
     let mut unsupported_replay_records = 0;
     let mut settings_policy = None;
     let mut ignored_member_values = 0;
@@ -894,6 +902,14 @@ pub fn inspect_json_fixture(
                 {
                     return Err(FixtureFailure::UnsupportedSchema);
                 }
+                // Mirror read_all's deterministic clone transformation only.
+                // Never call its recovery/write adapter on an archive source.
+                orchestration_reader_adjustments += usize::from(
+                    session.schema_version
+                        != crate::domain::agent_orchestration::ORCHESTRATION_SCHEMA_VERSION,
+                );
+                orchestration_reader_adjustments += session.coordinator_notifications.iter()
+                    .filter(|n| n.status == crate::domain::agent_orchestration::CoordinatorNotificationStatus::Accepted).count();
                 unsupported_replay_records += orchestration_references(session)?;
             }
             rows.len()
@@ -916,6 +932,7 @@ pub fn inspect_json_fixture(
             let canonical = serde_json::to_value(Appearance { font_size_step })
                 .map_err(|_| FixtureFailure::InvalidJson)?;
             return Ok(JsonFixtureReport {
+                orchestration_reader_adjustments: 0,
                 native_reader_adjustments: usize::from(stored != canonical),
                 records: 1,
                 ignored_member_values,
@@ -961,6 +978,7 @@ pub fn inspect_json_fixture(
         StoreId::Ledger => return Err(FixtureFailure::InvalidJson),
     };
     Ok(JsonFixtureReport {
+        orchestration_reader_adjustments,
         native_reader_adjustments,
         unsupported_replay_records,
         ignored_member_values,

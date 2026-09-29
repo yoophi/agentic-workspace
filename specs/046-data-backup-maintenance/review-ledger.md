@@ -353,3 +353,18 @@ Rust119harness1171pass/0fail/7ignored/0filtered 실제 workspace all-targets. ch
 완료7/31·잔여24·T008 partial 유지, T029/T030의 full-feature final 및 T031 PR/merge-ready가 아니다.045 T010/T016 및 실제 capture/restore/배포/CLI/TUI/MCP/정리 요구를 우회하지 않는다. 같은 code의 추가 gate/리뷰는 반복하지 않는다.
 
 다음 독립 실제 reader 조건: fs/orchestration_store::read_all은 schemaVersion을 current2로 바꾸고 legacy Accepted notification을 Pending+RuntimeLost로 변환한 clone을 반환한다. 현재 selected policy의 runtime delivery proof와 별개인 이 정적 original-reader 호환 조건을 원 snapshot fixture로 검증·판정한다. 원 bytes/key/report/dispatch/history는 그대로 보존하며 실제 전달·재시도/복구/production store를 호출하지 않는다. Project/Prompt/Goal/ACP 원 load는 typed 값을 반환하며 create/update normalization을 저장된 history의 read-time rewrite로 오인하지 않는다. full SemanticArchive/production projection/replay는 미완료다.
+
+
+## T008 cohesive finite reader-policy / unknown replay·opaque fail-closed
+
+Gate4 exact5c64bc9(codeeeee80f)의 complete/8단계0, Rust1171/0/7/0filtered, client7+AW14 증거는 그대로 보존한다. 같은 코드 gate를 다시 실행하지 않았다. 이번 실제 변경은 원10 store reader/service 목록을 [reader-policy-inventory.md](reader-policy-inventory.md)에 함수별로 고정하고 orchestration read_all clone 변환 및 미지원 replay/ledger/opaque 정적 판정을 함께 채운다. 원 Project/Prompt/Goal create/update normalization을 historical read에 강제하지 않으며 ACP legacy timestamp/lossy command를 current launch 검사로 오인하지 않는다.
+
+- `schema_verifier.rs`: schema0/1→2 및 Accepted→Pending 원 clone 변환 수량. 현재/future version·typed reference 기존 guard 유지. 원 adapter/recovery/retry/persistence 호출 없음.
+- `admission_policy.rs`: OrchestrationReaderNormalizationCompatibility와 Accepted notification explicit CompatibilityRequired(후자는 delivery external proof도 유지). unknown JSON replay/ledger 계약 및 projection-sensitive fault.details/publication result/outbox Value는 Rejected. known Text/Url·Message inputReportId metadata, historical results/key/state 보존.
+- `backup_admission_policy.rs`: 새5개 회귀 함수에 schema0/1/2×delivered/Accepted private original snapshot, raw Project/Prompt/Goal reader와 input normalizer 대조, actual ACP reader, unknown replay, unknown ledger4분기+fault/publication/known control을 함께 고정. 모든 owner SHA/bytes와 private 원 file 불변 확인.
+- `/private/tmp/aw-046-reader-policy/targeted.log` actual0: admission16/0/0ignored/0filtered. 뒤 unknown ledger negative2경우를 같은 함수에 추가했다.
+- `/private/tmp/aw-046-reader-policy/affected.log` actual0: 10harness80/0/0ignored/0filtered (admission16/schema11/original graph12/nested7/ledger contract8/ledger result4/owned SQLite8/legacy4/settings5/declared-env5). counts는 실제 로그 합계이며 전체 gate 또는 설치본 restore 결과가 아니다.
+- `/private/tmp/aw-046-reader-policy/clippy.log` actual0: core all-targets/test-hooks Clippy -D warnings.
+- build 설정은 이전 disk recovery와 동일 CARGO_INCREMENTAL=0/dev+test debug0/jobs2. gate4 source/cached package 및 native3 parity 근거와 이번 core 변경 검증을 구분한다.
+
+T008 partial, 실제31 task 중7완료/24잔여다. 목록 수량/Compatible나 fail-closed 정책은 SemanticArchive/RestorableBackup·source omission/provenance·T020/T021/T022 실제 production proof를 대신하지 않는다. 045 T010 PENDING/T016 금지·production freeze/restore gate 그대로. 순차 OCR→Codex 결과는 아래 별도로 기록한다.

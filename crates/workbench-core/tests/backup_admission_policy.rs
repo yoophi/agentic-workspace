@@ -400,3 +400,311 @@ fn appearance_value_canonical_comparison_matches_original_read_time_rewrite() {
         assert_eq!(serde_json::from_slice::<Value>(&before).unwrap(), value);
     }
 }
+
+#[tokio::test]
+async fn legacy_orchestration_reader_changes_are_static_compatibility_without_delivery() {
+    use workbench_core::{
+        domain::agent_orchestration::{
+            CoordinatorNotificationStatus, ORCHESTRATION_SCHEMA_VERSION,
+        },
+        infrastructure::fs::orchestration_store::JsonOrchestrationRepository,
+        ports::orchestration_repository::OrchestrationRepository,
+    };
+    for version in [0, 1, ORCHESTRATION_SCHEMA_VERSION] {
+        for accepted in [false, true] {
+            let mut f = graph::command_fixture(false).await;
+            f[0]["schemaVersion"] = json!(version);
+            f[0]["coordinatorNotifications"][0]["status"] =
+                json!(if accepted { "accepted" } else { "delivered" });
+            let bytes = serde_json::to_vec(&f).unwrap();
+            let dir = tempfile::tempdir().unwrap();
+            let path = dir.path().join("private-orchestration.json");
+            std::fs::write(&path, &bytes).unwrap();
+            let original = JsonOrchestrationRepository::from_path(path.clone())
+                .snapshot()
+                .unwrap();
+            assert_eq!(original[0].schema_version, ORCHESTRATION_SCHEMA_VERSION);
+            let notification = &original[0].coordinator_notifications[0];
+            assert_eq!(
+                notification.status,
+                if accepted {
+                    CoordinatorNotificationStatus::Pending
+                } else {
+                    CoordinatorNotificationStatus::Delivered
+                }
+            );
+            if accepted {
+                assert!(notification.failure.as_ref().unwrap().retryable);
+            }
+            assert_eq!(std::fs::read(path).unwrap(), bytes);
+            let o = owned::owner(
+                Some(json!([])),
+                None,
+                [0, 0],
+                &[(StoreId::OrchestrationSessions, f)],
+                3,
+            );
+            let r = check(&o);
+            assert_eq!(
+                count(&r, K::OrchestrationReaderNormalizationCompatibility),
+                u64::from(version != ORCHESTRATION_SCHEMA_VERSION) + u64::from(accepted)
+            );
+            if accepted {
+                assert!(r
+                    .requirements()
+                    .iter()
+                    .any(|r| r.kind == K::LegacyAcceptedNotificationReconciliation
+                        && r.decision == D::CompatibilityRequired
+                        && r.requires_external_proof()));
+            }
+            assert_eq!(o.payload(StoreId::OrchestrationSessions).unwrap(), bytes);
+        }
+    }
+}
+
+#[test]
+fn unknown_replay_is_rejected_by_static_policy_without_erasing_history() {
+    let mut f = graph::graph_fixture(None);
+    f[0]["idempotencyRecords"][0]["operation"] = json!("private.future.operation");
+    let bytes = serde_json::to_vec(&f).unwrap();
+    let o = owned::owner(
+        Some(json!([])),
+        None,
+        [0, 0],
+        &[(StoreId::OrchestrationSessions, f)],
+        3,
+    );
+    let r = check(&o);
+    assert!(r
+        .requirements()
+        .iter()
+        .any(|r| r.kind == K::UnknownReplayCompatibility
+            && r.decision == D::Rejected
+            && !r.requires_external_proof()));
+    assert_eq!(r.independent_policy_decision(), D::Rejected);
+    assert_eq!(o.payload(StoreId::OrchestrationSessions).unwrap(), bytes);
+}
+
+fn original_collection<T: serde::de::DeserializeOwned + serde::Serialize>(value: &Value) -> Vec<T> {
+    use workbench_core::infrastructure::json_collection_store::JsonCollectionStore;
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("private-original.json");
+    let bytes = serde_json::to_vec(value).unwrap();
+    std::fs::write(&path, &bytes).unwrap();
+    let rows = JsonCollectionStore::<T>::new(path.clone(), "private fixture")
+        .load()
+        .unwrap();
+    assert_eq!(std::fs::read(path).unwrap(), bytes);
+    rows
+}
+#[test]
+fn original_collection_readers_preserve_history_instead_of_applying_create_normalization() {
+    use workbench_core::{
+        application::{goal_service, project_service, saved_prompt_service},
+        domain::{
+            goal::{GoalDraft, ThreadGoal},
+            project::{Project, ProjectDraft},
+            saved_prompt::{SavedPrompt, SavedPromptDraft},
+        },
+    };
+    let project = json!([{"id":"project","name":"  ","workingDirectory":"removed-worktree","description":"  "}]);
+    let rows = original_collection::<Project>(&project);
+    assert_eq!(rows[0].name, "  ");
+    assert!(project_service::normalize_draft(ProjectDraft {
+        name: rows[0].name.clone(),
+        working_directory: rows[0].working_directory.clone(),
+        description: rows[0].description.clone()
+    })
+    .is_err());
+    let prompt = json!([{"id":"prompt","label":"  ","prompt":"  "}]);
+    let rows = original_collection::<SavedPrompt>(&prompt);
+    assert!(saved_prompt_service::normalize_draft(SavedPromptDraft {
+        label: rows[0].label.clone(),
+        prompt: rows[0].prompt.clone()
+    })
+    .is_err());
+    let goal = json!([{"workingDirectory":"removed-worktree","objective":"  ","status":"active","tokenBudget":0,"tokensUsed":999,"timeUsedSeconds":7,"createdAt":"legacy","updatedAt":"legacy"}]);
+    let rows = original_collection::<ThreadGoal>(&goal);
+    assert!(goal_service::normalize_draft(GoalDraft {
+        working_directory: rows[0].working_directory.clone(),
+        objective: rows[0].objective.clone(),
+        token_budget: rows[0].token_budget
+    })
+    .is_err());
+    assert_eq!(rows[0].token_budget, Some(0));
+    let o = owned::owner(
+        Some(json!([])),
+        None,
+        [0, 0],
+        &[
+            (StoreId::Projects, project),
+            (StoreId::SavedPrompts, prompt),
+            (StoreId::Goals, goal),
+        ],
+        3,
+    );
+    let r = check(&o);
+    assert!(r
+        .requirements()
+        .iter()
+        .filter(|r| matches!(
+            r.store,
+            StoreId::Projects | StoreId::SavedPrompts | StoreId::Goals
+        ))
+        .all(|r| r.decision == D::Compatible));
+    for id in [StoreId::Projects, StoreId::SavedPrompts, StoreId::Goals] {
+        assert_eq!(
+            o.inspect_json_stores()
+                .unwrap()
+                .store(id)
+                .unwrap()
+                .records(),
+            1
+        );
+    }
+}
+#[tokio::test]
+async fn original_acp_reader_accepts_legacy_time_and_lossy_commands_without_launch_or_rewrite() {
+    use acp_agent_core::{
+        domain::acp_session::AcpSessionListQuery, ports::acp_session_store::AcpSessionStore,
+    };
+    use workbench_core::infrastructure::fs::acp_session_store::JsonAcpSessionStore;
+    let value = json!([{"runId":"historical","sessionId":"old","agentId":"deleted-agent","agentCommand":"private 'unterminated","task":"private","createdAt":"old","updatedAt":"not-a-number"}]);
+    let bytes = serde_json::to_vec(&value).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("private-acp.json");
+    std::fs::write(&path, &bytes).unwrap();
+    let rows = JsonAcpSessionStore::new(path.clone())
+        .list_sessions(AcpSessionListQuery::default())
+        .await
+        .unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].updated_at, "not-a-number");
+    assert_eq!(
+        rows[0].agent_command.as_deref(),
+        Some("private 'unterminated")
+    );
+    assert_eq!(std::fs::read(path).unwrap(), bytes);
+    let o = owned::owner(
+        Some(json!([])),
+        None,
+        [0, 0],
+        &[(StoreId::AcpSessions, value)],
+        3,
+    );
+    let r = check(&o);
+    assert!(!r
+        .requirements()
+        .iter()
+        .any(|r| r.store == StoreId::AcpSessions));
+    assert_eq!(o.payload(StoreId::AcpSessions).unwrap(), bytes);
+}
+fn ledger_image(fault: bool, publication: bool, mutation: Option<&str>) -> Vec<u8> {
+    use workbench_core::{
+        infrastructure::{data_paths::DataPaths, sqlite_ledger::SqliteOperationLedger},
+        ports::operation_ledger::{LedgerKey, NewLedgerEntry, OperationLedger},
+    };
+    use workbench_protocol::{IdempotencyKey, OperationId, PrincipalKind, RequestId};
+    let dir = tempfile::tempdir().unwrap();
+    let paths = DataPaths::new(dir.path());
+    std::fs::create_dir_all(paths.ledger_file().parent().unwrap()).unwrap();
+    let store = SqliteOperationLedger::open(&paths).unwrap();
+    store.migrate().unwrap();
+    let execution = store
+        .begin(NewLedgerEntry {
+            key: LedgerKey {
+                principal_kind: PrincipalKind::Owner,
+                operation: OperationId::ProjectCreate,
+                contract_revision: 1,
+                idempotency_key: IdempotencyKey::new("preserved-key").unwrap(),
+            },
+            input_fingerprint: "private-fingerprint".into(),
+            aggregate: "fixture".into(),
+            reserved_resource_id: None,
+            request_id: RequestId::new("request").unwrap(),
+        })
+        .unwrap();
+    if fault {
+        let result = workbench_protocol::WorkbenchFault::internal(
+            RequestId::new("request").unwrap(),
+            "private",
+        )
+        .with_details(json!({"private":"opaque"}));
+        store
+            .fail(&execution, &serde_json::to_value(result).unwrap())
+            .unwrap();
+    } else {
+        store.complete(&execution,&json!({"id":"deleted-project","name":"private","workingDirectory":"removed-worktree"})).unwrap();
+    }
+    drop(store);
+    let db = rusqlite::Connection::open(paths.ledger_file()).unwrap();
+    if publication {
+        db.execute_batch("INSERT INTO process_publication VALUES('attempt','published','{}','now','now'); INSERT INTO process_publication_outbox VALUES('attempt:started','attempt','started','{}','now',NULL)").unwrap();
+    }
+    if let Some(sql) = mutation {
+        db.execute_batch(sql).unwrap();
+    }
+    db.close().unwrap();
+    std::fs::read(paths.ledger_file()).unwrap()
+}
+#[test]
+fn unknown_contract_and_projection_sensitive_opaque_surfaces_fail_closed_without_rewriting_keys_or_results(
+) {
+    for (fault, publication, mutation, kind, observations) in [
+        (
+            false,
+            false,
+            Some("UPDATE operation_ledger SET operation='private.future'"),
+            K::LedgerContractCompatibility,
+            1,
+        ),
+        (
+            false,
+            false,
+            Some("UPDATE operation_ledger SET contract_revision=2"),
+            K::LedgerContractCompatibility,
+            1,
+        ),
+        (
+            false,
+            false,
+            Some("UPDATE operation_ledger SET principal_kind='private.future'"),
+            K::LedgerContractCompatibility,
+            1,
+        ),
+        (
+            false,
+            false,
+            Some("UPDATE operation_ledger SET operation='project.list'"),
+            K::LedgerContractCompatibility,
+            1,
+        ),
+        (true, false, None, K::OpaqueLedgerProjection, 1),
+        (false, true, None, K::OpaqueLedgerProjection, 2),
+    ] {
+        let bytes = ledger_image(fault, publication, mutation);
+        let before = Sha256::digest(&bytes);
+        let o = owned::owner(Some(json!([])), Some(bytes), [0, 0], &[], 3);
+        let r = check(&o);
+        assert!(r.requirements().iter().any(|r| r.kind == kind
+            && r.observations == observations
+            && r.decision == D::Rejected
+            && !r.requires_external_proof()));
+        assert_eq!(r.independent_policy_decision(), D::Rejected);
+        assert_eq!(o.inspect_ledger().unwrap().unvalidated_result_rows(), 1);
+        assert_eq!(Sha256::digest(o.payload(StoreId::Ledger).unwrap()), before);
+    }
+    let o = owned::owner(
+        Some(json!([])),
+        Some(ledger_image(false, false, None)),
+        [0, 0],
+        &[],
+        3,
+    );
+    let r = check(&o);
+    assert_eq!(r.independent_policy_decision(), D::Compatible);
+    assert!(r
+        .requirements()
+        .iter()
+        .any(|r| r.kind == K::LedgerResultReplayAdmission && r.requires_external_proof()));
+}
