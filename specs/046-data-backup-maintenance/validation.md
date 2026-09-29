@@ -152,3 +152,8 @@ C-A1 유효: 원 JsonAppearancePreferencesRepository::is_canonical은 parsed Val
 회귀는 `{}`/canonical0/정상-2·2/범위12/extra nested legacy member를 비교하고 same-owner payload의 SHA/원 bytes/Value 불변을 검사한다. 원 native AppearancePreferences serde Value comparison도 parity fixture에 직접 연결한다. 나머지 정책 시험의 backdrop helper만 canonical0으로 바꿔 무관한 appearance normalization이 기대를 가리지 않게 했으며 실제 `{}` 핵심 조건은 새 시험과 원 parity에 남는다. 원 bytes rewrite/canonical writer/bootstrap/restore는 호출하지 않는다. bounded JSON preflight 뒤 semantic Value 비교를 추가했으며 기존 manifest/parser allocator budget을 semantic heap/RSS 보장으로 확대하지 않는다. C-A1 판정/수정·실제 결과와 후속 OCR→Codex를 기록하고 T008 partial7/31 및 모든 production gate를 유지한다.
 
 Appearance 수정 검증: `/private/tmp/aw-046-appearance-targeted.log`/`.exit`6harness44pass/0fail/0ignored/0filtered actual0, 원 native parity3pass/0fail/0filtered actual0(`aw-046-appearance-native`), strict all-target Clippy0/default lib check0(`aw-046-appearance-{clippy,default-check}`). 원 C-A1 needs-attention/Medium1은 보존하며 구현·실행과 reviewer 재검증을 구분한다.
+
+
+### C-A1 후속 Codex --wait
+
+job review-mumew8gd-m0uggc/thread01a0ec45-3b46-7fa1-b738-e0bc5195e2ea, base4df40a0/headd5a23fe(sourceeeee80f), `/private/tmp/aw-046-appearance-codex-review.md`/`.exit` actual0. 원/현재 verdict needs-attention 보존, C-A1 fixed 확인/new material findings0. reviewer는 diff7개와 supplied original reader/policy source 재검토를 명시했다. literal114525bytes/17sections(focus116553bytes)는 직접 제공 범위이며 actual section 수량을 추측하지 않는다. host44/native3/Clippy/check0는 host 증거다. 새로운 구현 없는 document 기록만으로 같은 코드를 재리뷰/재시험하지 않는다. T008 partial7/31 및 full production prerequisites 때문에 ship/merge-ready 승인으로 변경하지 않는다. 다음 새 전체8gate는 최종 수정 source의 workspace/integration checkpoint이며 기존 gate3 exacta44b371 증거와 분리한다.

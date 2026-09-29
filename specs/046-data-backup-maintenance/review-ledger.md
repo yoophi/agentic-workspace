@@ -337,3 +337,8 @@ Appearance 수정 검증: `/private/tmp/aw-046-appearance-targeted.log`/`.exit`6
 ### C-A1 수정 OCR delegate
 
 base4df40a0/headeeee80f, automatic7total/4Rust reviewed4/4/3Markdown excluded unsupported_ext; host manual7/7·skipped0·material findings0·selected fix approve. Git union7/중복0 일치. 원 Value↔serialized prefs 비교·bounded preflight·original native parity·owner SHA/bytes 불변과 backdrop canonical0/core `{}` 결정적 회귀 유지 여부를 검토했다. `/private/tmp/aw-046-appearance-ocr-{preview,rules,host-review}.json`. 원 C-A1 verdict/Medium 및 production prerequisite를 덮어쓰지 않고 이어 같은 수정 code의 Codex --wait를 실행한다.
+
+
+### C-A1 후속 Codex --wait
+
+job review-mumew8gd-m0uggc/thread01a0ec45-3b46-7fa1-b738-e0bc5195e2ea, base4df40a0/headd5a23fe(sourceeeee80f), `/private/tmp/aw-046-appearance-codex-review.md`/`.exit` actual0. 원/현재 verdict needs-attention 보존, C-A1 fixed 확인/new material findings0. reviewer는 diff7개와 supplied original reader/policy source 재검토를 명시했다. literal114525bytes/17sections(focus116553bytes)는 직접 제공 범위이며 actual section 수량을 추측하지 않는다. host44/native3/Clippy/check0는 host 증거다. 새로운 구현 없는 document 기록만으로 같은 코드를 재리뷰/재시험하지 않는다. T008 partial7/31 및 full production prerequisites 때문에 ship/merge-ready 승인으로 변경하지 않는다. 다음 새 전체8gate는 최종 수정 source의 workspace/integration checkpoint이며 기존 gate3 exacta44b371 증거와 분리한다.
