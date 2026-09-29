@@ -209,3 +209,7 @@ base7ca3de8에서 원 schema/typed primitive/publication을 한 단위로 진행
 `aw-046-ledger-contract-targeted.log`/`.exit`:6 harness48pass/0fail/0ignored/0filtered actual0. ledgercontract7/schema11/owned8/binding3/graph12/nested7. 원 publish/replay/ack retained outbox·historical index/CHECK/FK 정책·Unicode key 경계·unknown contract 보존/미검증 result를 확인한다. fresh workspace 전체 gate 수량으로 확대하지 않는다. T008 partial7/31·045 T010/T016·projection/production gate는 유지한다. 순차 OCR→Codex는 이 cohesive 변경과 exact 원 DDL/관련 전체 함수 context를 검토한다.
 
 SQLite cohesive strict Clippy actual0(`/private/tmp/aw-046-ledger-contract-clippy.log`/`.exit`)와 `cargo check -p workbench-core --lib --no-default-features` actual0(`/private/tmp/aw-046-ledger-contract-default-check.log`/`.exit`)를 확인했다. T008 partial과 test-hooks-only 경계를 유지한다.
+
+### SQLite cohesive OCR delegate
+
+base7ca3de8/headcd7288f, automatic12total/7Rust reviewed7/7/5Markdown excluded unsupported_ext. 원 DDL 전체·publication transaction/replay/ack 함수·identifier/registry를 대조하고 Markdown5개 포함 host manual12/12·skipped0·지적0·approve를 기록했다. Git union12/중복0 정확 일치. `/private/tmp/aw-046-ledger-contract-ocr-{preview,rules,host-review}.json`. 이어 동일 source에서 Codex --wait를 실행하며 원 DDL/관련 함수 및 full validator를 source context로 직접 제공한다.
