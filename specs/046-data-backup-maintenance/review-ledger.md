@@ -373,3 +373,12 @@ T008 partial, 실제31 task 중7완료/24잔여다. 목록 수량/Compatible나 
 ### Finite reader-policy OCR delegate
 
 basecadfe58→acdf668, 7file(3Rust4Markdown) union은 실제git diff와 일치/중복0.OCR preview 자동reviewable3/excluded4unsupported_ext; host는4Markdown도 직접 검토하여 수동7/7、skipped0、coverage100%. 새material findings0, approve는 이 정적fixture 변경만이며 전체T008/production readiness가 아니다. 원read_all、collection/ACP reader、native canonical 및settings/service 의미를 대조했고 bytes/key/result 불변과 원history/opaque의 서로 다른 분류를 확인했다.artifact `/private/tmp/aw-046-reader-policy/ocr-{preview,rules,host-review}.json`。이후 고정tree에서 Codex --wait를 실행하고 원needs-attention 및production prerequisites는 덮어쓰지 않는다.
+
+
+### Finite reader-policy Codex --wait
+
+job `review-mumfr2n3-z0plhf`, thread `01a0ec5b-2f9f-77a0-8fc6-16ca0700b001`, basecadfe58/head41f01f9(codeacdf668). actual tool28694 exit0, completed. verdict **needs-attention / 새material findings0**: 제공된7file diff에서 새 결함을 찾지 않았으며 fullT008/production restore를 ship하지 말라는 기존 prerequisite 유지. 원 verdict를 승인으로 바꾸거나 새 코드결함으로 재분류하지 않는다.
+
+직접 제공 source는15개 full non-unit source/function section,106707bytes이며 whole schema_verifier/preceding guards、admission/owner、ledger typed result/settings audit、original project/prompt/goal/ACP load、read_all、original validate、native canonical/load_preferences를 포함한다. SHA/path/line manifest `/private/tmp/aw-046-reader-policy/codex-source-manifest.json`, 직접source/context와focus/review/exit도 같은 경로다. reviewer summary는 supplied7file diff 범위이며15section 전부를 실제 읽었다는 별도 주장으로 확대하지 않는다. host affected80/0/0filtered 및 strictClippy0은 reviewer 자체 실행으로 쓰지 않는다. 같은 변경 재리뷰/동일검증 반복 없음.
+
+현재 유한 inventory의 새 정적 미구현 조건은 이번 cohesive unit로 반영했다. full semantic promotion, source omission/capture provenance、all-writer/desktop fences、macOS physical quiescence/lifecycle outcome、실제 credential projection/ReconfigurationRequired/versioned replay 및 restore parity는 미완료다. 지금 승인된 독립 fixture 작업에서 이를 완료 처리할 수 없다. Rust client/CLI는 기존044 protocol/verified loopback 연결을 기반으로 원 로드맵6단계의 별도 설계 경로로 조사하며045/046 readiness/merge를 전제하지 않는다.
