@@ -47,3 +47,7 @@
 | stdout+stderr pressure | no deadlock, both counters correct |
 | capture overflow | no partial parsed success |
 | secret sentinel | absent from diagnostics |
+
+## 독립 foundation의 증명 경계
+
+T036/T038/T039는 in-memory byte/chunk 입력, 주입 monotonic clock과 control 신호만 소비한다. OS process 생성/adopt, registry, ACP transport, durable ownership이나 종료 API를 참조하지 않는다. 이 layer는 frame 무손상·bounded retained bytes·fatal 뒤 후속 frame 금지·deadline 판정을 검증하지만 실제 stdout/stderr drain, backpressure 중 control scheduling, pending ACP request 실패, tree terminate/wait/reap를 증명하지 않는다. 그 연결과 100 MiB/2초 실제 요구는 T037/T040/T041/T055에 유지하며 T010 prerequisite 뒤 실행한다. 따라서 foundation 통과만으로 FR-016/FR-017이나 US3 성공을 표시하지 않는다.

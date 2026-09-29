@@ -636,7 +636,7 @@ binary rollback은 storage schema rollback과 같지 않다. 비가역 migration
 
 storage migration은 단일 `.bak` 복사로 끝내지 않는다. `owner lock → 전체 domain store parse/preflight → schema/build/hash manifest가 있는 일관된 snapshot → staging migration → 검증·fsync → commit marker 또는 atomic switch` 순서를 따른다. 새 schema를 모르는 구버전 server는 write를 시도하지 않고 시작을 거부한다. rollback은 이전 binary 실행이 아니라 호환 snapshot restore이며, `aw backup list/create/restore`와 실제 restore test를 제공한다. backup에는 AW metadata만 포함하고 외부 Git/worktree 원본과 credential은 제외하며 restore 뒤 credential은 재발급한다.
 
-Linux AppImage는 payload를 read-only 임시 mount에서 실행하고 종료 뒤 unmount할 수 있으므로 desktop보다 오래 사는 daemon이나 agent 설정이 bundle 내부 경로를 영구 참조하면 안 된다. [AppImage 동작 방식 공식 문서](https://docs.appimage.org/introduction/software-overview.html) 필요한 target에서는 bundled server/CLI를 `appLocalData/server-cache/<CALVER>/<hash>/` 같은 owner-only versioned 경로로 copy-out하고 manifest hash와 platform signature를 검증한 뒤 실행한다. N과 N+1을 rollback 기간 동안 함께 보관하고 inactive version만 GC한다. macOS nested signature/notarization, Windows 내부 executable code signature, Linux executable bit와 libc baseline을 각각 검증한다.
+후속 범위 참고: Linux AppImage는 payload를 read-only 임시 mount에서 실행하고 종료 뒤 unmount할 수 있으므로 desktop보다 오래 사는 daemon이나 agent 설정이 bundle 내부 경로를 영구 참조하면 안 된다. [AppImage 동작 방식 공식 문서](https://docs.appimage.org/introduction/software-overview.html) 필요한 target에서는 bundled server/CLI를 `appLocalData/server-cache/<CALVER>/<hash>/` 같은 owner-only versioned 경로로 copy-out하고 manifest hash와 platform signature를 검증한 뒤 실행한다. N과 N+1을 rollback 기간 동안 함께 보관하고 inactive version만 GC한다. 이번 delivery는 macOS nested signature/notarization을 검증한다. Windows 내부 executable code signature와 Linux executable bit/libc baseline은 후속 지원 검증이다.
 
 `externalBin`은 `aw`를 사용자의 `PATH`에 설치하지 않는다. 첫 릴리스는 desktop이 materialize한 private CLI 절대 경로를 agent configuration과 `AW_CLI_PATH`에 주입하되 `.app` 또는 AppImage 임시 mount 경로를 저장하지 않는다. standalone `aw`를 제공할 때는 별도 서명·업데이트·uninstall owner를 갖는 package로 취급한다. `aw --version --output json`은 artifact, protocol, storage 지원 범위를 machine-readable하게 반환한다.
 
@@ -667,7 +667,7 @@ desktop quit은 자신의 client lease만 해제한다. `aw server stop`은 acti
 - unexpected server crash: active ACP/terminal run은 resumable하다고 약속하지 않는다. 재시작 시 persisted non-terminal run을 `runtimeLost`/`interrupted`로 전이하고 사용자가 새 run을 시작하게 한다.
 - memory event journal 소실: 새 `serverEpoch`으로 시작하고 기존 cursor에는 `replayGap`을 반환한다. persisted snapshot이 terminal/interrupted 상태까지 설명할 수 있어야 한다.
 
-`tokio::process::Command::kill_on_drop(true)`는 정상적인 Rust handle drop에는 유용하지만 process crash/강제 종료 뒤의 cross-platform orphan 방지를 혼자 보장하지 않고 reap도 best-effort다. [Tokio process 공식 문서](https://docs.rs/tokio/latest/tokio/process/struct.Command.html) v1은 macOS·Windows·Linux 각각에서 parent 강제 종료 후 descendant가 남지 않는 containment 전략을 spike로 검증해야 한다. 보장할 수 없다면 startup recovery가 자신이 발급한 process nonce·start identity를 검증해 잔여 child를 정리해야 하며, PID만으로 kill해서는 안 된다.
+`tokio::process::Command::kill_on_drop(true)`는 정상적인 Rust handle drop에는 유용하지만 process crash/강제 종료 뒤의 cross-platform orphan 방지를 혼자 보장하지 않고 reap도 best-effort다. [Tokio process 공식 문서](https://docs.rs/tokio/latest/tokio/process/struct.Command.html) 이번 delivery는 macOS에서 parent 강제 종료 후 descendant 정리와 startup recovery를 실제 검증해야 한다. ordinary nonce inventory는 env-clear 이탈에 실패했으므로 ES 기반 후보의 event gap/recovery와 재사용 안전 identity를 T010에서 입증해야 한다. PID/start time 조회 뒤 bare PID kill이나 nonce 일치만으로 완료하지 않는다. Linux/Windows containment는 후속이다.
 
 crash 구간의 side effect 중복도 별도 문제다. `request_id`/idempotency 결과가 memory에만 있으면 “process spawn 또는 worktree 생성은 적용됐지만 HTTP response 전에 crash”한 뒤 retry가 이중 실행될 수 있다. 외부 side effect 전에 durable intent와 stable resource ID를 기록하고, 성공 state·revision·event/outbox·idempotency result를 가능한 한 같은 durability boundary에 commit한다. 기존 JSON 파일 여러 개로 이를 원자적으로 만들 수 없다면 JSON 유지 원칙보다 작은 WAL/command ledger 또는 SQLite 도입을 우선한다. 최소한 각 operation에 `notApplied`·`applied`·`unknown` crash point test와 recovery rule이 있어야 한다.
 
@@ -845,7 +845,7 @@ MCP tool은 input/output JSON Schema와 structured content를 제공하고, 실�
 - 기존 UI E2E에서 프로젝트 CRUD, worktree, agent lifecycle, permission, orchestration, watcher, reconnect 시나리오를 고정한다.
 - 현재 run event 512 retention과 gap 동작을 characterization test로 보존한다.
 - server/desktop/runtime-only 파일, backup 제외 항목, raw log를 포함한 app-data inventory를 고정한다.
-- macOS·Windows·Linux에 대해 PATH/home/data dir, executable suffix, separator, symlink/case, signal/process tree, launcher environment를 감사하고 최소 target compile job을 만든다. 현재 Unix-only `acp-agent-core` 코드는 Windows 지원 blocker로 기록한다.
+- 이번 delivery에서는 macOS의 PATH/home/data dir, separator, symlink/case, signal/process tree, launcher environment를 감사하고 target compile/설치본 검증을 한다. Linux/Windows 감사와 Windows Unix-only crate blocker는 후속으로 보존한다.
 - principal role·scope·human confirmation·local threat model과 첫 지원 artifact matrix를 결정한다.
 
 완료 조건: 모든 command에 목표 operation 또는 desktop 잔류 사유가 기록되어 있다.
@@ -903,7 +903,7 @@ MCP tool은 input/output JSON Schema와 structured content를 제공하고, 실�
 - frontend shell plugin이 추적하는 child, Rust가 단순 spawn한 child, 독립 daemon launcher를 구분한다. 짧은 startup lock과 server-owned lifetime lock, owner-only atomic descriptor, authenticated version handshake, startup recovery, readiness와 drain/idle state machine을 구현한다.
 - 모든 ACP/terminal/Git/watcher/catalog/PATH child를 공통 `ProcessSupervisor`로 옮기고 macOS process-tree containment와 cancel/reap state machine을 통과시킨다.
 - 기존 Tauri app-data의 domain 파일은 `DataPaths`로 그대로 열거나 one-time import하고 server만 쓰게 한다. appearance·window bounds·layout은 desktop-local에 남긴다.
-- 전체 preflight/snapshot/staging/commit migration과 `aw backup ...` restore를 구현한다. Linux AppImage 등 임시 bundle target은 서명/hash 검증한 versioned executable cache에서 server를 실행한다.
+- 전체 preflight/snapshot/staging/commit migration과 `aw backup ...` restore를 구현한다. 이번 macOS 배포는 서명/hash와 설치·업데이트 경로를 검증한다. Linux AppImage의 versioned executable cache 요구는 후속으로 보존한다.
 - desktop close가 active run을 취소하지 않도록 바꾼다.
 - desktop/server/CLI protocol compatibility와 storage schema를 handshake로 검사하고, active run이 있으면 updater가 daemon을 강제 교체하지 않게 한다.
 - Apple Silicon macOS부터 target-triple sidecar 포함, 서명/notarization, daemon quiesce, update 후 readiness를 실제 설치본에서 검증하고 Windows·Linux packaging matrix는 이번 범위 제외/후속으로 보존한다.

@@ -44,11 +44,11 @@
 - Linux PDEATHSIG만 사용: macOS와 의미가 다르고 descendant 전체 보장이 아니다.
 - 별도 keeper binary: signed sidecar/packaging 항목을 늘린다. 같은 binary의 내부 mode면 새 artifact가 없다.
 
-**Validation gate**:
-- fixture는 leader 즉시 종료, `setsid`, 새 process group, double-fork+reparent, inherited control FD close 뒤 장기 실행을 각각 수행한다.
-- keeper/parent hard kill 뒤 nonce+start identity live set, 원 process group, direct wait 상태를 모두 기록한다.
-- PID 재사용 대조 또는 같은 숫자 PID를 흉내 낸 unrelated process는 nonce/start identity 불일치로 생존해야 한다.
-- target process inventory가 live descendant nonce를 읽고 identity를 재검증하는 것을 실제 macOS/Linux에서 입증하지 못하면 group kill 성공만으로 통과하지 않는다. supervisor capability를 fail-closed로 두고 045 완료를 막는다.
+**현재 Validation gate**:
+- release-shaped macOS ES 후보로 leader exit, env-clear/exec, session/group, double-fork/reparent, control FD close의 descendant identity를 env와 무관하게 추적한다.
+- server/observer/keeper hard kill과 event loss/reconnect 뒤 durable anchor에서 안전하게 전체 identity를 재획득하고 cleanup/reap하는 실제 증거가 필요하다.
+- PID 재사용 경합에서 unrelated process는 생존해야 하며 identity 확인 뒤 bare PID signal로 대체하지 않는다.
+- nonce inventory/group=0은 보조 관측 또는 실패 원인 기록일 뿐 완료 판정이 아니다. 실제 identity/recovery를 입증하지 못하면 capability fail-closed와 T010 PENDING을 유지한다. Linux/Windows 검증은 후속 범위다.
 
 ## R4. Windows containment
 
@@ -165,24 +165,25 @@
 
 ## R13. keeper death ownership과 publication outbox
 
-**Decision**: live server는 keeper handle/exit를 감시하고 keeper-only death를 즉시 `containment_lost` arbitration으로 보낸다. adoption 전이면 abort, publication 뒤면 readiness를 내리고 durable anchor로 cleanup ownership을 인계한다. server+keeper death는 다음 startup이 readiness 전에 모든 unfinished anchor를 reconcile한다. Published transaction은 idempotent response와 `(attempt_id,event_kind)` outbox를 함께 commit하며 dispatcher와 reconnect replay는 event id로 dedupe한다.
+**Decision**: macOS 후보에서 live server는 ES observer와 keeper handle/exit 및 event sequence gap을 감시하고 observer/keeper-only death 또는 event gap을 즉시 `containment_lost` arbitration으로 보낸다. adoption 전이면 abort, publication 뒤면 readiness를 내리고 durable anchor로 cleanup ownership을 인계한다. server+observer/keeper death는 다음 startup이 readiness 전에 모든 unfinished anchor를 reconcile한다. Published transaction은 idempotent response와 `(attempt_id,event_kind)` outbox를 함께 commit하며 dispatcher와 reconnect replay는 event id로 dedupe한다.
 
 **Rationale**: next startup만 recovery owner로 두면 live server 동안 descendant가 남고, publication state만 저장하면 commit/send crash gap에서 exactly-once logical event를 복구할 수 없다.
 
 ## 미해결 가정과 platform spike gate
 
-다음은 아직 검증되지 않았으며 "미해결 없음"으로 닫지 않는다.
+ordinary nonce 후보의 env-clear 이탈과 combined-crash 실패는 실제 확인된 부정 증거다. 이를 미해결 성공 가정으로 되살리지 않는다. 현재 macOS ES 후보에는 다음 미해결 항목이 남는다.
 
-1. descendant가 `env_clear` 또는 새로운 `execve` environment로 attempt nonce를 제거한 뒤 session/group을 이탈할 수 있다.
-2. 같은 uid process environment를 읽는 기능이 macOS/Linux의 실제 배포 권한·sandbox·hardened runtime에서 허용되는지 확인되지 않았다.
-3. PID/start identity를 확인한 직후 signal하기 전 PID가 재사용되는 TOCTOU를 target handle/pidfd/audit token 없이 막을 수 있는지 확인되지 않았다.
-4. live server takeover와 다음 startup을 recovery owner로 설계했지만, keeper hard kill 뒤 T016에서 추가할 durable containment anchor로 escaped descendant를 실제 안전하게 재획득·정리할 수 있는지 입증되지 않았다.
+1. entitlement-bearing installed artifact의 activation/TCC와 root birth/adopt 전 관측 경계가 성립하는가.
+2. env-clear/session/double-fork descendant와 event loss/reconnect 뒤 전체 live set을 안전하게 재획득할 수 있는가. observer가 놓친 구간을 durable anchor만으로 복구할 수 있다고 가정하지 않는다.
+3. 정확한 audit identity signal과 결정적 PID reuse/race 대조가 실제 배포 권한에서 가능한가.
+4. observer/keeper/server 개별·동시 hard kill 뒤 cleanup owner가 지속되거나 다음 startup이 readiness 전에 안전하게 복구하는가.
+5. 기존 macOS 14+ 계획의 최소 OS 설치본 호환성이 입증되는가. 현재 macOS 15 API probe는 그 증거가 아니다.
 
-OCR/Codex 설계 리뷰는 nonce 상속 fixture만으로 전체 containment를 주장하지 않는지 검토해야 한다. 구현 task로 넘어가기 전 platform spike는 env 제거+exec, leader 조기 종료, new session/group, double-fork+reparent, control FD close, server hard kill, keeper hard kill, identity-check/signal 사이 PID-reuse 대조를 실제 macOS/Linux에서 실행해야 한다. public API와 권한 안에서 안전한 identity handle을 확보하지 못하면 해당 target은 fail-closed blocker이며 group kill 성공으로 대체하지 않는다.
+OCR/Codex 설계 리뷰와 T010 actual macOS spike는 이 항목을 명시적으로 판정한다. 불충분한 identity 관측이나 event gap을 group kill 성공으로 대체하지 않는다. Linux/Windows의 과거 관측과 미완료는 후속이며 새 실행을 요구하지 않는다.
 
 ## R14. 실제 platform 결과와 배포 경계 재설계
 
-**Decision 상태**: T010은 통과하지 않았다. R3의 ordinary keeper+nonce는 빠른 group cleanup과 협력 child handshake에는 쓸 수 있지만 required containment boundary가 될 수 없다. macOS와 Linux 모두 env-clear+session escape descendant가 nonce inventory에서 사라졌고, keeper/server hard kill 뒤 같은 process identity로 생존했다. Windows Job Object 경로만 actual-target feasibility를 통과했다.
+**Decision 상태**: T010은 통과하지 않았다. R3의 ordinary keeper+nonce는 빠른 group cleanup과 협력 child handshake에는 쓸 수 있지만 required containment boundary가 될 수 없다. macOS와 Linux 모두 env-clear+session escape descendant가 nonce inventory에서 사라졌고, keeper/server hard kill 뒤 같은 process identity로 생존했다. Windows Job Object와 Linux delegated birth placement의 제한된 actual-target 증거는 후속으로 보존하며 macOS T010 통과 근거로 사용하지 않는다.
 
 **macOS 후보**: 현재 macOS 15 지원 후보는 macOS 11+ 표준 Endpoint Security client를 포함한 signed system extension이다. 전역 fork/exec/exit event를 attempt root부터 필터링하고 audit identity를 tree에 연결하는 방안을 실제 entitlement-bearing release artifact로 spike한다. Apple sample은 Developer ID/provisioning, entitlement, `/Applications` 설치, 사용자 extension 승인과 Full Disk Access를 요구한다. 별도로 descendant-scoped client는 root/TCC 없이 전체 descendant subtree를 관측하지만 availability metadata가 macOS 27.0+라 현재 배포 해법이 아니다. 두 API를 혼합해 현재 지원 근거로 쓰지 않는다. event loss·deadline, extension hard kill, server hard kill, next-start recovery와 exact signal이 모두 성립해야 채택한다. ordinary app keeper만으로 fallback 성공을 반환하지 않는다.
 

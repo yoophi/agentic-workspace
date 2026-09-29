@@ -142,3 +142,11 @@ Codex 반영 targeted 검증은 publication integration 7/7, SQLite ledger unit 
 ## 2026-09-29 macOS-only 범위 amendment
 
 2026-09-29 사용자의 명시적 범위 변경에 따라 이번 AW 독립 HTTP/WS 서버 + thin desktop 전환의 지원·배포·완료 판정 대상은 macOS Apple Silicon이다. Linux/Windows는 이번 delivery에서 제외하고 후속 범위로 보존한다. macOS containment·데이터 내구성/복구·배포·CLI/TUI/MCP·호환 경로 정리 요구는 유지한다. 기존 리뷰/CI의 Linux/Windows 문구는 당시 범위의 역사적 기록이며 현재 T010 필수 target을 늘리지 않는다. `e207d10`은 `refs/archive/045-linux-owner-crash-e207d10`에 보존하고 Linux-only owner-crash step/fixture/script를 delivery에서 분리했다. run `36508483949` exact `a5e51d6` 전체 success를 확인했다. macOS deployment blocker는 Apple 승인 entitlement/profile·activation/TCC와 실제 descendant/crash/identity matrix 미검증이다. T016/production migration은 계속 금지하며 pure output T036/T038/T039의 독립 가능성을 이번 순차 설계 리뷰로 판정한다.
+
+### Scope amendment OCR delegate 설계 리뷰
+
+입력은 `e207d10..5ef4ce6`, `5ef4ce6` tree `0b184d68585338e8508baccd59703323040a9bb6`의 18파일이다. 자동 preview는 total 18/reviewable 1(workflow)/excluded 17(Markdown unsupported 15, fixture path 1, deleted script 1)이며 자동 coverage 100%를 주장하지 않는다. 호스트는 spec/plan/tasks/contracts/research/evidence/roadmap을 포함한 **18/18 diff와 관련 원문**을 실제 검토했다(수동 reviewed 18, skipped 0). preview/rules/host 결과는 `/private/tmp/aw-045-macos-scope-ocr-{preview,rules,host-review}.json`에 보존한다.
+
+verdict는 **needs-attention, Medium 3**이다. O1 task/US3의 pure policy와 실제 process 시험 혼재, O2 research nonce acceptance/keeper-only recovery와 ES 후보 불일치, O3 상위 roadmap의 활성 3OS/AppImage 잔여 문구는 모두 유효하다. O1은 tasks/output-policy/plan의 in-memory byte·주입 clock/control 경계와 T037/T040/T041/T055 실제 보장 유지로, O2는 research/plan의 ES observer event-gap·안전 identity·hard-kill 재획득 미입증으로, O3는 상위 roadmap의 macOS required/후속 target 분리로 반영했다. actual containment, process pressure/2초 control/reap 증거는 여전히 미완료이며 foundation만으로 성공 조건을 축소하지 않는다.
+
+task행 정규식 `^- \[([ x])\] (T\d{3})(?:\s|$)` 기준 활성 53/완료 9/잔여 44, 후속 제외 4/과거 완료 1이다. Done When 요약 checkbox를 task로 중복 센 이전 58 집계는 폐기한다. exact `a5e51d6` validate 로그의 Rust workspace 합계는 1056 passed/0 failed/7 ignored, job `109215175243` conclusion success이며 현재 amendment의 실행 검증과 구분한다.

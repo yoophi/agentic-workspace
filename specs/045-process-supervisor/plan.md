@@ -10,7 +10,7 @@
 
 ## Summary
 
-044가 분리한 standalone server 안에서 직접 생성하는 ACP agent, terminal, Git, watcher helper, catalog `curl`, login-shell PATH probe를 새 공통 crate `process-supervisor`로 모은다. durable business execution은 domain owner를 먼저 예약하고, read-only helper의 domain 의미는 transient로 유지한다. 모든 ServerOwned child는 별도의 durable containment recovery anchor를 갖는다. supervisor가 child tree containment와 PID/start identity를 소유한 뒤 `UnpublishedProcessLease`를 돌려주고 publication CAS와 outbox handoff가 끝나야 accepted/started를 공개한다. 현재 `acp/runner.rs`의 `Started → Command::spawn()` 순서는 `reserve → spawn → adopt → publish → accepted/started`로 바뀐다.
+044가 분리한 standalone server 안에서 직접 생성하는 ACP agent, terminal, Git, watcher helper, catalog `curl`, login-shell PATH probe를 새 공통 crate `process-supervisor`로 모은다. durable business execution은 domain owner를 먼저 예약하고, read-only helper의 domain 의미는 transient로 유지한다. 모든 ServerOwned child는 별도의 durable containment recovery anchor를 갖는다. supervisor가 T010에서 입증된 child tree containment와 재사용 안전 OS identity를 소유한 뒤 `UnpublishedProcessLease`를 돌려주고 publication CAS와 outbox handoff가 끝나야 accepted/started를 공개한다. 현재 `acp/runner.rs`의 `Started → Command::spawn()` 순서는 `reserve → spawn → adopt → publish → accepted/started`로 바뀐다.
 
 macOS ordinary keeper+nonce는 env-clear/session escape를 추적하지 못하므로 required containment adapter로 채택하지 않는다. 현재 검증 후보는 macOS 11+ 표준 Endpoint Security client를 포함한 signed system extension/broker와 durable attempt anchor다. Apple 승인 entitlement, matching profile/signature, activation/TCC와 전체 descendant/crash/recovery/identity-safe signal matrix가 T010에서 입증된 뒤에만 adapter를 구현한다. keeper/group은 보조 종료 경로일 수 있으나 전체 tree 보장이나 event-loss recovery를 대신하지 않는다. Windows Job/Linux cgroup 설계와 증거는 후속 지원 참고로 보존한다. display log, parsed capture, ACP JSON-RPC protocol stream을 서로 다른 출력 정책으로 다룬다. protocol frame은 임의 truncate/drop하지 않으며 최대 frame 위반·malformed·중간 EOF를 typed failure로 끝내고 process tree를 정리한다.
 
@@ -27,7 +27,7 @@ macOS ordinary keeper+nonce는 env-clear/session escape를 추적하지 못하�
 **Storage**: 기존 `workbench-ledger.sqlite3`의 additive v3는 platform-neutral `process_publication`과 `process_publication_outbox`만 추가한다. 현재 `SessionRegistry::reserve_run`과 terminal registry는 memory-only이므로 durable store라고 간주하지 않는다. T010 뒤 T016은 별도 additive migration으로 `process_attempt` containment anchor와 retention을 추가하고 v3 publication winner와 원자적으로 연결한다. long-lived ACP run/terminal과 side-effecting Git/worktree mutation은 domain intent/result를 기존 ledger identity에 연결한다. read-only Git, watcher probe, catalog curl, login-shell probe는 domain result/retry 의미는 transient지만, 모든 ServerOwned child는 keeper/server combined crash recovery를 위한 containment anchor를 spawn 전에 만든다. terminal 뒤 anchor는 bounded retention 후 GC하며 env/credential은 저장하지 않는다.
 
 **Testing**:
-- prerequisite feasibility spike: target별 safe identity handle, env-clear escape, keeper-only/server+keeper hard kill, 실제 권한.
+- prerequisite feasibility spike: macOS safe identity handle, env-clear escape, keeper-only/server+keeper hard kill, 실제 권한.
 - `process-supervisor` 단위/통합 fixture: publication/abort CAS 양쪽 winner, outbox crash/replay, spawn/adopt failure, future cancellation, 빠른 종료, late attempt event, graceful/force/tree/reap, output pressure, protocol progress boundary.
 - consumer regression: `acp-agent-core`, `git-core`, `workbench-core`, `workbench-host`, AW server process tests.
 - 필수 platform job: macOS Apple Silicon actual contract matrix와 entitlement-bearing 설치본 증거. Linux/Windows job은 이번 필수 gate에서 제외한다.
@@ -128,7 +128,7 @@ macOS ordinary keeper+nonce는 env-clear/session escape를 추적하지 못하�
 ## Review Gates
 
 - 이 plan과 Phase 0/1 산출물은 고정 tree에서 OCR delegate 검토 후 유효 지적을 반영하고, 그 결과 tree에 Codex adversarial `--wait` 검토를 순차 수행한다.
-- 두 리뷰는 Unix nonce 제거/env inventory 권한, identity-check/signal TOCTOU, keeper hard-kill recovery 주체, publication/abort CAS, outbox crash gap, transient domain/durable recovery-anchor 분리가 실제 요구를 충족하는지 명시적으로 판정한다.
+- 두 리뷰는 실패한 nonce 후보와 ES 후보의 경계, macOS entitlement/event-gap recovery/identity-safe signal, observer/keeper hard-kill recovery 주체, publication/abort CAS, outbox crash gap, transient domain/durable recovery-anchor 분리가 실제 요구를 충족하는지 명시적으로 판정한다. 추가로 T036/T038/T039의 in-memory-only 독립화가 production gate를 우회하지 않고 실제 pressure/control/tree 보장을 T037/T040/T041/T055에 유지하는지 검토한다.
 - 유효 지적을 반영하고 설계 문서 tree를 다시 고정한 뒤 `/speckit-tasks`로 진행한다.
 - 구현 완료 뒤에도 OCR delegate → Codex adversarial `--wait` 순서를 반복하고, 두 리뷰의 findings/verdict와 반영을 별도 ledger에 기록한다.
 
