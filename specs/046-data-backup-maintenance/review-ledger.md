@@ -41,3 +41,7 @@ inventory4/manifest8/archive7/allocator2 총21개 회귀를 실행했다(각 바
 사용자 RawPayload 지적은 유효했다. internally-tagged Content가 dense8192 state-last invalid payload를 버퍼링하여 peak262423B > budget58478B로 실패했다(`aw-046-manifest-memory-red.log`, exit101). custom streaming map visitor로 unknown key는 value 읽기 전, duplicate는 재할당 전 거절한다. absent unknown/nested duplicate/대형 known hash/state-last 시험을 보존했다. 수정 후 dense parser125B/58478B, decoder16887B/75240B; escaped hash parser8317B/156848B·decoder57869B/206400B. 정상 exact-limit state-last parser87B/16793B, 10MiB streamed decoder2954B/19660B, allocator2/2 exit0. 입력은 accounting 전에 구성하며 borrowed input/sink/semantic stage/OS RSS는 포함하지 않는다. heap 예산을 manifest byte limit만으로 입증했다고 주장하지 않는다.
 
 domain은 typed data/inventory, wire decoding은 application으로 구분했다. StructuralArchive는 framing/hash만 확인하고 임의 fixture payload도 domain-valid로 승격하지 않는다. T007/T008 schema/reference/projection 검증과 045 T010/T016 production gate는 미완료다. 고정 tree에서 OCR delegate→유효 지적 반영→Codex --wait 순서로 이 partial checkpoint를 검토한다.
+
+### Partial 구현 OCR delegate (선행)
+
+`8b09a85..7cf84aa` 대상 자동 total13/reviewable9 Rust/excluded4 Markdown이며 host는 전체13/13을 읽고 skipped0이다. Rust rule group의 ownership/error/unsafe/allocation/type/security와 문서4개의 task/contract/gate 정합성을 대조했다. 결과 `/private/tmp/aw-046-foundation-ocr-host-review.json`은 approve, 새 finding0이다. RawPayload 지적은 위 red/green으로 반영했으며 T007/T008·gated23 task·045 T010 PENDING을 유지한다. 다음 Codex --wait는 동일 code tree의 전체13 diff를 대상으로 하고 schema/production 미완료와 partial 범위를 구분한다.
