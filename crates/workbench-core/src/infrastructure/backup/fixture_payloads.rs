@@ -124,6 +124,9 @@ impl BoundLedgerFixtureReport<'_> {
     pub fn operation_rows(&self) -> u64 {
         self.report.operation_rows()
     }
+    pub fn typed_result_rows(&self) -> u64 {
+        self.report.typed_result_rows()
+    }
     pub fn unsupported_contract_rows(&self) -> u64 {
         self.report.unsupported_contract_rows()
     }

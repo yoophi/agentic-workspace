@@ -135,6 +135,12 @@ fn row(
 ) {
     let db = Connection::open(paths.ledger_file()).unwrap();
     db.execute("INSERT INTO operation_ledger VALUES('private-execution',?1,?2,?3,?4,'private-fingerprint','private-aggregate',NULL,'applied','{}',1,?5,'now','now',NULL)",rusqlite::params![principal,operation,revision,key,request]).unwrap();
+    db.execute("UPDATE operation_ledger SET result_json=?1",[serde_json::json!({"id":"retained","name":"Private","workingDirectory":"removed","description":null}).to_string()]).unwrap();
+    db.execute(
+        "INSERT INTO aggregate_revision VALUES('private-aggregate',1,'now')",
+        [],
+    )
+    .unwrap();
     db.close().unwrap();
 }
 #[test]

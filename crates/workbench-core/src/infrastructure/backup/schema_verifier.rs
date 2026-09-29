@@ -23,6 +23,7 @@ pub struct LedgerFixtureReport {
     operations: u64,
     unsupported_contract_rows: u64,
     unvalidated_result_rows: u64,
+    typed_result_rows: u64,
 }
 impl LedgerFixtureReport {
     pub fn schema_version(&self) -> u32 {
@@ -39,6 +40,11 @@ impl LedgerFixtureReport {
     /// JSON syntax is checked; operation-specific result/projection is not yet.
     pub fn unvalidated_result_rows(&self) -> u64 {
         self.unvalidated_result_rows
+    }
+    /// Original output/fault Deserialize shape only; projection/replay admission
+    /// is still unvalidated even for a typed result row.
+    pub fn typed_result_rows(&self) -> u64 {
+        self.typed_result_rows
     }
 }
 fn invalid(_: rusqlite::Error) -> FixtureFailure {
@@ -250,25 +256,32 @@ fn inspect_connection(
             return Err(FixtureFailure::InvalidReferences);
         }
     }
-    let (unsupported_contract_rows, unvalidated_result_rows) = inspect_ledger_identifiers(&db)?;
+    let broken_operation: bool = db.query_row("SELECT EXISTS(SELECT 1 FROM operation_ledger o WHERE (o.state IN ('pending','unknown') AND (o.result_json IS NOT NULL OR o.revision IS NOT NULL)) OR (o.state = 'failed' AND o.revision IS NOT NULL) OR (o.state = 'applied' AND (o.revision IS NULL OR o.revision < 1 OR NOT EXISTS(SELECT 1 FROM aggregate_revision a WHERE a.aggregate=o.aggregate AND a.revision>=o.revision))))", [], |r| r.get(0)).map_err(invalid)?;
+    if broken_operation {
+        return Err(FixtureFailure::InvalidReferences);
+    }
+    let (unsupported_contract_rows, unvalidated_result_rows, typed_result_rows) =
+        inspect_ledger_identifiers(&db)?;
     db.close().map_err(|_| FixtureFailure::InvalidDatabase)?;
     Ok(LedgerFixtureReport {
         version: declared_schema,
         operations,
         unsupported_contract_rows,
         unvalidated_result_rows,
+        typed_result_rows,
     })
 }
 
-fn inspect_ledger_identifiers(db: &Connection) -> Result<(u64, u64), FixtureFailure> {
+fn inspect_ledger_identifiers(db: &Connection) -> Result<(u64, u64, u64), FixtureFailure> {
     use workbench_protocol::{
         operations::spec_for, IdempotencyKey, IdempotencyScope, OperationId, PrincipalKind,
         RequestId, CONTRACT_REVISION,
     };
-    let mut statement = db.prepare("SELECT principal_kind,operation,contract_revision,idempotency_key,request_id,result_json IS NOT NULL FROM operation_ledger").map_err(invalid)?;
+    let mut statement = db.prepare("SELECT principal_kind,operation,contract_revision,idempotency_key,request_id,result_json IS NOT NULL,state,result_json FROM operation_ledger").map_err(invalid)?;
     let mut rows = statement.query([]).map_err(invalid)?;
     let mut unsupported = 0;
     let mut unvalidated = 0;
+    let mut typed_results = 0;
     while let Some(row) = rows.next().map_err(invalid)? {
         let text = |index| {
             row.get_ref(index)
@@ -298,9 +311,17 @@ fn inspect_ledger_identifiers(db: &Connection) -> Result<(u64, u64), FixtureFail
         }
         if row.get::<_, bool>(5).map_err(invalid)? {
             unvalidated += 1;
+            if known {
+                super::ledger_results::verify(
+                    kind.ok_or(FixtureFailure::UnsupportedSchema)?,
+                    text(6)?,
+                    text(7)?.as_bytes(),
+                )?;
+                typed_results += 1;
+            }
         }
     }
-    Ok((unsupported, unvalidated))
+    Ok((unsupported, unvalidated, typed_results))
 }
 
 use crate::domain::{
@@ -314,6 +335,8 @@ use serde::{
 };
 use std::collections::{BTreeSet, HashMap, HashSet};
 
+pub use super::settings_policy::SettingsFixtureAudit;
+
 /// Original typed schema and selected in-store reference checks only. Native
 /// shapes are mirrored wire DTOs, not a dependency on a Tauri application.
 /// Unknown legacy fields, typed credential projection, cross-store references,
@@ -323,8 +346,12 @@ pub struct JsonFixtureReport {
     records: usize,
     font_size_step: Option<i8>,
     unsupported_replay_records: usize,
+    settings_policy: Option<super::settings_policy::SettingsFixtureAudit>,
 }
 impl JsonFixtureReport {
+    pub fn settings_policy(&self) -> Option<&SettingsFixtureAudit> {
+        self.settings_policy.as_ref()
+    }
     /// Unknown replay operation metadata is retained, but must block any full
     /// semantic admission until a compatible operation-specific policy exists.
     pub fn unsupported_replay_records(&self) -> usize {
@@ -715,28 +742,7 @@ fn replay_references(
     }
     Ok(unsupported)
 }
-/// Borrowed, immutable test bytes. This reports original parser shape, default
-/// behavior and selected references; no JSON filesystem adapter/recovery runs.
-/// Whole-fixture1MiB/nodes8192/depth32/member128/string256KiB limits bound the
-/// fixture workload, not a measured semantic-stage heap or production latency.
-pub fn inspect_json_fixture(
-    id: StoreId,
-    bytes: Option<&[u8]>,
-) -> Result<JsonFixtureReport, FixtureFailure> {
-    if id == StoreId::Ledger {
-        return Err(FixtureFailure::InvalidJson);
-    }
-    let Some(bytes) = bytes else {
-        return Ok(JsonFixtureReport {
-            unsupported_replay_records: 0,
-            records: usize::from(id == StoreId::Appearance),
-            font_size_step: if id == StoreId::Appearance {
-                Some(0)
-            } else {
-                None
-            },
-        });
-    };
+pub(super) fn inspect_json_shape(bytes: &[u8]) -> Result<(), FixtureFailure> {
     if bytes.len() > 1024 * 1024 {
         return Err(FixtureFailure::QuotaExceeded);
     }
@@ -758,7 +764,34 @@ pub fn inspect_json_fixture(
         }
     })?;
     parser.end().map_err(|_| FixtureFailure::InvalidJson)?;
+    Ok(())
+}
+/// Borrowed, immutable test bytes. This reports original parser shape, default
+/// behavior and selected references; no JSON filesystem adapter/recovery runs.
+/// Whole-fixture1MiB/nodes8192/depth32/member128/string256KiB limits bound the
+/// fixture workload, not a measured semantic-stage heap or production latency.
+pub fn inspect_json_fixture(
+    id: StoreId,
+    bytes: Option<&[u8]>,
+) -> Result<JsonFixtureReport, FixtureFailure> {
+    if id == StoreId::Ledger {
+        return Err(FixtureFailure::InvalidJson);
+    }
+    let Some(bytes) = bytes else {
+        return Ok(JsonFixtureReport {
+            unsupported_replay_records: 0,
+            settings_policy: (id == StoreId::AgentRunSettings).then(SettingsFixtureAudit::default),
+            records: usize::from(id == StoreId::Appearance),
+            font_size_step: if id == StoreId::Appearance {
+                Some(0)
+            } else {
+                None
+            },
+        });
+    };
+    inspect_json_shape(bytes)?;
     let mut unsupported_replay_records = 0;
+    let mut settings_policy = None;
     let records = match id {
         StoreId::Projects => {
             let rows: Vec<Project> = typed(bytes)?;
@@ -778,6 +811,7 @@ pub fn inspect_json_fixture(
         StoreId::AgentRunSettings => {
             let rows: Vec<AgentRunSettings> = typed(bytes)?;
             unique(rows.iter().map(|r| r.working_directory.as_str()))?;
+            settings_policy = Some(super::settings_policy::inspect(&rows));
             rows.len()
         }
         StoreId::AcpSessions => {
@@ -803,6 +837,7 @@ pub fn inspect_json_fixture(
             return Ok(JsonFixtureReport {
                 records: 1,
                 unsupported_replay_records: 0,
+                settings_policy: None,
                 font_size_step: Some(if (-2..=2).contains(&row.font_size_step) {
                     row.font_size_step
                 } else {
@@ -830,6 +865,7 @@ pub fn inspect_json_fixture(
     };
     Ok(JsonFixtureReport {
         unsupported_replay_records,
+        settings_policy,
         records,
         font_size_step: None,
     })

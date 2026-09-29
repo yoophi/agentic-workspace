@@ -14,6 +14,11 @@ fn ledger(path: &Path, version: i64) {
     }
     db.execute_batch("INSERT INTO operation_ledger VALUES('fixture','owner','fixture.operation',1,'key','fingerprint','fixture',NULL,'applied','{}',1,'request','now','now',NULL);").unwrap();
     db.execute(
+        "INSERT INTO aggregate_revision VALUES('fixture',1,'now')",
+        [],
+    )
+    .unwrap();
+    db.execute(
         "INSERT INTO schema_version VALUES (?1,'fixture')",
         [version],
     )

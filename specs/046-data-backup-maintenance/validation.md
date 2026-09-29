@@ -75,3 +75,12 @@ SQLite cohesive targeted6 harness48pass/0fail/0ignored/0filtered actual0: `/priv
 SQLite cohesive strict Clippy actual0(`/private/tmp/aw-046-ledger-contract-clippy.log`/`.exit`)와 `cargo check -p workbench-core --lib --no-default-features` actual0(`/private/tmp/aw-046-ledger-contract-default-check.log`/`.exit`)를 확인했다. T008 partial과 test-hooks-only 경계를 유지한다.
 
 C-L1 BLOB/NULL publication key 지적은 기존 선행 typeof predicate와 실제 complete-path 부정2/정상1 fixture로 오탐 판정했다. `/private/tmp/aw-046-publication-id-finding.log`/`.exit` ledgercontract8/0/0filtered actual0; validator 변경 없음. 기존48 affected 검증과 구분하며 core targeted71/이전 native3 합집합74는 fresh workspace gate 수량이 아니다. 원 Codex needs-attention 결과/coverage를 보존한다.
+
+
+### T008 cohesive typed SQLite result/state + immutable settings evidence
+
+원 Durable registry14종에 대해 원 output DTO(applied)·WorkbenchFault(failed) shape와 operation state/result/revision↔aggregate revision 관계를 검증했다. typed_result_rows는 shape evidence이고 모든 non-null result는 여전히 unvalidated_result_rows에 남는다. 삭제된 entity/worktree/profile을 참조하는 정상 과거 결과를 현재 존재 조건으로 거절하지 않는다. settings는 원 normalize_settings/effective_profiles의 legacy seed·global selection·삭제된 선택·duplicate/blank/unknown profile 및 all-builtins-disabled 원 invariant를 private clone 수량으로 남기며 archived bytes를 변경하지 않는다. external catalog/actual launch·credential projection/restored replay/admission은 미완료다. test-hooks-only·T008 partial7/31(잔여24)·045 T010/T016·production gate는 유지한다.
+
+`aw-046-ledger-results-red.log`/`.exit` actual101:3개 모두 실패하여 old checker의 wrong typed DTO/fault/state 승인 경로를 재현했다. 반영 뒤 `aw-046-ledger-results-green.log`/`.exit`3harness22pass/0fail/0filtered actual0. `aw-046-settings-policy-red.log`/`.exit` actual101은 새 report API 미구현 compile 실패이며 기능 assertion red/통과로 세지 않는다.
+
+최종 `/private/tmp/aw-046-results-settings-targeted.log`/`.exit`8harness57pass/0fail/0ignored/0filtered actual0: ledgercontract8/results3/nested7/graph12/owned8/binding3/schema11/settings5. strict all-target Clippy actual0(`aw-046-results-settings-clippy.log`/`.exit`), default `cargo check -p workbench-core --lib --no-default-features` actual0(`aw-046-results-settings-default-check.log`/`.exit`). core targeted 서로 다른79/기존 native3 합집합82는 fresh workspace gate 수량이 아니다. exact8bc9ddd 전체8gate 증거는 이전 코드로 보존하며 새 코드 전체 gate로 표현하지 않는다. 다음 OCR→Codex는 이 cohesive diff와 C-L1 오탐 회귀/원 verdict 보존을 함께 검토한다.
