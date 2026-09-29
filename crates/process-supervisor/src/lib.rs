@@ -4,6 +4,7 @@
 //! consumers must not depend on this crate until the target capability matrix
 //! proves the containment contract.
 
+pub mod output;
 pub mod platform;
 pub mod spec;
 pub mod state;
