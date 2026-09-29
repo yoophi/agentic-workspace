@@ -166,14 +166,14 @@ fn sink_failure_chunk_bound_and_clock_regression_fail_closed() {
 
 #[test]
 fn capture_overflow_or_encoding_error_never_returns_partial_success() {
-    let mut c = Capture::new(3);
+    let mut c = Capture::new(3).unwrap();
     c.push(b"abc").unwrap();
     assert_eq!(c.finish_utf8().unwrap(), "abc");
-    let mut c = Capture::new(3);
+    let mut c = Capture::new(3).unwrap();
     c.push(b"ab").unwrap();
     assert_eq!(c.push(b"cd"), Err(Failure::CaptureTooLarge));
     assert_eq!(c.finish_utf8(), Err(Failure::CaptureTooLarge));
-    let mut c = Capture::new(3);
+    let mut c = Capture::new(3).unwrap();
     c.push(&[0xff]).unwrap();
     assert_eq!(c.finish_utf8(), Err(Failure::InvalidEncoding));
 }
@@ -252,4 +252,51 @@ fn invalid_policy_limits_are_rejected() {
     };
     limits.event_bytes = 0;
     assert_eq!(DisplayLog::new(limits).err(), Some(Failure::InvalidPolicy));
+}
+
+#[test]
+fn invalid_json_rpc_ids_params_and_error_shape_are_rejected() {
+    for invalid in [
+        r#"{"jsonrpc":"2.0","method":"tick","id":true}"#,
+        r#"{"jsonrpc":"2.0","method":"tick","params":"bad"}"#,
+        r#"{"jsonrpc":"2.0","id":{},"result":null}"#,
+        r#"{"jsonrpc":"2.0","id":1,"error":"bad"}"#,
+        r#"{"jsonrpc":"2.0","id":1,"error":{"code":"bad","message":1}}"#,
+    ] {
+        let mut r = reader(256);
+        let mut bytes = invalid.as_bytes().to_vec();
+        bytes.push(b'\n');
+        assert_eq!(
+            r.push(&bytes, 0, Control::Continue, |_| Ok(())),
+            Err(Failure::MalformedFrame)
+        );
+    }
+}
+
+#[test]
+fn byte_storage_allocation_stays_within_non_power_of_two_policy_budget() {
+    let bytes = frame();
+    let mut r = reader(bytes.len());
+    r.push(&bytes, 0, Control::Continue, |_| Ok(())).unwrap();
+    assert!(r.allocated_bytes() <= bytes.len());
+    let mut c = Capture::new(33).unwrap();
+    c.push(&[0; 33]).unwrap();
+    assert!(c.allocated_bytes() <= 33);
+    assert_eq!(
+        Capture::new(usize::MAX).err(),
+        Some(Failure::AllocationFailed)
+    );
+    assert_eq!(
+        ProtocolFrames::new(
+            usize::MAX,
+            Progress {
+                frame_ms: 1,
+                interval_ms: 1,
+                min_bytes: 1
+            },
+            None
+        )
+        .err(),
+        Some(Failure::AllocationFailed)
+    );
 }

@@ -161,3 +161,7 @@ OCR 반영 후 `e207d10..689354b` 고정 tree의 18파일 전체를 `--wait --mo
 | C2 Medium | 유효. spec FR-014와 persistence의 nonce recovery 강제를 제거하고 실제 입증된 안전 identity/recovery 및 관측 gap fail-closed 요구로 맞췄다 | normative 문구 수정; actual containment 미완료 유지 |
 
 리뷰는 **T036/T038/T039의 isolated in-memory byte policy와 주입 clock/control 작업만 독립 진행 허용**으로 판단했다. 실제 100 MiB/2초 control, ACP fatal request 실패, tree termination/reap는 T037/T040/T041/T055에 유지한다. 이 허용은 production readiness 또는 전체 045/서버 전환 완료 승인이 아니다. a5e51d6의 기존 validate 집계 1056은 frontend Rust harness 7을 섞은 값이었고 workspace 단계 한정 1049/0/7로 정정했다.
+
+### 독립 output foundation OCR 구현 리뷰
+
+입력 `efbc154..24a3b0a` 5파일. 자동 preview reviewable 4(Cargo.toml/lib/output/tests), excluded 1(Cargo.lock unsupported)이며 호스트는 lock diff까지 5/5 검토했다. `/private/tmp/aw-045-output-ocr-{preview,rules,test-rules,host-review}.json` 보존. verdict **needs-attention Medium 2**. OI1 JSON-RPC id/params/error shape의 invalid frame 전달은 재현 시험 red(exit101, 1 failed/11 filtered) 뒤 엄격한 envelope shape 검증으로 반영했다. OI2 Vec 성장 allocation 상한은 fallible exact reserve/typed AllocationFailed와 비2거듭제곱 budget/불가능 allocation 회귀로 반영했다. 기존 11시험은 13시험으로 확대했고 OS child/ACP/registry 연결은 없다. 실제 control scheduling·tree/reap는 미완료다.

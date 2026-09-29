@@ -11,6 +11,7 @@ const MAX_CHUNK: usize = 64 * 1024;
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Failure {
     InvalidPolicy,
+    AllocationFailed,
     ChunkTooLarge,
     ClockRegressed,
     FrameTooLarge,
@@ -71,6 +72,10 @@ impl ProtocolFrames {
         {
             return Err(Failure::InvalidPolicy);
         }
+        let mut buffer = Vec::new();
+        buffer
+            .try_reserve_exact(max)
+            .map_err(|_| Failure::AllocationFailed)?;
         Ok(Self {
             max,
             progress,
@@ -79,7 +84,7 @@ impl ProtocolFrames {
             frame_start: None,
             interval_start: 0,
             interval_bytes: 0,
-            buffer: Vec::new(),
+            buffer,
             failure: None,
         })
     }
@@ -88,6 +93,10 @@ impl ProtocolFrames {
         self.failure = Some(failure);
         self.buffer.clear();
         Err(failure)
+    }
+
+    pub fn allocated_bytes(&self) -> usize {
+        self.buffer.capacity()
     }
 
     pub fn buffered_bytes(&self) -> usize {
@@ -188,10 +197,36 @@ fn valid_json_rpc(bytes: &[u8]) -> bool {
     if object.get("jsonrpc").and_then(|v| v.as_str()) != Some("2.0") {
         return false;
     }
+    if object
+        .get("id")
+        .is_some_and(|id| !(id.is_null() || id.is_string() || id.is_number()))
+    {
+        return false;
+    }
     if let Some(method) = object.get("method") {
-        method.is_string() && !object.contains_key("result") && !object.contains_key("error")
+        method.is_string()
+            && object
+                .get("params")
+                .is_none_or(|params| params.is_array() || params.is_object())
+            && !object.contains_key("result")
+            && !object.contains_key("error")
     } else {
-        object.contains_key("id") && (object.contains_key("result") ^ object.contains_key("error"))
+        if !object.contains_key("id")
+            || object.contains_key("params")
+            || !(object.contains_key("result") ^ object.contains_key("error"))
+        {
+            return false;
+        }
+        object.get("error").is_none_or(|error| {
+            error.as_object().is_some_and(|error| {
+                error
+                    .get("code")
+                    .is_some_and(|code| code.is_i64() || code.is_u64())
+                    && error
+                        .get("message")
+                        .is_some_and(|message| message.is_string())
+            })
+        })
     }
 }
 
@@ -211,13 +246,21 @@ impl fmt::Debug for Capture {
 }
 
 impl Capture {
-    pub fn new(max: usize) -> Self {
-        Self {
+    pub fn new(max: usize) -> Result<Self, Failure> {
+        let mut buffer = Vec::new();
+        buffer
+            .try_reserve_exact(max)
+            .map_err(|_| Failure::AllocationFailed)?;
+        Ok(Self {
             max,
-            buffer: Vec::new(),
+            buffer,
             failure: None,
-        }
+        })
     }
+    pub fn allocated_bytes(&self) -> usize {
+        self.buffer.capacity()
+    }
+
     pub fn push(&mut self, bytes: &[u8]) -> Result<(), Failure> {
         if let Some(failure) = self.failure {
             return Err(failure);
