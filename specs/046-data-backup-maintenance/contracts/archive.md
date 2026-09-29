@@ -68,3 +68,12 @@ manifest byte limit 뒤 non-retaining streaming preflight를 수행한다. 현�
 SQL affinity/nullable PRIMARY KEY 선언만으로 row의 실제 scalar shape가 보장되지 않는다. fixture report는 schema version 정수형, ledger key/metadata text·contract u32 범위·revision 정수형, aggregate revision 비음수 정수형, stored result JSON 문법 및 applied/failed result 부재를 검사한다. publication state/result와 outbox payload JSON/scalar shape도 읽기 전용으로 확인하며 기존 NULL/orphan event identity는 InvalidReferences로 유지한다. operation kind/result payload의 typed 계약·DDL/index/constraint 전체 동일성·credential projection/replay를 검증했다는 뜻은 아니다.
 
 parent task/dependency task 및 previous/successor generation 각각의 directed graph는 존재 검사 뒤 반복형 O(V+E) cycle 검사를 거친다. 두 generation 방향을 합치면 정상 previous↔successor도 cycle로 오인하므로 별개 graph로 검사한다. production 생성/수정은 없고 immutable fixture에만 적용하며 handoff 후 retained task/report/notification 정상 의미는 유지한다.
+
+
+### 원 serialized graph/replay 및 lifecycle evidence
+
+original OrchestrationService/CommandService가 만드는 graph를 private in-memory fixture로 캡처해 검증한다. validator는 이 서비스나 runtime/worker/FS bootstrap을 호출하지 않는다. generation main node는 실제 Main이어야 하며 report 수치·summary, session 내 report/command request namespace, dispatch ID/target node/request의 uniqueness와 message byte 정책을 원 생성/소비 계약과 맞춘다. bindMainRun/createChildTask/delegateGoal/setPresentation/dispatchPrompt/respondInput/cancelTask/retryTask의 result_ref는 각 원 소비가 다시 찾는 entity에 연결한다. handoff/reassignment 후 과거 node/generation/run은 삭제·현재 값으로 치환하지 않는다. request key의 empty 값·다른 operation/actor namespace도 원 API 허용을 유지한다. unknown replay kind는 immutable payload를 보존하며 unsupported_replay_records를 명시하고 완전한 semantic admission을 차단해야 한다.
+
+File artifact는 원 validate_for_workspace의 relative/parent traversal lexical 규칙만 확인한다. 외부 Git 파일 존재·symlink/canonical containment는 probe하지 않으며 Text/Url의 원 opaque 의미를 보존한다. 외부 파일 복원이나 실제 참조 해결 성공으로 확대하지 않는다.
+
+cross-store run은 `(session, run)` 별 Starting/Active/Retained metadata signal로 분류하며 동일 run의 여러 참조는 한 번 세고 node의 Starting signal을 active generation signal보다 우선한다. missing ACP는 이 세 lifecycle별로 구분한다. Active는 실제 process alive가 아니고 Retained는 process dead/idle 증거가 아니다. same/different/unscoped workspace와 missing record는 actual source/manual adoption/history 의미를 보존한다. pending command/notification, pure assert_current_binding이 실패하는 stale pending command, 과거 Accepted notification의 미확정 delivery를 별도 기록한다. 이 값들을 읽는 것만으로 취소/재시도/복구를 적용하거나 idle/SemanticArchive/RestorableBackup을 발급하지 않는다. 실제 admission은 quiesce·provenance·reconfiguration/projection/replay prerequisite까지 별도 만족해야 한다.

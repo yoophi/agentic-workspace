@@ -68,3 +68,18 @@ T001→T002→T003→T004→T005→T006→T007→T008은 독립 fixture 순서�
 ## Implementation strategy / done boundary
 
 먼저 T001–T008 isolated foundation을 구현하고 milestone OCR→Codex 및 affected checks를 실행한다. 이 결과는 US1 실제 backup 또는 feature 완료가 아니다. macOS 외부 prerequisite는 별도 진행 상태를 보존한다. scope/task를 skip/threshold 완화·전체 목표 축소로 완료하지 않는다. 045·046 PR/merge 순서는 실제 branch dependency와 readiness가 모두 입증된 뒤다.
+
+
+## T008 concrete remaining inventory (7/31 유지)
+
+아래는 새 task행이 아닌 기존 T008의 내부 잔여다. 완료7/잔여24 집계는 `^- checkbox Tddd` 실제31행으로 유지한다.
+
+| 영역 | 현재 근거 | T008 잔여 / 독립 구현 조건 |
+|---|---|---|
+| 원 JSON schema | original core DTO/native wire parity, 중복/shape quota | 전체 nested scalar/enum·원 serializer/default·unknown legacy field disposition. 원 reader가 허용한 legacy를 무조건 삭제/정규화하지 않는 부정·정상 fixture |
+| in-store reference / replay metadata | task/report/input/notification 소유 관계, task/generation DAG | known original operation의 dispatch/main/report/replay 참조와 원 producer 회귀10개를 구현했다. unknown replay kind의 typed registry/admission은 미완료이며 unsupported metadata를 보존한다 |
+| lifecycle cross-store | same owner9 JSON 검사, ACP↔orchestration matched/different/unscoped/missing evidence | Starting/Active/Retained presence·manual adoption/history·pending/stale/legacy Accepted delivery evidence 및 회귀를 구현했다. field presence를 physical liveness/idle readiness로 전환하지 않는다. settings profile 삭제/legacy defaults와 모든 domain별 typed admission 정책은 남아 있다 |
+| SQLite 원 schema/references | same owned image·shape/integrity/scalar/JSON·outbox parent/event 검사 | 실제 v1/v2/v3 table/column/index/constraint compatibility, principal/operation/key/result의 typed registry, publication/outbox winner·result 관계. unknown newer/unknown result는 typed unsupported/disposition으로 full admission을 차단 |
+| semantic boundary | StructuralArchive와 bound fixture report 분리·Semantic/Restorable 미발급 | 위 검사 결과·credential projection 선언/원 payload·lifecycle disposition을 동일 owner에 묶는 완전한 admission 조건. T020/T022 실제 export/projection/replay와 T015/T028 실제 restore parity는 별도 gated 과제로 남기고 미입증 전 capability를 발급하지 않음 |
+
+원 graph/replay 및 lifecycle evidence를 cohesive 변경으로 묶어 구현·검증했다. OCR→Codex 반영 뒤 다음 독립 단위는 실제 SQLite schema/typed replay registry와 JSON legacy/profile admission이다. 완전한 policy 전 SemanticArchive를 발급하지 않는다. production data freeze/migration/restore·045 T010/T016 gate는 바꾸지 않는다.

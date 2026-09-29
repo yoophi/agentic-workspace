@@ -258,8 +258,15 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 pub struct JsonFixtureReport {
     records: usize,
     font_size_step: Option<i8>,
+    unsupported_replay_records: usize,
 }
 impl JsonFixtureReport {
+    /// Unknown replay operation metadata is retained, but must block any full
+    /// semantic admission until a compatible operation-specific policy exists.
+    pub fn unsupported_replay_records(&self) -> usize {
+        self.unsupported_replay_records
+    }
+
     pub fn records(&self) -> usize {
         self.records
     }
@@ -419,7 +426,7 @@ fn acyclic<'a>(rows: impl Iterator<Item = (&'a str, Vec<&'a str>)>) -> Result<()
         Err(FixtureFailure::InvalidReferences)
     }
 }
-fn orchestration_references(s: &OrchestrationSession) -> Result<(), FixtureFailure> {
+fn orchestration_references(s: &OrchestrationSession) -> Result<usize, FixtureFailure> {
     s.validate()
         .map_err(|_| FixtureFailure::InvalidReferences)?;
     unique(s.generations.iter().map(|g| g.id.as_str()))?;
@@ -437,7 +444,8 @@ fn orchestration_references(s: &OrchestrationSession) -> Result<(), FixtureFailu
             .iter()
             .all(|n| optional_exists(&n.assigned_task_id, &tasks))
         && s.generations.iter().all(|g| {
-            nodes.contains(g.main_node_id.as_str())
+            g.main_node_id == s.main_node_id
+                && nodes.contains(g.main_node_id.as_str())
                 && optional_exists(&g.previous_generation_id, &generations)
                 && optional_exists(&g.successor_generation_id, &generations)
         })
@@ -463,7 +471,27 @@ fn orchestration_references(s: &OrchestrationSession) -> Result<(), FixtureFailu
                     .all(|id| tasks.contains(id.as_str()))
         })
         && s.reports.iter().all(|r| {
-            tasks.contains(r.task_id.as_str()) && nodes.contains(r.reporter_node_id.as_str())
+            tasks.contains(r.task_id.as_str())
+                && nodes.contains(r.reporter_node_id.as_str())
+                && !r.summary.trim().is_empty()
+                && r.progress_percent.is_none_or(|p| p <= 100)
+                && r.confidence.is_none_or(|c| (0.0..=1.0).contains(&c))
+                && r.artifact_refs.iter().all(|a| {
+                    // Same lexical rule as validate_for_workspace, but external
+                    // Git presence/symlinks are deferred rather than probed.
+                    a.kind != crate::domain::agent_orchestration::ArtifactKind::File || {
+                        let path = std::path::Path::new(&a.uri);
+                        !path.is_absolute()
+                            && !path.components().any(|c| {
+                                matches!(
+                                    c,
+                                    std::path::Component::ParentDir
+                                        | std::path::Component::RootDir
+                                        | std::path::Component::Prefix(_)
+                                )
+                            })
+                    }
+                })
         })
         && s.commands.iter().all(|c| {
             tasks.contains(c.task_id.as_str())
@@ -510,7 +538,91 @@ fn orchestration_references(s: &OrchestrationSession) -> Result<(), FixtureFailu
             g.id.as_str(),
             g.successor_generation_id.as_deref().into_iter().collect(),
         )
-    }))
+    }))?;
+    replay_references(s, &nodes, &tasks, &generations)
+}
+fn distinct<T: Eq + std::hash::Hash>(items: impl Iterator<Item = T>) -> Result<(), FixtureFailure> {
+    let mut seen = HashSet::new();
+    if items.into_iter().any(|item| !seen.insert(item)) {
+        Err(FixtureFailure::InvalidReferences)
+    } else {
+        Ok(())
+    }
+}
+fn replay_references(
+    s: &OrchestrationSession,
+    nodes: &HashSet<&str>,
+    tasks: &HashSet<&str>,
+    generations: &HashSet<&str>,
+) -> Result<usize, FixtureFailure> {
+    // Request ids use the original global-within-session namespace. Empty user
+    // request ids were accepted by the original API, so only duplicates fail.
+    distinct(s.reports.iter().map(|r| r.request_id.as_str()))?;
+    distinct(s.commands.iter().map(|c| c.request_id.as_str()))?;
+    distinct(s.idempotency_records.iter().map(|r| {
+        (
+            r.actor_key.as_str(),
+            r.operation.as_str(),
+            r.request_id.as_str(),
+        )
+    }))?;
+    unique(s.dispatches.iter().map(|d| d.id.as_str()))?;
+    let dispatches: HashSet<_> = s.dispatches.iter().map(|d| d.id.as_str()).collect();
+    for dispatch in &s.dispatches {
+        unique(dispatch.targets.iter().map(|t| t.panel_id.as_str()))?;
+        unique(dispatch.targets.iter().map(|t| t.request_id.as_str()))?;
+        if dispatch.targets.is_empty()
+            || dispatch.message.trim().is_empty()
+            || dispatch.message.len() > crate::domain::agent_orchestration::MAX_PROMPT_BYTES
+            || dispatch
+                .targets
+                .iter()
+                .any(|t| !nodes.contains(t.panel_id.as_str()))
+        {
+            return Err(FixtureFailure::InvalidReferences);
+        }
+        // Historical target runs need not equal the node's current run.
+    }
+    let mut unsupported = 0;
+    for record in &s.idempotency_records {
+        let valid = match record.operation.as_str() {
+            "bindMainRun" => generations.contains(record.result_ref.as_str()),
+            "createChildTask" => record
+                .result_ref
+                .split_once('|')
+                .is_some_and(|(task, node)| {
+                    tasks.contains(task)
+                        && nodes.contains(node)
+                        && generations.contains(record.actor_key.as_str())
+                }),
+            "delegateGoal" => {
+                let mut parts = record.result_ref.split('|');
+                match (parts.next(), parts.next(), parts.next(), parts.next()) {
+                    (Some(task), Some(generation), Some(dispatch), None) => {
+                        tasks.contains(task)
+                            && generations.contains(generation)
+                            && dispatches.contains(dispatch)
+                    }
+                    _ => false,
+                }
+            }
+            "setPresentation" => nodes.contains(record.result_ref.as_str()),
+            "dispatchPrompt" => dispatches.contains(record.result_ref.as_str()),
+            "respondInput" | "cancelTask" | "retryTask" => {
+                tasks.contains(record.result_ref.as_str())
+            }
+            _ => {
+                unsupported += 1;
+                true
+            }
+        };
+        if !valid {
+            return Err(FixtureFailure::InvalidReferences);
+        }
+        // Retained create/delegate results refer to their original node and
+        // generation, which may differ after reassignment/handoff.
+    }
+    Ok(unsupported)
 }
 /// Borrowed, immutable test bytes. This reports original parser shape, default
 /// behavior and selected references; no JSON filesystem adapter/recovery runs.
@@ -525,6 +637,7 @@ pub fn inspect_json_fixture(
     }
     let Some(bytes) = bytes else {
         return Ok(JsonFixtureReport {
+            unsupported_replay_records: 0,
             records: usize::from(id == StoreId::Appearance),
             font_size_step: if id == StoreId::Appearance {
                 Some(0)
@@ -554,6 +667,7 @@ pub fn inspect_json_fixture(
         }
     })?;
     parser.end().map_err(|_| FixtureFailure::InvalidJson)?;
+    let mut unsupported_replay_records = 0;
     let records = match id {
         StoreId::Projects => {
             let rows: Vec<Project> = typed(bytes)?;
@@ -589,7 +703,7 @@ pub fn inspect_json_fixture(
                 {
                     return Err(FixtureFailure::UnsupportedSchema);
                 }
-                orchestration_references(session)?;
+                unsupported_replay_records += orchestration_references(session)?;
             }
             rows.len()
         }
@@ -597,6 +711,7 @@ pub fn inspect_json_fixture(
             let row: Appearance = typed(bytes)?;
             return Ok(JsonFixtureReport {
                 records: 1,
+                unsupported_replay_records: 0,
                 font_size_step: Some(if (-2..=2).contains(&row.font_size_step) {
                     row.font_size_step
                 } else {
@@ -623,21 +738,42 @@ pub fn inspect_json_fixture(
         StoreId::Ledger => return Err(FixtureFailure::InvalidJson),
     };
     Ok(JsonFixtureReport {
+        unsupported_replay_records,
         records,
         font_size_step: None,
     })
 }
 
-/// Cross-store evidence classification, not semantic admission. ACP records can
-/// be absent for pre-launch or retained historical runs; manually adopted runs
-/// can carry an earlier workspace. These dispositions must not trigger recovery
-/// or silently promote an archive to RestorableBackup.
+/// Stored lifecycle signals only: Active does not prove a process is alive,
+/// Retained does not prove it is dead, and Starting may precede ACP persistence.
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub enum RunReferenceLifecycle {
+    Retained,
+    Active,
+    Starting,
+}
+impl RunReferenceLifecycle {
+    fn index(self) -> usize {
+        match self {
+            Self::Retained => 0,
+            Self::Active => 1,
+            Self::Starting => 2,
+        }
+    }
+}
+/// Cross-store evidence classification, not semantic/idle/restore admission.
 #[derive(Debug, Default)]
 pub struct RunReferenceAudit {
     matched_workspace: usize,
     different_workspace: usize,
     unscoped: usize,
     missing_record: usize,
+    lifecycle_references: [usize; 3],
+    missing_for_lifecycle: [usize; 3],
+    pending_commands: usize,
+    stale_pending_commands: usize,
+    pending_notifications: usize,
+    legacy_accepted_notifications: usize,
 }
 impl RunReferenceAudit {
     pub fn matched_workspace(&self) -> usize {
@@ -652,12 +788,35 @@ impl RunReferenceAudit {
     pub fn missing_record(&self) -> usize {
         self.missing_record
     }
+    pub fn lifecycle_references(&self, lifecycle: RunReferenceLifecycle) -> usize {
+        self.lifecycle_references[lifecycle.index()]
+    }
+    pub fn missing_for_lifecycle(&self, lifecycle: RunReferenceLifecycle) -> usize {
+        self.missing_for_lifecycle[lifecycle.index()]
+    }
+    pub fn pending_commands(&self) -> usize {
+        self.pending_commands
+    }
+    pub fn stale_pending_commands(&self) -> usize {
+        self.stale_pending_commands
+    }
+    pub fn pending_notifications(&self) -> usize {
+        self.pending_notifications
+    }
+    pub fn legacy_accepted_notifications(&self) -> usize {
+        self.legacy_accepted_notifications
+    }
 }
 pub(super) fn audit_run_references(
     acp_bytes: Option<&[u8]>,
     orchestration_bytes: Option<&[u8]>,
 ) -> Result<RunReferenceAudit, FixtureFailure> {
-    // Both bodies must have passed the bounded original schema/reference checker.
+    use crate::domain::agent_orchestration::{
+        CoordinatorGenerationStatus, CoordinatorNotificationStatus, ExecutionStatus,
+        TaskCommandStatus,
+    };
+    use RunReferenceLifecycle::{Active, Retained, Starting};
+    // Both bodies have passed bounded original schema and reference checks.
     let acp: Vec<AcpSessionRecord> = acp_bytes.map(typed).transpose()?.unwrap_or_default();
     let sessions: Vec<OrchestrationSession> = orchestration_bytes
         .map(typed)
@@ -666,39 +825,97 @@ pub(super) fn audit_run_references(
     let records: HashMap<_, _> = acp.iter().map(|r| (r.run_id.as_str(), r)).collect();
     let mut result = RunReferenceAudit::default();
     for session in &sessions {
-        let mut runs = HashSet::new();
-        runs.extend(
-            session
-                .nodes
-                .iter()
-                .filter_map(|n| n.current_run_id.as_deref()),
-        );
-        runs.extend(session.generations.iter().map(|g| g.run_id.as_str()));
-        runs.extend(session.reports.iter().map(|r| r.reporter_run_id.as_str()));
-        runs.extend(session.commands.iter().map(|c| c.run_id.as_str()));
-        runs.extend(
-            session
-                .coordinator_notifications
-                .iter()
-                .filter_map(|n| n.main_run_id.as_deref()),
-        );
-        runs.extend(
-            session
-                .dispatches
-                .iter()
-                .flat_map(|d| d.targets.iter())
-                .filter_map(|t| t.run_id.as_deref()),
-        );
-        for run in runs {
+        let mut runs: HashMap<&str, RunReferenceLifecycle> = HashMap::new();
+        {
+            let mut add = |run, lifecycle| {
+                runs.entry(run)
+                    .and_modify(|old| *old = (*old).max(lifecycle))
+                    .or_insert(lifecycle);
+            };
+            for node in &session.nodes {
+                if let Some(run) = node.current_run_id.as_deref() {
+                    add(
+                        run,
+                        match node.execution_status {
+                            ExecutionStatus::Starting => Starting,
+                            ExecutionStatus::Active => Active,
+                            _ => Retained,
+                        },
+                    );
+                }
+            }
+            for generation in &session.generations {
+                add(
+                    generation.run_id.as_str(),
+                    if generation.status == CoordinatorGenerationStatus::Active {
+                        Active
+                    } else {
+                        Retained
+                    },
+                );
+            }
+            for report in &session.reports {
+                add(report.reporter_run_id.as_str(), Retained);
+            }
+            for command in &session.commands {
+                add(command.run_id.as_str(), Retained);
+            }
+            for notification in &session.coordinator_notifications {
+                if let Some(run) = notification.main_run_id.as_deref() {
+                    add(run, Retained);
+                }
+            }
+            for target in session.dispatches.iter().flat_map(|d| &d.targets) {
+                if let Some(run) = target.run_id.as_deref() {
+                    add(run, Retained);
+                }
+            }
+        }
+        for (run, lifecycle) in runs {
+            result.lifecycle_references[lifecycle.index()] += 1;
             match records.get(run) {
                 Some(record) if record.workspace_id.as_deref() == Some(session.id.as_str()) => {
                     result.matched_workspace += 1
                 }
                 Some(record) if record.workspace_id.is_some() => result.different_workspace += 1,
                 Some(_) => result.unscoped += 1,
-                _ => result.missing_record += 1,
+                None => {
+                    result.missing_record += 1;
+                    result.missing_for_lifecycle[lifecycle.index()] += 1;
+                }
+            }
+        }
+        let tasks: HashMap<_, _> = session.tasks.iter().map(|t| (t.id.as_str(), t)).collect();
+        let nodes: HashMap<_, _> = session.nodes.iter().map(|n| (n.id.as_str(), n)).collect();
+        for command in session.commands.iter().filter(|c| {
+            matches!(
+                c.status,
+                TaskCommandStatus::Pending | TaskCommandStatus::Dispatching
+            )
+        }) {
+            result.pending_commands += 1;
+            let task = tasks
+                .get(command.task_id.as_str())
+                .ok_or(FixtureFailure::InvalidReferences)?;
+            let node = nodes
+                .get(command.node_id.as_str())
+                .ok_or(FixtureFailure::InvalidReferences)?;
+            if command.assert_current_binding(task, node).is_err() {
+                result.stale_pending_commands += 1;
+            }
+        }
+        for notification in &session.coordinator_notifications {
+            match notification.status {
+                CoordinatorNotificationStatus::Pending
+                | CoordinatorNotificationStatus::Dispatching => result.pending_notifications += 1,
+                CoordinatorNotificationStatus::Accepted => {
+                    result.legacy_accepted_notifications += 1
+                }
+                _ => {}
             }
         }
     }
+    // Pending/stale/legacy records are preserved for explicit future admission
+    // and recovery policy. This inspection never cancels, retries, or bootstraps.
     Ok(result)
 }

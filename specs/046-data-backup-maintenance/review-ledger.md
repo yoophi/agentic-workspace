@@ -151,4 +151,19 @@ base06fad47/head df6a830, automatic total6/reviewable3 Rust/excluded3 Markdown, 
 
 job `review-muma468k-e4c4s5`, thread `01a0ebca-bd4b-79f2-8254-ad28768b60b8`, base06fad47/head d4368db(source df6a830), result `/private/tmp/aw-046-shape-codex-review.md`/`.exit`, actual CLI exit0. supplied diff 전체6/6(3 Rust/3 Markdown) 검토, 원 verdict **needs-attention**, Medium1을 보존한다. read-only source 추가 조회 tool이 제한돼 원 함수의 변경되지 않은 선행 predicate를 보지 못한 검토였다. 결과를 approve로 덮어쓰지 않는다.
 
-C-S1: “음수 contract_revision 통과”는 **오탐**이다. 새 upper-bound predicate 이전 `invalid_rows`가 이미 `contract_revision IS NULL OR contract_revision < 1`을 거절한다(schema_verifier.rs). 원본 그대로 actual complete path를 실행한 `contract_revision_lower_and_upper_bounds_use_the_complete_validation_path`에서 -1/0/4294967296 모두 InvalidDatabase, 1/4294967295는 성공 및 directory byte 불변을 확인했다. `aw-046-contract-bound-finding.log`/`.exit` schema11pass/0fail/0filtered exit0. production/validator code는 수정하지 않았고 이 경계 시험만 추가했다. 유효 지적0/오탐1/미판정0이며 T008 partial/7of31·045 gate는 유지한다. 단순 green gate로 기각한 것이 아니라 기존 predicate+5구체 입력으로 판별했다. 추가 시험과 판정 문서의 순차 리뷰는 별도 수행한다.
+C-S1: “음수 contract_revision 통과”는 **오탐**이다. 새 upper-bound predicate 이전 `invalid_rows`가 이미 `contract_revision IS NULL OR contract_revision < 1`을 거절한다(schema_verifier.rs). 원본 그대로 actual complete path를 실행한 `contract_revision_lower_and_upper_bounds_use_the_complete_validation_path`에서 -1/0/4294967296 모두 InvalidDatabase, 1/4294967295는 성공 및 directory byte 불변을 확인했다. `aw-046-contract-bound-finding.log`/`.exit` schema11pass/0fail/0filtered exit0. production/validator code는 수정하지 않았고 이 경계 시험만 추가했다. 유효 지적0/오탐1/미판정0이며 T008 partial/7of31·045 gate는 유지한다. 단순 green gate로 기각한 것이 아니라 기존 predicate+5구체 입력으로 판별했다. supervisor 실행 조정에 따라 작은 checkpoint 재리뷰를 반복하지 않고, 이 시험/판정 문서는 다음 cohesive T008 변경의 OCR→Codex에 포함한다.
+
+경계 시험 추가 뒤 strict Clippy actual exit0(`aw-046-contract-bound-clippy.log`/`.exit`)이다. validator source는 df6a830과 동일하다.
+
+
+## T008 cohesive original graph/replay + lifecycle 단위
+
+supervisor 실행 조정에 따라 작은 checkpoint 재리뷰 대신 T008의 원 serialized graph/replay metadata와 lifecycle cross-store evidence를 묶었다. tasks.md의5영역 잔여 inventory에 완료 근거/다음 독립 잔여를 구분하고 실제 task7/31·잔여24·T008 partial을 유지한다.
+
+원 service fixture compile-red(잘못된 method명)101 `aw-046-original-graph-red.log`, 실제 original graph contract red1pass/3fail101 `aw-046-original-graph-contract-red.log`를 구분 보존했다. original 서비스로 만든 정상 graph는 기존 checker에서 통과했고 generation main/누락 replay ref/report range가 검증되지 않았다. 후속 신규 fixture의 oversized delegate goal이 원 producer에서 거절된7pass/1fail101(`aw-046-original-graph-combined.log`)은 validator 회귀가 아닌 fixture setup 실패이며 source의 두 prompt producer 동일 byte limit을 확인해 정상/경계/부정 fixture를 보완했다. 허용 한도를 올리지 않았다.
+
+최종 `aw-046-graph-lifecycle-cohesive.log`/`.exit`: originalgraph10/nested7/owned7/schema11 =35pass/0fail/0ignored/0filtered exit0. legacy unknown replay metadata count·원 payload 불변, original delegate/task action/handoff/replay, original command service+fake no-process worker, relative file lexical policy/external existence 미조회, Starting/Active/Retained ACP presence, stale pending command와 legacy Accepted notification/reconnect를 확인했다. 이들은 static/private metadata 및 fixture producer 검증이며 actual ACP turn/live process/production freeze/installed restore 증거가 아니다. Native parity3/기존 manifest allocation 및 exact8bc9ddd gate는 기존 source 증거로 보존한다.
+
+새 `common/backup_graph.rs`는 두 test target이 공유하는 original producer fixture이며 별도 test harness를 만들거나 같은 시험을 중복 등록하지 않는다. 다음 순차 OCR→Codex는 cohesive diff 전체와 경계값 오탐 판정 시험/문서를 함께 확인한다. marker count0으로 full admission을 가장하거나 T010/T016을 완화하지 않는다.
+
+Cohesive source strict Clippy(`CARGO_INCREMENTAL=0 cargo clippy -p workbench-core --all-targets -- -D warnings`) actual exit0: `/private/tmp/aw-046-graph-lifecycle-clippy.log`/`.exit`. 검사 중 코드 변경·중복 실행 없이 동일 handle의 완료 결과를 수집했다.

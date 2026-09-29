@@ -195,3 +195,119 @@ fn hash_valid_but_invalid_json_cannot_issue_an_owned_json_report() {
         FixtureFailure::InvalidJson
     );
 }
+
+#[test]
+fn cross_store_lifecycle_distinguishes_prelaunch_active_and_retained_absence() {
+    use workbench_core::domain::agent_orchestration::{ExecutionStatus, OrchestrationSession};
+    use workbench_core::infrastructure::backup::schema_verifier::RunReferenceLifecycle;
+    let mut sessions = Vec::new();
+    for (workspace, run, state) in [
+        ("launch", "planned", ExecutionStatus::Starting),
+        ("live", "live-run", ExecutionStatus::Active),
+        ("history", "old-run", ExecutionStatus::Stopped),
+    ] {
+        let mut session = OrchestrationSession::new(workspace, "fixture", "bench", "now");
+        session.nodes[0].current_run_id = Some(run.into());
+        session.nodes[0].execution_status = state;
+        sessions.push(session);
+    }
+    let mut bodies: [Option<Box<[u8]>>; 10] = std::array::from_fn(|i| {
+        Some(
+            if i == 7 {
+                b"{}".to_vec()
+            } else {
+                b"[]".to_vec()
+            }
+            .into_boxed_slice(),
+        )
+    });
+    bodies[5] = Some(serde_json::to_vec(&sessions).unwrap().into_boxed_slice());
+    bodies[6] = Some(db_image(3).into_boxed_slice());
+    let owner = archive_bodies(bodies, 3);
+    let report = owner.inspect_json_stores().unwrap();
+    let audit = report.run_references();
+    assert_eq!(audit.missing_record(), 3);
+    for lifecycle in [
+        RunReferenceLifecycle::Starting,
+        RunReferenceLifecycle::Active,
+        RunReferenceLifecycle::Retained,
+    ] {
+        assert_eq!(audit.lifecycle_references(lifecycle), 1);
+        assert_eq!(audit.missing_for_lifecycle(lifecycle), 1);
+    }
+    // Presence is metadata evidence, never proof of live/dead processes or idle readiness.
+    assert_eq!(report.archive_digest(), owner.structural().digest());
+}
+
+#[path = "common/backup_graph.rs"]
+mod fixture_setup;
+fn json_owner(sessions: serde_json::Value, acp: serde_json::Value) -> ImmutableFixturePayloads {
+    let mut bodies: [Option<Box<[u8]>>; 10] = std::array::from_fn(|i| {
+        Some(
+            if i == 7 {
+                b"{}".to_vec()
+            } else {
+                b"[]".to_vec()
+            }
+            .into_boxed_slice(),
+        )
+    });
+    bodies[4] = Some(serde_json::to_vec(&acp).unwrap().into_boxed_slice());
+    bodies[5] = Some(serde_json::to_vec(&sessions).unwrap().into_boxed_slice());
+    bodies[6] = Some(db_image(3).into_boxed_slice());
+    archive_bodies(bodies, 3)
+}
+#[tokio::test]
+async fn pending_stale_and_legacy_delivery_metadata_are_preserved_for_resolution() {
+    let mut graph = fixture_setup::command_fixture(false).await;
+    graph[0]["commands"][0]["status"] = json!("pending");
+    let owner = json_owner(graph.clone(), json!([]));
+    let report = owner.inspect_json_stores().unwrap();
+    assert_eq!(report.run_references().pending_commands(), 1);
+    assert_eq!(report.run_references().stale_pending_commands(), 0);
+    assert_eq!(report.run_references().pending_notifications(), 1);
+    graph[0]["nodes"][1]["currentRunId"] = json!("replacement-run");
+    graph[0]["coordinatorNotifications"][0]["status"] = json!("accepted");
+    let owner = json_owner(graph.clone(), json!([]));
+    let report = owner.inspect_json_stores().unwrap();
+    let audit = report.run_references();
+    assert_eq!(audit.pending_commands(), 1);
+    assert_eq!(audit.stale_pending_commands(), 1);
+    assert_eq!(audit.pending_notifications(), 0);
+    assert_eq!(audit.legacy_accepted_notifications(), 1);
+    assert_eq!(
+        owner.payload(StoreId::OrchestrationSessions).unwrap(),
+        serde_json::to_vec(&graph).unwrap()
+    );
+    graph[0]["commands"][0]["status"] = json!("accepted");
+    graph[0]["coordinatorNotifications"][0]["status"] = json!("delivered");
+    let owner = json_owner(graph, json!([]));
+    let report = owner.inspect_json_stores().unwrap();
+    assert_eq!(report.run_references().pending_commands(), 0);
+    assert_eq!(report.run_references().legacy_accepted_notifications(), 0);
+}
+#[test]
+fn handoff_and_reconnect_keep_old_scope_records_as_evidence_without_liveness_claims() {
+    use workbench_core::infrastructure::backup::schema_verifier::RunReferenceLifecycle;
+    let graph = fixture_setup::graph_fixture(Some("handoff"));
+    let workspace = graph[0]["id"].as_str().unwrap();
+    let acp = json!([
+        {"runId":"main-run","workspaceId":workspace,"sessionId":"old-session","agentId":"codex","task":"private","createdAt":"now","updatedAt":"now"},
+        {"runId":"next-main-run","workspaceId":workspace,"sessionId":"new-session","agentId":"codex","task":"private","createdAt":"now","updatedAt":"now"},
+        {"runId":"child-run","workspaceId":"previous-workspace","sessionId":"adopted-session","agentId":"codex","task":"private","createdAt":"now","updatedAt":"now"}
+    ]);
+    let owner = json_owner(graph, acp);
+    for _ in 0..2 {
+        let report = owner.inspect_json_stores().unwrap();
+        let audit = report.run_references();
+        assert_eq!(audit.matched_workspace(), 2);
+        assert_eq!(audit.different_workspace(), 1);
+        assert_eq!(audit.missing_record(), 0);
+        assert_eq!(audit.lifecycle_references(RunReferenceLifecycle::Active), 2);
+        assert_eq!(
+            audit.lifecycle_references(RunReferenceLifecycle::Retained),
+            1
+        );
+        assert_eq!(audit.pending_notifications(), 1);
+    }
+}

@@ -56,3 +56,12 @@ scalar/reference 최신 `cargo clippy -p workbench-core --all-targets -- -D warn
 
 
 Codex C-S1 음수 contract revision 지적은 기존 선행 `<1` predicate와5경계 입력(-1,0,u32MAX+1 거절;1,u32MAX 허용)의 실제 complete-path 시험으로 오탐 판정했다. validator code 변경 없음. `aw-046-contract-bound-finding.log`/`.exit` schema11pass/0fail/0filtered exit0, fixture directory 불변. 새 시험까지 현재 독립 core coverage47개, 이전 native3 포함 합집합50개이며 전체 gate 수량으로 주장하지 않는다. 후속 순차 리뷰/Clippy는 실제 종료 결과를 따로 기록한다.
+
+
+### Cohesive original graph/replay + lifecycle
+
+`aw-046-graph-lifecycle-cohesive.log`/`.exit` affected4 harness35pass/0fail/0ignored/0filtered exit0. graph10/nested7/owned7/schema11 실제 실행이며 unchanged parser/frame/memory/inventory/binding25는 이전 코드 성공을 보존한다. 현재 서로 다른 core targeted coverage60개, 이전 native3 포함 합집합63개이고 전체 fresh workspace gate 수량이 아니다. graph fixture는 original domain service·in-memory repository 및 command service+fake no-process worker로 만들었으며 validator가 runtime/FS bootstrap을 호출하지 않는다. Starting/Active/Retained는 metadata class일 뿐 OS liveness·idle readiness가 아니며 pending/stale/legacy delivery는 그대로 보존한다. SemanticArchive/RestorableBackup 발급 없음.
+
+initial wrong method compile101, original graph red1/3 exit101, oversized delegate fixture setup7/1 exit101 및 lifecycle API 부재 compile101을 별도로 보존했다. shared fixture module에는 시험 등록이 없어 원 서비스 setup 코드만 재사용한다. 이 cohesive source의 Clippy/순차 리뷰를 실제 종료 뒤 기록한다.
+
+Cohesive source strict Clippy(`CARGO_INCREMENTAL=0 cargo clippy -p workbench-core --all-targets -- -D warnings`) actual exit0: `/private/tmp/aw-046-graph-lifecycle-clippy.log`/`.exit`. 검사 중 코드 변경·중복 실행 없이 동일 handle의 완료 결과를 수집했다.
