@@ -45,3 +45,7 @@ domain은 typed data/inventory, wire decoding은 application으로 구분했다.
 ### Partial 구현 OCR delegate (선행)
 
 `8b09a85..7cf84aa` 대상 자동 total13/reviewable9 Rust/excluded4 Markdown이며 host는 전체13/13을 읽고 skipped0이다. Rust rule group의 ownership/error/unsafe/allocation/type/security와 문서4개의 task/contract/gate 정합성을 대조했다. 결과 `/private/tmp/aw-046-foundation-ocr-host-review.json`은 approve, 새 finding0이다. RawPayload 지적은 위 red/green으로 반영했으며 T007/T008·gated23 task·045 T010 PENDING을 유지한다. 다음 Codex --wait는 동일 code tree의 전체13 diff를 대상으로 하고 schema/production 미완료와 partial 범위를 구분한다.
+
+### Partial 구현 Codex adversarial --wait (OCR 이후)
+
+job `review-mum7lf35-m5828a`, thread `01a0eb8a-2100-7f33-8de8-9f8a48af7bf9`, base `8b09a85`/head `845bbba`(code tree `7cf84aa`와 동일), result `/private/tmp/aw-046-foundation-codex-review.md`, CLI exit0. 전체13/13 실제 검토, verdict **approve**, material findings0, reviewer 쓰기/시험0. caller input과 sink 메모리를 parser/decoder allocation과 구분했음을 명시했고 combined resource 사용량은 측정하지 않았다고 확인했다. T007/T008 및 모든 production gate는 PENDING이다. 순차 partial 구현 리뷰가 끝났으므로 다음 immutable JSON/SQLite fixture 검증을 진행하며 전체046 완료나 merge-ready로 해석하지 않는다.
