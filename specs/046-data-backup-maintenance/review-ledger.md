@@ -68,3 +68,7 @@ base `88cee36`/head `55c68d9`: 자동 total8/reviewable4 Rust/excluded4 Markdown
 | SF2 | NULL event identity/state가 SQL three-valued comparison을 우회함. 명시 IS NULL 거절과 nullable counterfeit outbox fixture 추가 | 모든 column type/constraint/result/projection full validation은 T008+gated 과제 |
 
 `aw-046-schema-ocr-red.log` 7 pass/2 fail, exit101 보존. 수정 후 `aw-046-schema-ocr-green.log` 9 pass/0 fail/0 filtered, exit0; affected Clippy exit0(`aw-046-schema-ocr-clippy.log`). 두 지적 반영 뒤 동일 fixed code에서 다음 Codex --wait는 최초 foundation baseline `8b09a85` 이후 전체 변경을 검토하며 이전13/13 OCR 및 현재8/8 OCR의 합집합 coverage를 확인한다. T008과 전체 기능 완료는 아직 아니다.
+
+### SF1/SF2 반영 후 전체 Codex --wait
+
+job `review-mum82c1z-zwnew6`, thread `01a0eb96-2b9b-7ba1-964c-42b405548ff4`, base `8b09a85`/head `f4faaed`, result `/private/tmp/aw-046-schema-codex-review.md`, CLI exit0. 전체18파일(13 Rust/5 Markdown)을 실제 검토했고 verdict **approve**, material findings0, reviewer 시험/쓰기0이다. OCR 최초13 + fixture8의 path 합집합이 실제18 diff와 정확히 일치함을 `aw-046-combined-ocr-coverage.json`에 보존했다(중복 문서3, missing0/skipped0). T008 partial·SemanticArchive/RestorableBackup 미발급·production gate 유지가 정합함을 확인했다. 이것은 전체 backup 출하 승인이 아니며 다음 T008 native parity/payload binding을 계속한다.
