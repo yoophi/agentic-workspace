@@ -195,3 +195,7 @@ C-G2 “Main exception admits a child task with an impossible current assignment
 ### C-G2 반영 후 OCR delegate 및 직접 source context
 
 base d4368db/head d91129b, automatic total10/reviewable6 Rust/excluded4 Markdown unsupported_ext. automatic6/6 및 host manual10/10·skipped0·지적0·approve를 구분한다. Git union10/중복0 정확 일치. `/private/tmp/aw-046-main-root-ocr-{preview,rules,host-review}.json`. host는 원 서비스 전체 관련 함수와 validator 전체를 대조했다. 다음 Codex에는 별도 `/private/tmp/aw-046-main-root-codex-source-context.md` 내용을 focus prompt에 직접 넣어 source 도구 조회를 prerequisite로 만들지 않는다. source manifest JSON에 함수명/실제 line/byte/SHA256/HEAD 및 unchanged 여부를 보존하고 actual reviewer coverage는 결과 뒤 별도 기록한다.
+
+### 직접 source 제공 후 최종 cohesive Codex
+
+job `review-mumbruqv-iv3k7g`, thread `01a0ebf5-39c8-7120-8f29-2c32d3f85964`, base d4368db/head5d19461(source d91129b), `/private/tmp/aw-046-main-root-codex-review.md`/`.exit` actual0, verdict approve·지적0. reviewer는 supplied diff 전체10/10(6 Rust/4 Markdown), unchanged service 전체13함수와 current validator 전체를 직접 검토했다고 보고했다. source context80854bytes를 focus 인수에 실제 포함했으며 path 조회 지시만 전달한 것이 아니다. `/private/tmp/aw-046-main-root-codex-source-context.md`/`source-manifest.json`/`focus.txt`에 exact HEAD·함수 line/byte/SHA256·unchanged 비교를 보존한다. 초기 context 추출기 generic fn 누락 assertion은 리뷰 실행 전에 종료했고, 수정 추출기는13/13을 확인했다. 테스트/Clippy는 host 실행 증거이며 reviewer 재실행으로 표현하지 않는다. C-G1/C-G2 유효2개 반영·C-S1 오탐 판정을 확인했으며 원 needs-attention verdict와 source 조회 실패 결과를 덮어쓰지 않는다. 이번 승인은 제한된 read-only fixture 변경이며 T008 partial7/31·045 gate·backup readiness 미완료를 유지한다.
