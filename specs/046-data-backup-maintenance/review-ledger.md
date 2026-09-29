@@ -249,3 +249,8 @@ job `review-mumcrh7o-dbgaa4`, thread `01a0ec0e-969c-7241-b515-133cc0da1d3e`, bas
 `aw-046-legacy-fields-red.log`/`.exit` actual101은 새 report API 미구현 compile 실패(기능 assertion 아님). `aw-046-legacy-fields-green.log`/`.exit`4pass/0fail/0filtered actual0, 공유 original producer helper의 unused warning은 사용처가 다른 target에 있는 method로 확인하고 해당 test module에만 allow(dead_code)를 명시했다(시험 skip/threshold 변경 없음). 최종 `/private/tmp/aw-046-legacy-disposition-targeted.log`/`.exit`9harness62pass/0fail/0ignored/0filtered actual0: contract8/results4/legacy4/nested7/graph12/owned8/binding3/schema11/settings5. 기존57 통과와 새로운5 회귀를 구분한다. typed rows에도 unvalidated 결과 수량을 유지한다. core targeted 서로 다른84/기존 native3 합집합87은 전체 fresh gate 수량이 아니다.7/31·T008 partial·045 T010/T016 및 T020/T022 실제 projection/replay/production gate는 유지한다.
 
 Strict all-target Clippy actual0(`aw-046-legacy-disposition-clippy.log`/`.exit`) 및 default lib check actual0(`aw-046-legacy-disposition-default-check.log`/`.exit`). 체크 중 코드 변경·동일 시험 중복 실행 없이 동일 handle 결과를 수집했다. 이 cohesive 변경은 다음 순차 OCR→Codex로 검토한다.
+
+
+### Ignored-member cohesive OCR delegate
+
+base9029b74/head e6e0441, automatic11total/7Rust reviewed7/7/4Markdown excluded unsupported_ext。 host manual11/11·skipped0·findings0·approve、Git union11/중복0 정확 일치. `/private/tmp/aw-046-legacy-disposition-ocr-{preview,rules,host-review}.json`. wrapper의 full Deserializer/Visitor/Seed/Map/Seq/Enum/Variant 위임·ownership, original default/skip/nested model·dynamic map/opaque Value 의미, unchanged preflight의 duplicate/quota 판정과 same-owner report·typed/unvalidated counter·문서 경계를 검토했다. exhaustive Content/flatten/미래 schema 보장으로 표현하지 않았다. 이어 동일 source에서 Codex --wait를 실행하며 current validator/wrapper 및 원 model/DTO 전체 관련 정의·함수 source를 직접 제공한다.
