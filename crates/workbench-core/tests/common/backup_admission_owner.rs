@@ -16,7 +16,7 @@ pub fn owner(
     let mut bodies: [Option<Box<[u8]>>; 10] = std::array::from_fn(|i| {
         Some(
             if i == 7 {
-                b"{}".to_vec()
+                br#"{"fontSizeStep":0}"#.to_vec()
             } else {
                 b"[]".to_vec()
             }

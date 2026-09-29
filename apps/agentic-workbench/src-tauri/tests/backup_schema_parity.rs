@@ -10,6 +10,7 @@ use workbench_core::{
 fn backup_native_appearance_fixture_matches_original_parser_normalization() {
     for raw in [
         "{}",
+        r#"{"fontSizeStep":0}"#,
         r#"{"fontSizeStep":-128}"#,
         r#"{"fontSizeStep":-2}"#,
         r#"{"fontSizeStep":2}"#,
@@ -25,6 +26,14 @@ fn backup_native_appearance_fixture_matches_original_parser_normalization() {
         let report = inspect_json_fixture(StoreId::Appearance, Some(raw.as_bytes()));
         assert_eq!(original.is_ok(), report.is_ok());
         if let (Ok(original), Ok(report)) = (original, report) {
+            let before = raw.as_bytes().to_vec();
+            let parsed: serde_json::Value = serde_json::from_str(raw).unwrap();
+            let canonical = serde_json::to_value(original).unwrap();
+            assert_eq!(
+                report.native_reader_adjustments(),
+                usize::from(parsed != canonical)
+            );
+            assert_eq!(raw.as_bytes(), before);
             assert_eq!(
                 report.font_size_step(),
                 Some(original.font_size_step.value())

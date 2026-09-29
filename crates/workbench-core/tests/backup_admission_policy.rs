@@ -360,3 +360,43 @@ fn pure_historical_lifecycle_is_compatible_while_starting_and_active_require_run
     let o = settings(json!([]));
     assert_eq!(check(&o).lifecycle_disposition(), L::NoReferencedRuns);
 }
+
+#[test]
+fn appearance_value_canonical_comparison_matches_original_read_time_rewrite() {
+    for (value, changed) in [
+        (json!({}), true),
+        (json!({"fontSizeStep":0}), false),
+        (json!({"fontSizeStep":-2}), false),
+        (json!({"fontSizeStep":2}), false),
+        (json!({"fontSizeStep":12}), true),
+        (
+            json!({"fontSizeStep":0,"privateLegacyMember":{"nested":1}}),
+            true,
+        ),
+    ] {
+        let o = owned::owner(
+            Some(json!([])),
+            None,
+            [0, 0],
+            &[(StoreId::Appearance, value.clone())],
+            3,
+        );
+        let before = o.payload(StoreId::Appearance).unwrap().to_vec();
+        let r = check(&o);
+        assert_eq!(
+            count(&r, K::NativeReaderNormalizationCompatibility),
+            u64::from(changed),
+            "canonical case {changed}"
+        );
+        if changed {
+            assert!(r
+                .requirements()
+                .iter()
+                .any(|r| r.store == StoreId::Appearance
+                    && r.kind == K::NativeReaderNormalizationCompatibility
+                    && r.decision == D::CompatibilityRequired));
+        }
+        assert_eq!(o.payload(StoreId::Appearance).unwrap(), before);
+        assert_eq!(serde_json::from_slice::<Value>(&before).unwrap(), value);
+    }
+}

@@ -369,7 +369,7 @@ use crate::domain::{
 use acp_agent_core::domain::acp_session::AcpSessionRecord;
 use serde::{
     de::{self, DeserializeOwned, DeserializeSeed, MapAccess, SeqAccess, Visitor},
-    Deserialize,
+    Deserialize, Serialize,
 };
 use std::collections::{BTreeSet, HashMap, HashSet};
 
@@ -415,7 +415,7 @@ impl JsonFixtureReport {
         self.font_size_step
     }
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Appearance {
     #[serde(default)]
@@ -902,17 +902,26 @@ pub fn inspect_json_fixture(
             let row: Appearance =
                 super::fixture_deserialization::parse(bytes, &mut ignored_member_values)
                     .map_err(|_| FixtureFailure::InvalidJson)?;
+            // Original is_canonical compares parsed Value with serialized prefs,
+            // not just the normalized scalar. Missing fields and extra legacy
+            // members also cause a deterministic read-time rewrite. Workload
+            // preflight already passed; this semantic Value allocation is not a
+            // measured parser/semantic heap guarantee. Never rewrite owner bytes.
+            let stored: serde_json::Value = typed(bytes)?;
+            let font_size_step = if (-2..=2).contains(&row.font_size_step) {
+                row.font_size_step
+            } else {
+                0
+            };
+            let canonical = serde_json::to_value(Appearance { font_size_step })
+                .map_err(|_| FixtureFailure::InvalidJson)?;
             return Ok(JsonFixtureReport {
-                native_reader_adjustments: usize::from(!(-2..=2).contains(&row.font_size_step)),
+                native_reader_adjustments: usize::from(stored != canonical),
                 records: 1,
                 ignored_member_values,
                 unsupported_replay_records: 0,
                 settings_policy: None,
-                font_size_step: Some(if (-2..=2).contains(&row.font_size_step) {
-                    row.font_size_step
-                } else {
-                    0
-                }),
+                font_size_step: Some(font_size_step),
             });
         }
         StoreId::SessionWindows => {

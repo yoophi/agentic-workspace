@@ -141,3 +141,14 @@ literal source116082bytes/20sections와 focus118174bytes를 직접 제공했다.
 ## T008 selected admission cohesive checkpoint
 
 원 reader 허용 shape와 후속 save/restore policy를 구분해 Rejected/CompatibilityRequired/Compatible 및 lifecycle disposition을 실행한다. 초기 blank directory 기대 오류101(원 선행 InvalidReferences 유지), targeted76/0exit0, 최종 admission10/0exit0(이전9 대체), native original schema parity3/0exit0. affected 합집합77/core+native80은 whole gate 아님. same-owner SHA/debug sentinel, disabled/duplicate/deleted/normalized selection, legacy command seed/default, ignored field/invalid enum/env mismatch, v1/v2/v3 private SQLite 및 retained/starting/active·matched/adopted ACP·pending/stale/legacy Accepted를 포함한다. 실제 process/catalog/display/projection/replay/capture proof 및 SemanticArchive/production restore는 실행하지 않았다. T008 partial7/31·045 gate 유지; declared-env 원 needs-attention/new material0 및 기존 prerequisites는 재분류하지 않는다.
+
+
+### Admission Codex 신규 Medium: appearance canonical classification
+
+job review-mumeovli-vkz8i6/thread01a0ec3f-febc-7691-89ae-185fa3cc6f22, base2af4fab/head4df40a0(source0b15958), `/private/tmp/aw-046-admission-codex-review.md`/`.exit` actual0. 원 verdict needs-attention, new material Medium1. reviewer는 diff11개 및 supplied source를 검토했다고 보고했다; literal113888bytes/17sections 제공 수량을 실제 전부 읽은 수량으로 단정하지 않는다. 기존 T020/T021/T022 prerequisites와 새 C-A1 결함을 분리한다.
+
+C-A1 유효: 원 JsonAppearancePreferencesRepository::is_canonical은 parsed Value와 serde serialized AppearancePreferences를 비교한다. present `{}`→fontSizeStep0 default뿐 아니라 extra legacy member/범위 보정에서도 읽기가 canonical write를 수행한다. 기존 scalar-only adjustment는 `{}`를 정적 Compatible로 놓쳤다. generic display/external proof로 미루지 않고 동일 비교 규칙의 native_reader_adjustments와 실제 CompatibilityRequired를 구현했다. `/private/tmp/aw-046-appearance-red.log`/`.exit` actual101: 새 결정적 시험0pass/1fail/10filtered, absent font case0≠1로 재현. filtered 실행을 통과 근거로 세지 않는다.
+
+회귀는 `{}`/canonical0/정상-2·2/범위12/extra nested legacy member를 비교하고 same-owner payload의 SHA/원 bytes/Value 불변을 검사한다. 원 native AppearancePreferences serde Value comparison도 parity fixture에 직접 연결한다. 나머지 정책 시험의 backdrop helper만 canonical0으로 바꿔 무관한 appearance normalization이 기대를 가리지 않게 했으며 실제 `{}` 핵심 조건은 새 시험과 원 parity에 남는다. 원 bytes rewrite/canonical writer/bootstrap/restore는 호출하지 않는다. bounded JSON preflight 뒤 semantic Value 비교를 추가했으며 기존 manifest/parser allocator budget을 semantic heap/RSS 보장으로 확대하지 않는다. C-A1 판정/수정·실제 결과와 후속 OCR→Codex를 기록하고 T008 partial7/31 및 모든 production gate를 유지한다.
+
+Appearance 수정 검증: `/private/tmp/aw-046-appearance-targeted.log`/`.exit`6harness44pass/0fail/0ignored/0filtered actual0, 원 native parity3pass/0fail/0filtered actual0(`aw-046-appearance-native`), strict all-target Clippy0/default lib check0(`aw-046-appearance-{clippy,default-check}`). 원 C-A1 needs-attention/Medium1은 보존하며 구현·실행과 reviewer 재검증을 구분한다.
