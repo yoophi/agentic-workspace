@@ -286,3 +286,12 @@ Declared env cohesive strict all-target Clippy actual0(`aw-046-declared-env-clip
 ### Declared env cohesive OCR delegate
 
 base590ccaf/head48d7363, automatic11total/7Rust reviewed7/7/4Markdown excluded unsupported_ext。 host manual11/11·skipped0·findings0·approve、Git union11/중복0 일치. `/private/tmp/aw-046-declared-env-ocr-{preview,rules,host-review}.json`. source owner/hash/report 수명·full validator의 선행 guard·원 DTO/normalizer·publication Value port와 대조해 raw env entries/known settings result·ignored/unknown/opaque 검증 불가·absent omission 불일치·present omission 수량 미입증을 확인했다. fixture-only known-env evidence를 projection/replay/capability로 표현하지 않는다. 이어 동일 source에서 Codex --wait를 실행하며 관련 원 full 함수/validator/helpers/manifest/DTO를 직접 제공한다.
+
+
+### Declared-env Codex --wait 결과
+
+job `review-mumdxycq-4bpd03`, thread `01a0ec2c-d38a-72d2-9cd0-4032bf930088`, base590ccaf/head878bfe2(source48d7363), `/private/tmp/aw-046-declared-env-codex-review.md`/`.exit` actual0. 원 verdict **needs-attention**, new material findings0. 전체11개 supplied diff 검토 및 fixture-only 범위를 명시했고 기존 T020/T021/T022 production prerequisite를 새 findings로 재개하지 않았다. host67 affected·Clippy/check0는 host 증거이며 reviewer 시험은 없었다. 원 verdict를 approve로 바꾸거나 기존 prerequisite를 새 결함으로 세지 않는다. 같은 코드를 추가 재리뷰하지 않는다.
+
+literal source116082bytes/20sections와 focus118174bytes를 직접 제공했다. full validator/owner/new helpers/manifest·StructuralArchive/ArchiveDecoder.finish, 관련 원 normalizer/domain/DTO/fault/publication port 및 complete registry lookup/constructor 함수를 포함한다. `/private/tmp/aw-046-declared-env-codex-{source-context.md,source-manifest.json,focus.txt}` exact HEAD·범위/line/bytes/SHA256을 보존한다. unchanged registry/SQLite transaction 전체는 이전 context의 범위를 명시했다. 초기 const ctor 이름/추출 assertion 및 과대 context 한도 assertion은 job 실행 전에 실패했고 관련 complete function/범위로 보완해 시작했다(중간 함수 truncate 없음). 실제 reviewer 요약은11개 diff 검토를 확인하나20section 각각의 coverage 수량은 별도 보고하지 않았으므로 제공20=실제20개 모두 읽음이라고 단정하지 않는다.
+
+다음은 lifecycle/profile/legacy admission의 독립 잔여를 한 cohesive 변경으로 진행한다. 원 reader/service가 허용하는 shape·defaults·fallback/history를 근거로 보존/판정하고 OS liveness/catalog/reconfiguration·actual omission/public replay/provenance는 production prerequisite로 분리한다. T008의 전체 완료 조건은 줄이지 않으며7/31·T008 partial·045 containment 및 전체 scope 미완료를 유지한다.
