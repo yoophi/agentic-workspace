@@ -1,0 +1,23 @@
+# Archive verifier 계약
+
+## 독립 foundation admission
+
+inventory enum/manifest validation/checksum/framing parser와 immutable fixture만 허용 후보다. production data root open, runtime assemble/bootstrap, schema migration/GC/reconcile, mutable ledger connection, live backup/create/restore entry는 없다. 순차 설계 리뷰가 이 경계를 판정한 뒤 tasks를 만든다.
+
+## 형식 후보
+
+magic+formatVersion+bounded manifest length+UTF-8 strict JSON manifest+ordered entries의 uncompressed stream이다. 각 entry는 closed StoreId와 u64 length+exact bytes다. 임의 filename/link/type entry는 없다. version/length/duplicate JSON field/unknown required field/overflow/quota/extra/truncated stream을 typed failure로 거절한다. EOF 뒤 trailing bytes도 오류다. zero optional file은 absent와 empty file을 구분한다.
+
+source filesystem adapter는 future gated 경로다. root와 file handle의 실제 identity/ownership/regular-file/no-follow 확인을 통해 symlink replacement와 hardlink alias를 거절한다. 경로 문자열 검사만으로 race를 닫았다고 주장하지 않는다. macOS filesystem API feasibility/fault fixture는 implementation 전 prerequisite다.
+
+manifest에는 inventory store 전체가 정확히 한 번 나타나며 included entry와 bijection이어야 한다. mandatory store/known optional disposition을 explicit schema rule로 결정한다. ledger payload는 SQLite read-only integrity/schema fixture validation; manifest version만 읽고 database migrate를 실행하지 않는다. JSON은 원래 domain schema와 reference invariant를 검사한다. directory/path/size/hash 검증만으로 domain semantics 통과를 주장하지 않는다.
+
+기본 proposed limits: manifest1MiB, entry count32, store128MiB, total1GiB. ingress chunk64KiB, bounded incremental hash, parser allocation/retention 예산을 공개하고 allocator regression으로 검증한다. limits 변경도 nonzero/overflow-safe이어야 한다. oversized 자료는 quota error이며 일부 누락 성공/threshold 시험 완화로 처리하지 않는다.
+
+## 민감 데이터
+
+runtime control credential/descriptor/workbench/server/log/cache/raw events는 allowlist 밖이다. env 값은 gated typed projection에서 제외하고 manifest/private payload에 omission을 선언한다. 사용자가 기록한 prompt/document/settings는 private metadata이며 arbitrary secret scanner의 완전성을 주장하지 않는다. diagnostic은 stable code/store count/size만, 값·env key·path·prompt·payload를 싣지 않는다. 실제 archive permission0600/private directory0700과 profile reconfiguration은 production adapter task로 유지한다.
+
+## 결과
+
+InvalidVersion, InvalidManifest, UnsupportedSchema, DuplicateStore, MissingStore, UnexpectedEntry, InvalidEncoding, QuotaExceeded, ChecksumMismatch, IncompleteArchive, UnsafeSource, InvalidDomain, Cancelled, StorageUnavailable의 typed 실패 후보다. 실패 뒤 후속 byte 소비/성공 capability 발급은 금지한다. VerifiedBackup은 fully checked digest/disposition/schema로 구성되며 검증 뒤 mutable source 교체가 이를 재사용하지 못하도록 동일 immutable bytes/handle identity에 연결한다.
