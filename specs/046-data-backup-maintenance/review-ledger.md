@@ -342,3 +342,14 @@ base4df40a0/headeeee80f, automatic7total/4Rust reviewed4/4/3Markdown excluded un
 ### C-A1 후속 Codex --wait
 
 job review-mumew8gd-m0uggc/thread01a0ec45-3b46-7fa1-b738-e0bc5195e2ea, base4df40a0/headd5a23fe(sourceeeee80f), `/private/tmp/aw-046-appearance-codex-review.md`/`.exit` actual0. 원/현재 verdict needs-attention 보존, C-A1 fixed 확인/new material findings0. reviewer는 diff7개와 supplied original reader/policy source 재검토를 명시했다. literal114525bytes/17sections(focus116553bytes)는 직접 제공 범위이며 actual section 수량을 추측하지 않는다. host44/native3/Clippy/check0는 host 증거다. 새로운 구현 없는 document 기록만으로 같은 코드를 재리뷰/재시험하지 않는다. T008 partial7/31 및 full production prerequisites 때문에 ship/merge-ready 승인으로 변경하지 않는다. 다음 새 전체8gate는 최종 수정 source의 workspace/integration checkpoint이며 기존 gate3 exacta44b371 증거와 분리한다.
+
+
+## Gate4 selected-admission/C-A1 checkpoint (전체 feature gate 아님)
+
+`/private/tmp/aw-046-foundation-gate-4/{head.txt,initial-status.txt,run.sh,status.txt,summary.json,actual-script.exit}` exact5c64bc990b91300a06dd709846cc2736098f2ec2(sourceeeee80f), actual tool handle48658exit0.8단계 모두0/complete. 각 command 종료 뒤 exit를 항상 저장했고 실패 뒤 set-e로 기록을 건너뛰는 경로가 없다. tracked source는 실행 동안 고정됐으며 initial-status의 unrelated untracked docs/code-review-app-migration.md를 제외·보존했다.
+
+Rust119harness1171pass/0fail/7ignored/0filtered 실제 workspace all-targets. check-types13success/12cache, pnpm test12success/11cache(AW92files679tests fresh), build5success/4cache; AW task만 fresh이며 나머지 cache evidence를 fresh로 가장하지 않는다. client integration3files7tests와 AW integration3files14tests는 직접 fresh 실제0이다. core targeted/원 native parity/후속 Codex C-A1 fixed/new material0와 연결하되 원 needs-attention/T020/T021/T022를 승인으로 바꾸지 않는다. 디버그0/jobs2 설정만 산출물 부담을 줄였고 test 범위·macOS 기준/threshold를 줄이지 않았다. gate2 errno28 및 prior gate3를 보존한다.
+
+완료7/31·잔여24·T008 partial 유지, T029/T030의 full-feature final 및 T031 PR/merge-ready가 아니다.045 T010/T016 및 실제 capture/restore/배포/CLI/TUI/MCP/정리 요구를 우회하지 않는다. 같은 code의 추가 gate/리뷰는 반복하지 않는다.
+
+다음 독립 실제 reader 조건: fs/orchestration_store::read_all은 schemaVersion을 current2로 바꾸고 legacy Accepted notification을 Pending+RuntimeLost로 변환한 clone을 반환한다. 현재 selected policy의 runtime delivery proof와 별개인 이 정적 original-reader 호환 조건을 원 snapshot fixture로 검증·판정한다. 원 bytes/key/report/dispatch/history는 그대로 보존하며 실제 전달·재시도/복구/production store를 호출하지 않는다. Project/Prompt/Goal/ACP 원 load는 typed 값을 반환하며 create/update normalization을 저장된 history의 read-time rewrite로 오인하지 않는다. full SemanticArchive/production projection/replay는 미완료다.
