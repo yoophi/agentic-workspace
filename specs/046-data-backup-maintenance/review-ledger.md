@@ -261,3 +261,14 @@ base9029b74/head e6e0441, automatic11total/7Rust reviewed7/7/4Markdown excluded 
 job `review-mumd35qs-g2i5ic`, thread `01a0ec16-e77d-7103-a80f-7f181fd3f993`, base9029b74/head0b4b3a1(sourcee6e0441), `/private/tmp/aw-046-legacy-disposition-codex-review.md`/`.exit` actual0. supplied diff11/11 및 complete current validator/wrapper/model/DTO/fault/registry를 검토했다고 보고했다. literal context116362bytes/19sections는 focus에 직접 제공했고 `/private/tmp/aw-046-legacy-disposition-codex-{source-context.md,source-manifest.json,focus.txt}`에 exact HEAD·제공 범위를 보존한다. 초기124347byte focus는 안전 인수 한도 assertion으로 job 실행 전에 중지했다. 변경되지 않은 SQLite transaction/settings policy(직전 리뷰에 전체 제공)는 이번 reader-observation diff의 직접 context에서 제외하고 모든 남은 함수/정의는 중간 truncate 없이 전체를 제공했다.
 
 원 verdict **needs-attention**, High1은 기존 C-R1 credential projection/restored replay/capability admission prerequisite의 중복이다. reviewer는 이번 ignored-member 변경에 새 material defect가 없고 기존 gate이며 새 노출 경로가 아니라고 명시했다. 원 verdict를 승인으로 바꾸지 않으며 새 결함0/기존 prerequisite 중복1/미판정0으로 분리한다. T008 partial7/31 및045 T010/T016·T020/T022 실제 production gate를 유지한다. 같은 부분 구현 재리뷰를 추가 반복하지 않고 새 parser 경로의 전체 gate와 남은 fixture-only admission 정책을 이어간다.
+
+
+### Same-code gate-2 disk failure / recovered gate-3
+
+exact a44b371(clean sourcee6e0441)을 유지했다. `/private/tmp/aw-046-foundation-gate-2/status.txt` fmt0/clippy0/cargo-test101·FAILED 및 원 logs를 보존한다. cargo/linker archive creation의 No space left on device/errno28이며 시험 assertion 실패가 아니라 build-stage 환경 실패다. functional test 통과로 세지 않는다. actual handle53741 exit101을 수집했다.
+
+ps의 cargo/rustc/clang/cc/ld/rust-lld 부재를 확인한 단일 executor가 현재 worktree target에 cargo clean(actual0)을 실행했다.9.4GiB/12029 files만 정리했고 git/source·다른 worktree/개인 파일은 건드리지 않았다. df372MiB→9.5GiB, `/private/tmp/aw-046-target-space-{recovery.json,clean.log,clean.exit}`에 기록했다. 이후 사용자가 별도044 worktree target38GB를 정리해 free44GB라고 보고한 조치는 분리 기록하며 현재 target/gate3를 건드리지 않았다.
+
+CARGO_INCREMENTAL=0·CARGO_PROFILE_DEV_DEBUG=0·CARGO_PROFILE_TEST_DEBUG=0·CARGO_BUILD_JOBS=2로 debug symbol 산출물/컴파일 동시 부하를 줄였다. test 범위/threads/assertions/threshold/macOS 지원은 줄이지 않았다. 동일 source의 기존 fmt/strict workspace all-target Clippy0는 gate2 근거로 재사용하고 나머지6단계를 새 gate3로 실행했다. `/private/tmp/aw-046-foundation-gate-3/{head.txt,initial-status.txt,reuse.json,status.txt,summary.json,actual-script.exit}` exact HEAD/clean/actual handle57737exit0·complete. combined8단계 모두0, fresh6/reused2를 구분한다.
+
+Rust117harness1155pass/0fail/7ignored/0filtered 실제 workspace all-target 실행. check-types13/test12/build5 tasks 모두 Turbo cached이며 기존 동일 frontend 입력의 검증이다. client integration3files7tests와 AW integration3files14tests는 직접 fresh 실행0이다. 이전 exact8bc9ddd gate 및 모든 실패를 보존한다. 이 결과도 부분 fixture foundation 검증이며 T008 partial7/31·045 macOS containment·전체046/서버 전환 완료나 merge-ready가 아니다. 다음은 승인된 read-only fixture 범위의 declared env policy↔same-owner payload 검증이며 actual projection/export/restore·T020/T022와 production gate를 유지한다.

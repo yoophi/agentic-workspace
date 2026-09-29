@@ -2,7 +2,7 @@
 
 **Feature Branch**: `046-data-backup-maintenance`  
 **Created**: 2026-09-29  
-**Status**: 설계 초안 / 구현 미시작  
+**Status**: 순차 설계 리뷰 반영 / 독립 fixture foundation 구현 중 (7/31, T008 partial; production 미완료)  
 **Input**: AW 독립 HTTP/WS 서버 + thin desktop 전환의 전체 데이터 inventory, 일관된 backup, staging migration, restore/rollback 및 maintenance 경계를 완성한다. 이번 지원/배포 판정은 macOS Apple Silicon이다.
 
 ## User Scenarios & Testing
