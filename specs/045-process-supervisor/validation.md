@@ -34,3 +34,9 @@ macOS fixture의 기존 1초 예산을 유지하면서 entry→keeper/descendant
 ### final OCR 재검토 후 회귀
 
 입력 efbc154..ffd8a00에서 payload 문자열 검증 누락을 재현했다: invalid UTF-8 frame이 정상 전달되어 targeted1 failed/16 filtered/exit101. `IgnoredAny`를 recursive validating visitor로 바꾸고 nested params/result/error-data/unknown field의 invalid UTF-8 및 lone surrogate 뒤 정상 frame 미전달을 검사한다. 수정본 policy17/17 + allocation1/1, filtered0/exit0 (`/private/tmp/aw-045-output-final-ocr-{red,green}.log`). heap 예산은 유지하며 call stack은 serde_json 기본 nesting limit128로 별도 제한한다. 최종 코드 Codex 리뷰와 후속 gate는 아직 미완료다.
+
+### 최종 gate-3 (`f68c145eddde0d0434a8665ef4ba97d062863ecb`)
+
+`/private/tmp/aw-045-foundation-gate-3`는 clean tree에서 CARGO_INCREMENTAL=0, corepack pnpm9.10.0으로 실행했다. status의 fmt/clippy/cargo-test/check-types/pnpm-test/build/client-integration/AW-integration 모두 실제 exit0과 complete, 실행 handle62519도 exit0이다. Rust workspace all-targets는 **1068 passed/0 failed/7 ignored**(103 harness summary), policy17/allocation1/macOS platform11 포함이다. client integration7/7, AW integration14/14는 실제 실행이다. TypeScript13/test12/build5 Turbo task는 기존 동일 input cache hit이며 신규 실행이라 주장하지 않는다. source/lock의 환경 복구 외 변경 없이 이 HEAD의 새 parser를 포함한 Rust 전체를 통과했다.
+
+이후 문서 기록 commit은 code tree를 바꾸지 않는다. gate1 최초 handshake 원인은 여전히 미재현이며 diagnostics/lease regression과 final parallel suite 통과를 구분한다. production containment나 release readiness는 미완료다.

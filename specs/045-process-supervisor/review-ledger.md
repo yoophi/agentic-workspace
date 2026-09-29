@@ -187,3 +187,14 @@ gate1 cargo exit101과 macOS PID handshake 2건 실패는 validation에 실패 �
 입력 `efbc154..ffd8a00`의 13파일 전체 diff/관련 원문을 검토했다. 자동 preview total13/reviewable6/excluded7(lock1, fixture default-path1, Markdown5); 호스트 실제 coverage13/13, skipped0이다. 자동 통계와 수동 범위를 구분하며 `/private/tmp/aw-045-output-final-ocr-{preview,rules,host-review}.json`을 보존한다. verdict **needs-attention High1**. OF1: IgnoredAny payload skip은 invalid UTF-8/lone-surrogate 문자열을 놓쳐 malformed frame과 뒤 정상 frame을 전달한다. invalid UTF-8 targeted red(exit101)로 유효성을 확인하고 모든 nested key/value의 validating visitor로 반영했다. policy17/allocation1 통과 및 동일 예산 유지. 기존 OC1 tree allocation 제거·OC2 chunk-independent display·OC3 duplicate core members 거절은 회귀가 유지됨을 확인했다. fixture control lease는 test-only이며 gate1 원인 미재현/containment PENDING을 정확히 유지한다.
 
 gate2 exact ffd8a00 Rust1067/0/7 exit0과 frozen 의존성 복구 뒤 같은 HEAD 후속5단계 exit0을 합쳐 8단계 green이다. 소스/lock 변경 없이 복구하여 Rust를 반복하지 않았다. 자세한 cache/버전/실패 보존 범위는 validation에 있다. 이 기록은 새 parser 수정본 최종 gate를 대신하지 않는다. OCR 반영 뒤 Codex --wait를 순차 실행한다.
+
+### 최종 Codex 재리뷰 결과와 gate-3
+
+OCR OF1 반영 후 `efbc154..f68c145`의 13파일 전체를 job `review-mum5ws8q-3kkqfk`, thread `01a0eb5e-f621-7ad3-ac7f-c3805e225d6f`, `--wait --model gpt-6-sol`/medium으로 검토했다. CLI exit0, result `/private/tmp/aw-045-output-final-codex-review.json`(CLI Markdown 원문)이다. verdict **needs-attention High1/Medium1**이며 새로운 code defect는 보고하지 않았다. OC1 allocation/OC2 display partition/OC3 duplicates/OF1 malformed nested strings 해결을 확인했다.
+
+| ID | 판정/반영 | 잔여 |
+|---|---|---|
+| FC1 High | 유효한 기존 prerequisite. cooperative fixture lease는 containment 근거가 아니며 T010 PENDING/T016 및 production migration 금지를 유지 | entitlement/profile/activation/TCC와 installed event-gap/crash/identity matrix |
+| FC2 Medium | 유효한 당시 검증 gap. ffd8a00 gate를 f68c145로 확대하지 않고 새 gate-3 실행 | gate-3 f68c145 8/8 exit0, Rust1068/0/7, client7/AW14로 final code gap 해소. gate1 최초 원인 미재현과 release 판정 한계는 보존 |
+
+최종 foundation review/validation 기록만 완료했고 feature T053–T057 및 045 전체는 아직 미완료다. 활성53/완료12/잔여41, 제외4/과거완료1 유지. 전체 목표를 축소해 foundation PR/merge-ready로 선언하지 않는다. 다음 독립 작업은 데이터 inventory+backup/migration 계약의 SpecKit 설계이며 live freeze/restore·process quiescence 의존성은 설계 순차 리뷰로 판정한다.
