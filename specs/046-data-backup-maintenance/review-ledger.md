@@ -332,3 +332,8 @@ C-A1 유효: 원 JsonAppearancePreferencesRepository::is_canonical은 parsed Val
 회귀는 `{}`/canonical0/정상-2·2/범위12/extra nested legacy member를 비교하고 same-owner payload의 SHA/원 bytes/Value 불변을 검사한다. 원 native AppearancePreferences serde Value comparison도 parity fixture에 직접 연결한다. 나머지 정책 시험의 backdrop helper만 canonical0으로 바꿔 무관한 appearance normalization이 기대를 가리지 않게 했으며 실제 `{}` 핵심 조건은 새 시험과 원 parity에 남는다. 원 bytes rewrite/canonical writer/bootstrap/restore는 호출하지 않는다. bounded JSON preflight 뒤 semantic Value 비교를 추가했으며 기존 manifest/parser allocator budget을 semantic heap/RSS 보장으로 확대하지 않는다. C-A1 판정/수정·실제 결과와 후속 OCR→Codex를 기록하고 T008 partial7/31 및 모든 production gate를 유지한다.
 
 Appearance 수정 검증: `/private/tmp/aw-046-appearance-targeted.log`/`.exit`6harness44pass/0fail/0ignored/0filtered actual0, 원 native parity3pass/0fail/0filtered actual0(`aw-046-appearance-native`), strict all-target Clippy0/default lib check0(`aw-046-appearance-{clippy,default-check}`). 원 C-A1 needs-attention/Medium1은 보존하며 구현·실행과 reviewer 재검증을 구분한다.
+
+
+### C-A1 수정 OCR delegate
+
+base4df40a0/headeeee80f, automatic7total/4Rust reviewed4/4/3Markdown excluded unsupported_ext; host manual7/7·skipped0·material findings0·selected fix approve. Git union7/중복0 일치. 원 Value↔serialized prefs 비교·bounded preflight·original native parity·owner SHA/bytes 불변과 backdrop canonical0/core `{}` 결정적 회귀 유지 여부를 검토했다. `/private/tmp/aw-046-appearance-ocr-{preview,rules,host-review}.json`. 원 C-A1 verdict/Medium 및 production prerequisite를 덮어쓰지 않고 이어 같은 수정 code의 Codex --wait를 실행한다.
