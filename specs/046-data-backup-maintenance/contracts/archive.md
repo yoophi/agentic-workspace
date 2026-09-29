@@ -20,4 +20,8 @@ runtime control credential/descriptor/workbench/server/log/cache/raw events는 a
 
 ## 결과
 
-InvalidVersion, InvalidManifest, UnsupportedSchema, DuplicateStore, MissingStore, UnexpectedEntry, InvalidEncoding, QuotaExceeded, ChecksumMismatch, IncompleteArchive, UnsafeSource, InvalidDomain, Cancelled, StorageUnavailable의 typed 실패 후보다. 실패 뒤 후속 byte 소비/성공 capability 발급은 금지한다. VerifiedBackup은 fully checked digest/disposition/schema로 구성되며 검증 뒤 mutable source 교체가 이를 재사용하지 못하도록 동일 immutable bytes/handle identity에 연결한다.
+InvalidVersion, InvalidManifest, UnsupportedSchema, DuplicateStore, MissingStore, UnexpectedEntry, InvalidEncoding, QuotaExceeded, ChecksumMismatch, IncompleteArchive, UnsafeSource, InvalidDomain, Cancelled, StorageUnavailable의 typed 실패 후보다. 실패 뒤 후속 byte 소비/성공 capability 발급은 금지한다. StructuralArchive는 framing/hash/bijection만 확인한다. SemanticArchive는 domain schema/reference와 declared credential projection까지 별도 검사한 결과다. RestorableBackup은 gated provenance/compatibility/maintenance admission을 확인한 결과로만 발급하며 StructuralArchive를 암시적으로 승격하지 않는다. 각 결과는 digest/disposition 및 검증 단계에 연결되고 검증 뒤 mutable source 교체가 이를 재사용하지 못하도록 동일 immutable bytes/handle identity에 연결한다.
+
+## Store presence / schema policy
+
+manifest는 10개 ID를 모두 갖는다. legacy/import source는 store 부재를 typed legacy disposition으로 선언하며 정상 초기화 의미(빈 목록/기본 appearance 등)는 per-store 원래 parser와 대조한다. Ledger 부재는 supported legacy import 후보이지 현재 v3 ledger로 가장할 수 없다. sourceFormat/targetSchema 판정 및 gated staging migration+검증 전 RestorableBackup이 아니다. current-generation snapshot은 현재 schema의 실제 ledger를 필수로 포함한다. JSON이 현재 raw list/record인 경우 manifest에 독립 version/revision을 기록하되 파일에 존재하지 않는 envelope/revision을 읽었다고 주장하지 않는다. 구체 per-store schema adapters와 missing defaults의 parity fixture는 tasks에서 구현하며 pure structural 결과와 분리한다.

@@ -30,3 +30,9 @@ Frozen fence guard가 모든 store capture의 수명을 소유한다. JSON 읽�
 ## Public operation contract 후보
 
 `aw backup list/create/verify/restore`와 status/cancel은 같은 typed application port를 호출한다. long create/restore는 durable operation ID/phase를 반환하고 completion을 따로 조회한다. same key+digest는 applied/unknown/notApplied와 기존 result를 replay, 다른 digest는 conflict다. cancel은 precommit abort와 postcommit recovery/rollback-required를 구분한다. 상태 확인·취소 reservation은 idle blocker를 유지하며 재시도에 새 daemon을 중복 생성하지 않는다. CLI 패키징/public operation catalog 연결은 기존 로드맵과 함께 gate 뒤 별도 구현한다.
+
+## Fence crash recovery ownership
+
+Frozen ack는 해당 desktop process가 disconnect/server crash/close hook에도 write를 재개하지 않는 지속 fence 의무를 갖는다. 재개는 검증된 durable operation resolution+active generation/participant epoch의 명시적 release만 허용하며 heartbeat timeout을 성공 release로 쓰지 않는다. frozen 상태에서 server crash 후 새 server는 **bootstrap migration/recovery/GC 이전에** 별도 runtime control journal의 maintenance decision을 읽고 single-writer reservation을 취득해 모든 participant를 재확인한다. old desktop reconnect와 새 participant는 같은 reservation에 admit되며 legacy nonparticipating writer가 있는 상태를 freeze 성공으로 처리하지 않는다. 이전 권한/version을 거절하는 배포·native generation integration이 prerequisite다.
+
+journal은 payload ledger 밖 `workbench/server/maintenance/`의 별도 durable control store 후보다. owner.lock/descriptor는 교체하지 않는다. lifecycle reservation CAS는 abort/resume/commit winner를 하나로 정하고, late release는 이미 committed generation 또는 더 새로운 freeze를 뒤집지 못한다. pointer와 journal의 부분 publish는 pointer authoritative 재조회로 판정하고 불명확하면 readiness를 닫는다. proof는 ack 뒤 server kill→desktop close/reconnect→새 bootstrap 사이 write0, old release→new freeze race, journal/pointer fault/reopen fixture다. 이 소유권/OS durability는 실제 platform 증거 전 PASS가 아니며 지금 production 구현을 허용하지 않는다.
