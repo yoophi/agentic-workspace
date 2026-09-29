@@ -126,3 +126,8 @@ T008 owned checkpoint strict Clippy `cargo clippy -p workbench-core --all-target
 base4454ee4/head a9d4c7f, automatic total9/reviewable5(4 Rust+Cargo)/excluded4 Markdown, host manual9/9/skipped0. `aw-046-owned-ocr-preview.json`/rules/host-review 보존, verdict approve/findings0. SQLite safe deserializer copy ownership/read-only flags/원본 hash 불변, exact bounded reader와 invalid image typed failure, report lifetime/digest, nested 정상 handoff와 원 소비 계약, 4문서의 partial/production gate 경계를 실제 검토했다. full semantic approval은 아니다.
 
 companion `adversarial-review --help`가 help가 아닌 기본 main-diff 리뷰를 시작한 잘못된 호출을 분리한다. thread01a0ebc1-7b90-7e90-bd60-6e46d1d98e01, observed job review-mum9r5sv-lomjjr, --help focus/main diff approve0. 이 결과는 지정 base/head의 T008 리뷰가 아니므로 순차 리뷰 coverage/승인으로 세지 않는다. cancel 요청은 이미 종료한 뒤 `No job found`였고 실제 handle54213 exit0/PID43807 없음/cargo·rustc 없음으로 종료를 확인했다. review가 실행한 CLI help/실패101도 host 검증으로 세지 않는다. 이것은 문서 변경 때문에 유효 리뷰를 취소한 것이 아니다. 공식 T008 Codex --wait는 이 OCR 기록 다음 실행한다.
+
+
+### Owned/nested 공식 Codex --wait
+
+job `review-mum9taha-5wn0wg`, thread `01a0ebc2-fee0-7e21-8e8b-bdd5684ea005`, base4454ee4/head e959632(source a9d4c7f), result `/private/tmp/aw-046-owned-codex-review.md`/`.exit`, actual CLI exit0. 전체9파일(4 Rust+Cargo+4 Markdown)을 실제 검토해 verdict **approve**, material findings0이다. 모델은 명시 `--model gpt-6-sol`이며 reasoning medium/read-only/host sole test executor를 유지했다. OCR9/9 다음 실행해 SF1/SF2/MF1 및 이번 source consumer/historical boundary를 확인했다. T008 partial checkpoint 승인으로7/31·T010 PENDING/T016 금지를 유지하고 남은 pure fixture schema/reference admission을 계속한다.
