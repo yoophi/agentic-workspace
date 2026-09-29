@@ -39,3 +39,11 @@ format1은 8byte magic `AWBKP001`, little-endian u64 manifest byte length, 정�
 parser heap 예산은 `3 * max_manifest_bytes + 8192`, decoder heap은 exact retained manifest를 추가해 `4 * max_manifest_bytes + 8192`다. overflow/nonzero limits와 ingress64KiB를 검사한다. parser는 fixed10 array/custom streaming payload visitor를 쓰며 internally-tagged Content/Value tree를 만들지 않는다. borrowed caller input/chunks, sink retention, downstream semantic validator 및 OS RSS는 이 예산 밖이며 production adapter가 별도로 합산해야 한다. allocator 시험은 악성 입력과 정상 exact-limit manifest/10MiB streaming을 측정한다. 모든 입력에 대한 수학적 allocator 상한이나 production responsiveness 입증으로 확대하지 않는다.
 
 sink callback은 hash 완료 전 provisional bytes를 받으므로 실패 시 discard해야 한다. 이 pure 함수는 staging publish/restore를 하지 않는다. 실패는 sticky이고 이후 callback/success 발급을 금지한다. `finish()`는 exact complete EOF에서만 StructuralArchive를 발급한다. SemanticArchive/RestorableBackup 발급 경로는 아직 없으며 T007–T008 및 gated projection/provenance 과제를 유지한다.
+
+## T007–T008 fixture 검사 진행 경계
+
+`infrastructure::backup`은 test-hooks build에만 노출된다. `inspect_json_fixture`는 원 server domain Deserialize 타입과 native wire mirror에 대해 missing/empty 차이, appearance font normalization, duplicate/shape quota, record uniqueness와 selected orchestration in-store reference를 검사한다. source recovery/normalization rewrite는 하지 않는다. fixture workload 한도는 JSON1MiB/nodes8192/depth32/map members128/string256KiB이며 semantic heap/latency budget의 실제 측정 결과로 표현하지 않는다. native mirror의 전체 adapter parity, 모든 nested/cross-store 참조 및 unknown legacy field disposition은 full semantic admission의 남은 검증이다.
+
+`inspect_ledger_fixture`는 caller-owned closed immutable DB의 selected column names, schema1–3 선언 일치, integrity 및 outbox parent/event identity를 읽기 전용으로 검사한다. DB16MiB/operation rows10000, cache2MiB는 fixture workload 제한이다. `immutable=1` 입력은 WAL/SHM/journal가 없어야 하며 path preflight는 production TOCTOU-safe identity open을 입증하지 않는다. source DB migrate/GC/reconcile 없이 close/reopen/no-file-write fixture를 실행한다. 모든 SQL column type/constraint·operation result/projection/replay 검증을 완료했다고 주장하지 않는다.
+
+두 report는 StructuralArchive digest/동일 immutable payload ownership에 연결되지 않았으며 credential projection도 검증하지 않는다. 따라서 이 단계에서 SemanticArchive/RestorableBackup을 발급하거나 report를 그러한 capability로 암시 전환하지 않는다. T008의 full semantic boundary·payload binding 및 T020/T022의 projection/replay prerequisite를 미완료로 유지한다.

@@ -49,3 +49,11 @@ domain은 typed data/inventory, wire decoding은 application으로 구분했다.
 ### Partial 구현 Codex adversarial --wait (OCR 이후)
 
 job `review-mum7lf35-m5828a`, thread `01a0eb8a-2100-7f33-8de8-9f8a48af7bf9`, base `8b09a85`/head `845bbba`(code tree `7cf84aa`와 동일), result `/private/tmp/aw-046-foundation-codex-review.md`, CLI exit0. 전체13/13 실제 검토, verdict **approve**, material findings0, reviewer 쓰기/시험0. caller input과 sink 메모리를 parser/decoder allocation과 구분했음을 명시했고 combined resource 사용량은 측정하지 않았다고 확인했다. T007/T008 및 모든 production gate는 PENDING이다. 순차 partial 구현 리뷰가 끝났으므로 다음 immutable JSON/SQLite fixture 검증을 진행하며 전체046 완료나 merge-ready로 해석하지 않는다.
+
+## T007 fixture 검증 및 T008 partial 구현
+
+`backup_schema.rs` 8 passed/0 failed/0 ignored/0 filtered, actual exit0(`/private/tmp/aw-046-schema-green-4.log`). v2/v3 selected real-column/file-backed DB close→inspect→close→reopen은 디렉터리 전체 bytes가 그대로이고 새 sidecar 없음. 실제 current SqliteOperationLedger DDL은 fixture 생성 때만 migrate하고 connection drop 뒤 inspect하며 원본 bytes 동일을 확인했다. newer4/corrupt/declared skew/missing file/column/orphan outbox/WAL/size 한도·JSON9 shape/default/empty/duplicate/ref/depth/node 한도를 검사했다. 초기 fixture orphan 생성이 FK constraint787로 실패한 로그(`schema-green-2`, exit101)는 보존했고 corrupt fixture writer에서만 FK OFF로 실제 orphan을 만든 뒤 validator 거절을 입증했다. validator는 FK OFF나 source migrate를 실행하지 않는다.
+
+T007 시험 작성·실행 완료, T008은 selected schema/reference report 부분 구현이다. task31 중 완료7/잔여24(독립 잔여1/gated23). 전체 native parser parity/모든 nested·cross-store 참조/immutable archive payload binding·SemanticArchive boundary가 남아 있으며 report는 credential exclusion/restore capability가 아니다. test-hooks gate 때문에 production backup module/command/consumer는 추가하지 않았다. fixture SQL inspection의 path preflight를 identity-safe open이라고 설명하지 않는다. 이 partial code는 고정 tree에서 OCR→Codex 순차 리뷰를 이어가며 최종8gate/PR readiness를 대체하지 않는다.
+
+Affected Clippy `-p workbench-core --tests -- -D warnings` exit0(`/private/tmp/aw-046-schema-clippy.log`)와 default production `cargo check -p workbench-core --lib` exit0(`/private/tmp/aw-046-schema-production-check.log`)를 확인했다. Source/Cargo/lock의 platform support나 dependency를 바꾸지 않았으며 실제 시험 대상은 현재 macOS뿐이다.

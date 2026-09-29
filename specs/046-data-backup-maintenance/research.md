@@ -46,3 +46,7 @@
 ## Host 후속 — ledger credential duplication
 
 settings save는 DTO를 ledger result_json으로 저장한다. source handler94–98, intent_first complete 및 sqlite_ledger result_json 경로를 읽기로 확인했다. 따라서 env exclusion은 settings projection만의 작업이 아니다. closed operation/schema 기반 staged ledger projection과 원 idempotency identity/state 보존, restored-result의 명시적 versioned replay와 재설정 gate를 함께 구현하는 prerequisite다. 독립 structural verifier는 이 semantics를 검증 완료라 주장할 수 없다. production export는 계약/회귀 증거 전 fail-closed이며 이 미완료를 tasks에서 추적한다.
+
+## R6 — immutable fixture SQLite 경계
+
+2026-09-29 공식 [SQLite URI](https://www.sqlite.org/uri.html)의 `immutable=1`은 read-only지만 locking/change detection을 생략하며 실제 파일이 바뀌면 잘못된 결과가 가능하다고 설명한다. 따라서 test-hooks 경로에서 caller가 배타적으로 소유하고 닫은 immutable fixture에만 사용하며 live root를 받는 production verifier로 연결하지 않는다. URI path의 `?/#/%`를 포함한 bytes를 percent-encode하고 mode=ro/read-only flag를 같이 쓴다. WAL/SHM/journal가 있는 fixture는 거절한다. [PRAGMA integrity_check](https://www.sqlite.org/pragma.html#pragma_integrity_check)는 구조 검사의 근거이며 모든 application reference/projection·snapshot epoch를 대신하지 않는다. 현재 inspect 결과는 selected schema/reference report일 뿐 SemanticArchive/RestorableBackup이 아니다. Production no-follow/identity-safe immutable handle의 계약은 gated adapter 과제로 유지한다.

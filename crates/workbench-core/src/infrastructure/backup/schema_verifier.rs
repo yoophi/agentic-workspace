@@ -1,0 +1,435 @@
+//! Read-only, caller-owned immutable fixtures. Compiled with test-hooks only.
+//! No runtime migration/recovery/GC, snapshot provenance, credential projection,
+//! SemanticArchive or RestorableBackup issuance. A live/mutable database is not
+//! an admissible input: immutable=1 intentionally omits SQLite change detection.
+use rusqlite::{Connection, OpenFlags};
+use std::{path::Path, time::Duration};
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum FixtureFailure {
+    Unavailable,
+    QuotaExceeded,
+    InvalidDatabase,
+    InvalidJson,
+    UnsupportedSchema,
+    SchemaMismatch,
+    InvalidReferences,
+}
+#[derive(Debug)]
+pub struct LedgerFixtureReport {
+    version: u32,
+    operations: u64,
+}
+impl LedgerFixtureReport {
+    pub fn schema_version(&self) -> u32 {
+        self.version
+    }
+    pub fn operation_rows(&self) -> u64 {
+        self.operations
+    }
+}
+fn invalid(_: rusqlite::Error) -> FixtureFailure {
+    FixtureFailure::InvalidDatabase
+}
+fn fixture_uri(path: &Path) -> Result<String, FixtureFailure> {
+    if !path.is_absolute() {
+        return Err(FixtureFailure::Unavailable);
+    }
+    let text = path.to_str().ok_or(FixtureFailure::Unavailable)?;
+    let mut uri = String::from("file:");
+    const HEX: &[u8; 16] = b"0123456789ABCDEF";
+    for b in text.bytes() {
+        if b.is_ascii_alphanumeric() || b"/-_.".contains(&b) {
+            uri.push(char::from(b));
+        } else {
+            uri.push('%');
+            uri.push(char::from(HEX[usize::from(b >> 4)]));
+            uri.push(char::from(HEX[usize::from(b & 15)]));
+        }
+    }
+    uri.push_str("?mode=ro&immutable=1");
+    Ok(uri)
+}
+/// Only call for an exclusively owned, closed immutable fixture. This path
+/// preflight is not a production no-follow/identity-safe open implementation.
+/// WAL/SHM/journal fixtures are rejected rather than silently ignoring state.
+/// Report proves selected schema shape/integrity/references, not replay results
+/// or credential exclusion; it cannot be upgraded into any archive capability.
+pub fn inspect_ledger_fixture(
+    path: &Path,
+    declared_schema: u32,
+) -> Result<LedgerFixtureReport, FixtureFailure> {
+    if !(1..=3).contains(&declared_schema) {
+        return Err(FixtureFailure::UnsupportedSchema);
+    }
+    let metadata = std::fs::symlink_metadata(path).map_err(|_| FixtureFailure::Unavailable)?;
+    if !metadata.is_file() || metadata.file_type().is_symlink() {
+        return Err(FixtureFailure::Unavailable);
+    }
+    if metadata.len() > 16 * 1024 * 1024 {
+        return Err(FixtureFailure::QuotaExceeded);
+    }
+    for suffix in ["-wal", "-shm", "-journal"] {
+        let mut sidecar = path.as_os_str().to_os_string();
+        sidecar.push(suffix);
+        if Path::new(&sidecar)
+            .try_exists()
+            .map_err(|_| FixtureFailure::Unavailable)?
+        {
+            return Err(FixtureFailure::InvalidDatabase);
+        }
+    }
+    let db = Connection::open_with_flags(
+        fixture_uri(path)?,
+        OpenFlags::SQLITE_OPEN_READ_ONLY
+            | OpenFlags::SQLITE_OPEN_URI
+            | OpenFlags::SQLITE_OPEN_NO_MUTEX,
+    )
+    .map_err(invalid)?;
+    db.busy_timeout(Duration::from_millis(100))
+        .map_err(invalid)?;
+    db.execute_batch("PRAGMA query_only=ON; PRAGMA trusted_schema=OFF; PRAGMA cache_size=-2048;")
+        .map_err(invalid)?;
+    let integrity: String = db
+        .query_row("PRAGMA integrity_check(1)", [], |row| row.get(0))
+        .map_err(invalid)?;
+    if integrity != "ok" {
+        return Err(FixtureFailure::InvalidDatabase);
+    }
+    let (minimum, maximum): (Option<i64>, Option<i64>) = db
+        .query_row(
+            "SELECT MIN(version),MAX(version) FROM schema_version",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .map_err(invalid)?;
+    let (Some(minimum), Some(version)) = (minimum, maximum) else {
+        return Err(FixtureFailure::InvalidDatabase);
+    };
+    if minimum < 1 || version > 3 {
+        return Err(FixtureFailure::UnsupportedSchema);
+    }
+    if version != i64::from(declared_schema) {
+        return Err(FixtureFailure::SchemaMismatch);
+    }
+    // Constant statements validate the real column names, without loading private results.
+    db.prepare("SELECT execution_id,principal_kind,operation,contract_revision,idempotency_key,input_fingerprint,aggregate,reserved_resource_id,state,result_json,revision,request_id,created_at,updated_at,expires_at FROM operation_ledger LIMIT 0").map_err(invalid)?;
+    db.prepare("SELECT aggregate,revision,updated_at FROM aggregate_revision LIMIT 0")
+        .map_err(invalid)?;
+    let operations: i64 = db
+        .query_row("SELECT COUNT(*) FROM operation_ledger", [], |r| r.get(0))
+        .map_err(invalid)?;
+    let operations = u64::try_from(operations).map_err(|_| FixtureFailure::InvalidDatabase)?;
+    if operations > 10_000 {
+        return Err(FixtureFailure::QuotaExceeded);
+    }
+    let invalid_rows: bool=db.query_row("SELECT EXISTS(SELECT 1 FROM operation_ledger WHERE state NOT IN ('pending','unknown','applied','failed') OR contract_revision < 1 OR (revision IS NOT NULL AND revision < 0))",[],|r|r.get(0)).map_err(invalid)?;
+    if invalid_rows {
+        return Err(FixtureFailure::InvalidDatabase);
+    }
+    if version == 3 {
+        db.prepare("SELECT attempt_id,state,result_json,created_at,updated_at FROM process_publication LIMIT 0").map_err(invalid)?;
+        db.prepare("SELECT event_id,attempt_id,event_kind,payload_json,created_at,delivered_at FROM process_publication_outbox LIMIT 0").map_err(invalid)?;
+        let broken: bool=db.query_row("SELECT EXISTS(SELECT 1 FROM process_publication_outbox o LEFT JOIN process_publication p ON p.attempt_id=o.attempt_id WHERE p.attempt_id IS NULL OR p.state <> 'published' OR o.event_kind NOT IN ('accepted','started') OR o.event_id <> o.attempt_id || ':' || o.event_kind)",[],|r|r.get(0)).map_err(invalid)?;
+        if broken {
+            return Err(FixtureFailure::InvalidReferences);
+        }
+    }
+    db.close().map_err(|_| FixtureFailure::InvalidDatabase)?;
+    Ok(LedgerFixtureReport {
+        version: declared_schema,
+        operations,
+    })
+}
+
+use crate::domain::{
+    agent_orchestration::OrchestrationSession, agent_run_settings::AgentRunSettings,
+    backup::StoreId, goal::ThreadGoal, project::Project, saved_prompt::SavedPrompt,
+};
+use acp_agent_core::domain::acp_session::AcpSessionRecord;
+use serde::{
+    de::{self, DeserializeOwned, DeserializeSeed, MapAccess, SeqAccess, Visitor},
+    Deserialize,
+};
+use std::collections::{BTreeSet, HashSet};
+
+/// Original typed schema and selected in-store reference checks only. Native
+/// shapes are mirrored wire DTOs, not a dependency on a Tauri application.
+/// Unknown legacy fields, typed credential projection, cross-store references,
+/// immutable ownership/provenance and full archive promotion remain separate.
+#[derive(Debug)]
+pub struct JsonFixtureReport {
+    records: usize,
+    font_size_step: Option<i8>,
+}
+impl JsonFixtureReport {
+    pub fn records(&self) -> usize {
+        self.records
+    }
+    pub fn font_size_step(&self) -> Option<i8> {
+        self.font_size_step
+    }
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Appearance {
+    #[serde(default)]
+    font_size_step: i8,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Window {
+    working_directory: String,
+    x: i32,
+    y: i32,
+    width: u32,
+    height: u32,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Layout {
+    working_directory: String,
+    #[serde(default)]
+    outer_panel_width_px: Option<u32>,
+    #[serde(default)]
+    panel_widths_px: std::collections::BTreeMap<String, u32>,
+}
+struct Budget {
+    nodes: usize,
+}
+struct JsonShape<'a> {
+    budget: &'a mut Budget,
+    depth: usize,
+}
+impl<'de> DeserializeSeed<'de> for JsonShape<'_> {
+    type Value = ();
+    fn deserialize<D: serde::Deserializer<'de>>(self, deserializer: D) -> Result<(), D::Error> {
+        if self.depth > 32 || self.budget.nodes >= 8192 {
+            return Err(de::Error::custom("fixture structural quota"));
+        }
+        self.budget.nodes += 1;
+        deserializer.deserialize_any(self)
+    }
+}
+impl<'de> Visitor<'de> for JsonShape<'_> {
+    type Value = ();
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("bounded JSON fixture")
+    }
+    fn visit_unit<E: de::Error>(self) -> Result<(), E> {
+        Ok(())
+    }
+    fn visit_bool<E: de::Error>(self, _: bool) -> Result<(), E> {
+        Ok(())
+    }
+    fn visit_i64<E: de::Error>(self, _: i64) -> Result<(), E> {
+        Ok(())
+    }
+    fn visit_u64<E: de::Error>(self, _: u64) -> Result<(), E> {
+        Ok(())
+    }
+    fn visit_f64<E: de::Error>(self, _: f64) -> Result<(), E> {
+        Ok(())
+    }
+    fn visit_str<E: de::Error>(self, value: &str) -> Result<(), E> {
+        if value.len() > 256 * 1024 {
+            Err(E::custom("fixture string quota"))
+        } else {
+            Ok(())
+        }
+    }
+    fn visit_seq<S: SeqAccess<'de>>(self, mut seq: S) -> Result<(), S::Error> {
+        while seq
+            .next_element_seed(JsonShape {
+                budget: self.budget,
+                depth: self.depth + 1,
+            })?
+            .is_some()
+        {}
+        Ok(())
+    }
+    fn visit_map<M: MapAccess<'de>>(self, mut map: M) -> Result<(), M::Error> {
+        let mut keys = BTreeSet::new();
+        while let Some(key) = map.next_key::<String>()? {
+            if key.len() > 256 || keys.len() >= 128 || !keys.insert(key) {
+                return Err(de::Error::custom("duplicate or oversized fixture member"));
+            }
+            map.next_value_seed(JsonShape {
+                budget: self.budget,
+                depth: self.depth + 1,
+            })?;
+        }
+        Ok(())
+    }
+}
+fn typed<T: DeserializeOwned>(bytes: &[u8]) -> Result<T, FixtureFailure> {
+    serde_json::from_slice(bytes).map_err(|_| FixtureFailure::InvalidJson)
+}
+fn unique<'a>(keys: impl Iterator<Item = &'a str>) -> Result<(), FixtureFailure> {
+    let mut seen = HashSet::new();
+    if keys
+        .into_iter()
+        .any(|k| k.trim().is_empty() || !seen.insert(k))
+    {
+        Err(FixtureFailure::InvalidReferences)
+    } else {
+        Ok(())
+    }
+}
+fn optional_exists(value: &Option<String>, ids: &HashSet<&str>) -> bool {
+    value.as_deref().is_none_or(|id| ids.contains(id))
+}
+fn orchestration_references(s: &OrchestrationSession) -> Result<(), FixtureFailure> {
+    s.validate()
+        .map_err(|_| FixtureFailure::InvalidReferences)?;
+    unique(s.generations.iter().map(|g| g.id.as_str()))?;
+    unique(s.tasks.iter().map(|t| t.id.as_str()))?;
+    unique(s.reports.iter().map(|r| r.id.as_str()))?;
+    unique(s.commands.iter().map(|c| c.id.as_str()))?;
+    unique(s.coordinator_notifications.iter().map(|n| n.id.as_str()))?;
+    let nodes: HashSet<_> = s.nodes.iter().map(|n| n.id.as_str()).collect();
+    let generations: HashSet<_> = s.generations.iter().map(|g| g.id.as_str()).collect();
+    let tasks: HashSet<_> = s.tasks.iter().map(|t| t.id.as_str()).collect();
+    let reports: HashSet<_> = s.reports.iter().map(|r| r.id.as_str()).collect();
+    let valid = optional_exists(&s.active_coordinator_generation_id, &generations)
+        && s.nodes
+            .iter()
+            .all(|n| optional_exists(&n.assigned_task_id, &tasks))
+        && s.generations.iter().all(|g| {
+            nodes.contains(g.main_node_id.as_str())
+                && optional_exists(&g.previous_generation_id, &generations)
+                && optional_exists(&g.successor_generation_id, &generations)
+        })
+        && s.tasks.iter().all(|t| {
+            generations.contains(t.coordinator_generation_id.as_str())
+                && optional_exists(&t.parent_task_id, &tasks)
+                && optional_exists(&t.assigned_node_id, &nodes)
+                && optional_exists(&t.latest_result_report_id, &reports)
+                && t.dependency_task_ids
+                    .iter()
+                    .all(|id| tasks.contains(id.as_str()))
+        })
+        && s.reports.iter().all(|r| {
+            tasks.contains(r.task_id.as_str()) && nodes.contains(r.reporter_node_id.as_str())
+        })
+        && s.commands.iter().all(|c| {
+            tasks.contains(c.task_id.as_str())
+                && nodes.contains(c.node_id.as_str())
+                && optional_exists(&c.input_report_id, &reports)
+        })
+        && s.coordinator_notifications.iter().all(|n| {
+            tasks.contains(n.task_id.as_str())
+                && reports.contains(n.report_id.as_str())
+                && generations.contains(n.generation_id.as_str())
+        });
+    if valid {
+        Ok(())
+    } else {
+        Err(FixtureFailure::InvalidReferences)
+    }
+}
+/// Borrowed, immutable test bytes. This reports original parser shape, default
+/// behavior and selected references; no JSON filesystem adapter/recovery runs.
+/// Whole-fixture1MiB/nodes8192/depth32/member128/string256KiB limits bound the
+/// fixture workload, not a measured semantic-stage heap or production latency.
+pub fn inspect_json_fixture(
+    id: StoreId,
+    bytes: Option<&[u8]>,
+) -> Result<JsonFixtureReport, FixtureFailure> {
+    if id == StoreId::Ledger {
+        return Err(FixtureFailure::InvalidJson);
+    }
+    let Some(bytes) = bytes else {
+        return Ok(JsonFixtureReport {
+            records: usize::from(id == StoreId::Appearance),
+            font_size_step: if id == StoreId::Appearance {
+                Some(0)
+            } else {
+                None
+            },
+        });
+    };
+    if bytes.len() > 1024 * 1024 {
+        return Err(FixtureFailure::QuotaExceeded);
+    }
+    let mut parser = serde_json::Deserializer::from_slice(bytes);
+    JsonShape {
+        budget: &mut Budget { nodes: 0 },
+        depth: 0,
+    }
+    .deserialize(&mut parser)
+    .map_err(|_| FixtureFailure::InvalidJson)?;
+    parser.end().map_err(|_| FixtureFailure::InvalidJson)?;
+    let records = match id {
+        StoreId::Projects => {
+            let rows: Vec<Project> = typed(bytes)?;
+            unique(rows.iter().map(|r| r.id.as_str()))?;
+            rows.len()
+        }
+        StoreId::SavedPrompts => {
+            let rows: Vec<SavedPrompt> = typed(bytes)?;
+            unique(rows.iter().map(|r| r.id.as_str()))?;
+            rows.len()
+        }
+        StoreId::Goals => {
+            let rows: Vec<ThreadGoal> = typed(bytes)?;
+            unique(rows.iter().map(|r| r.working_directory.as_str()))?;
+            rows.len()
+        }
+        StoreId::AgentRunSettings => {
+            let rows: Vec<AgentRunSettings> = typed(bytes)?;
+            unique(rows.iter().map(|r| r.working_directory.as_str()))?;
+            rows.len()
+        }
+        StoreId::AcpSessions => {
+            let rows: Vec<AcpSessionRecord> = typed(bytes)?;
+            unique(rows.iter().map(|r| r.run_id.as_str()))?;
+            rows.len()
+        }
+        StoreId::OrchestrationSessions => {
+            let rows: Vec<OrchestrationSession> = typed(bytes)?;
+            unique(rows.iter().map(|r| r.id.as_str()))?;
+            for session in &rows {
+                if session.schema_version
+                    > crate::domain::agent_orchestration::ORCHESTRATION_SCHEMA_VERSION
+                {
+                    return Err(FixtureFailure::UnsupportedSchema);
+                }
+                orchestration_references(session)?;
+            }
+            rows.len()
+        }
+        StoreId::Appearance => {
+            let row: Appearance = typed(bytes)?;
+            return Ok(JsonFixtureReport {
+                records: 1,
+                font_size_step: Some(if (-2..=2).contains(&row.font_size_step) {
+                    row.font_size_step
+                } else {
+                    0
+                }),
+            });
+        }
+        StoreId::SessionWindows => {
+            let rows: Vec<Window> = typed(bytes)?;
+            unique(rows.iter().map(|r| r.working_directory.as_str()))?; // Type-check all original scalar fields without normalization or writes.
+            for r in &rows {
+                let _ = (r.x, r.y, r.width, r.height);
+            }
+            rows.len()
+        }
+        StoreId::WorkspaceLayouts => {
+            let rows: Vec<Layout> = typed(bytes)?;
+            unique(rows.iter().map(|r| r.working_directory.as_str()))?;
+            for r in &rows {
+                let _ = (&r.outer_panel_width_px, &r.panel_widths_px);
+            }
+            rows.len()
+        }
+        StoreId::Ledger => return Err(FixtureFailure::InvalidJson),
+    };
+    Ok(JsonFixtureReport {
+        records,
+        font_size_step: None,
+    })
+}

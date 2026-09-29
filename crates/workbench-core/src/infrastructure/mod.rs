@@ -1,3 +1,5 @@
+#[cfg(feature = "test-hooks")]
+pub mod backup;
 pub mod bench;
 pub mod data_paths;
 pub mod event_hub;

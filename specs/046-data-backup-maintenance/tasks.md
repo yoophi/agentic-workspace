@@ -15,7 +15,7 @@ Input: spec/plan/research/data-model/contracts, OCR High1/Medium2 및 Codex High
 - [x] T004 `crates/workbench-core/src/domain/backup.rs`의 typed data와 `crates/workbench-core/src/application/backup_manifest.rs`의 wire decoder에 strict manifest, typed StructuralArchive 단계와 validated limits를 구현한다. SemanticArchive/RestorableBackup 암시 승격을 금지한다
 - [x] T005 `crates/workbench-core/tests/backup_archive.rs`와 `backup_memory.rs`에 split/exact/truncated/oversized/invalid UTF-8/hash/bijection/trailing EOF/cancel 및 bounded allocator 회귀를 먼저 작성한다
 - [x] T006 `crates/workbench-core/src/application/backup_verification.rs`와 `application/mod.rs`에 bounded uncompressed framing/hash streaming verifier를 구현한다. 실패 뒤 성공/callback continuation 금지와 explicit resource budget을 유지한다
-- [ ] T007 `crates/workbench-core/tests/backup_schema.rs`에 immutable fixture의 원래 JSON domain schema/reference 및 file-backed SQLite read-only v2/v3/newer/corrupt/close-reopen/no-write 회귀를 작성한다
+- [x] T007 `crates/workbench-core/tests/backup_schema.rs`에 immutable fixture의 원래 JSON domain schema/reference 및 file-backed SQLite read-only v2/v3/newer/corrupt/close-reopen/no-write 회귀를 작성한다
 - [ ] T008 `crates/workbench-core/src/infrastructure/backup/schema_verifier.rs`에 fixture-only read-only semantic validator를 구현하고 StructuralArchive와 SemanticArchive를 분리한다. runtime bootstrap/migrate/GC/reconcile 호출 금지
 
 ## Phase 3: US1 — 일관된 실제 backup (P1, gated)
@@ -61,7 +61,7 @@ Goal: 장시간 작업을 기다리지 않는 시작/조회/취소와 멱등 재
 
 ## Dependencies / execution
 
-T001→T002→T003→T004→T005→T006→T007→T008은 독립 fixture 순서다. T009는 045 T010/T016 실제 gate에 의존하며 문서만으로 완료할 수 없다. T010–T015(US1), T016–T023(US2), T024–T026(US3), T027–T031 순서로 진행한다. cross-domain parser/validation root들은 full schema/projection 및 trusted provenance 전 RestorableBackup을 발급하지 않는다.
+T001→T002→T003→T004→T005→T006→T007→T008은 독립 fixture 순서다. T007은 원 schema 및 부정 fixture 시험 작성·실행 완료이며 T008은 selected fixture report 구현 이후 full nested/cross-store reference·원 native adapter parity·동일 immutable payload binding을 아직 완수하지 않았다. credential projection/replay 전 SemanticArchive 승격은 없으며 이것은 T020/T022의 production prerequisite와 구분한다. T009는 045 T010/T016 실제 gate에 의존하며 문서만으로 완료할 수 없다. T010–T015(US1), T016–T023(US2), T024–T026(US3), T027–T031 순서로 진행한다. cross-domain parser/validation root들은 full schema/projection 및 trusted provenance 전 RestorableBackup을 발급하지 않는다.
 
 병렬 가능한 후보는 prerequisite 완료 뒤 서로 다른 부정 fixture/원문 대조뿐이며 이번 writer/test executor는 host 하나다. US1 snapshot fixture와 US2 crash fixture도 shared runtime 조립이 고정된 뒤에만 병렬 가능하다. 두 리뷰는 항상 OCR 반영 후 Codex 순차 실행한다.
 
