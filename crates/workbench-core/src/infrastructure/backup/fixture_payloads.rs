@@ -27,6 +27,13 @@ impl std::fmt::Debug for ImmutableFixturePayloads {
     }
 }
 impl ImmutableFixturePayloads {
+    /// Selected known env-map exclusion against declarations on this owner only.
+    /// No source omission/projection/reconfiguration/replay/provenance proof.
+    pub fn inspect_declared_env_exclusion(
+        &self,
+    ) -> Result<super::BoundDeclaredEnvFixtureReport<'_>, FixtureFailure> {
+        super::declared_env::inspect(self)
+    }
     pub fn bind(
         structural: StructuralArchive,
         payloads: [Option<Box<[u8]>>; 10],
@@ -123,6 +130,12 @@ impl BoundLedgerFixtureReport<'_> {
     }
     pub fn operation_rows(&self) -> u64 {
         self.report.operation_rows()
+    }
+    pub fn known_environment_entries(&self) -> u64 {
+        self.report.known_environment_entries()
+    }
+    pub fn opaque_result_surfaces(&self) -> u64 {
+        self.report.opaque_result_surfaces()
     }
     pub fn ignored_result_member_values(&self) -> u64 {
         self.report.ignored_result_member_values()

@@ -9,17 +9,30 @@ use workbench_protocol::{
     },
     OperationId, WorkbenchFault,
 };
-fn typed<T: DeserializeOwned>(bytes: &[u8]) -> Result<usize, FixtureFailure> {
+#[derive(Default)]
+pub(super) struct ResultShapeEvidence {
+    pub ignored_members: usize,
+    pub environment_entries: usize,
+    pub opaque_surfaces: usize,
+}
+fn parsed<T: DeserializeOwned>(bytes: &[u8]) -> Result<(T, usize), FixtureFailure> {
     let mut ignored = 0;
-    super::fixture_deserialization::parse::<T>(bytes, &mut ignored)
-        .map(|_| ignored)
-        .map_err(|_| FixtureFailure::InvalidDatabase)
+    let value = super::fixture_deserialization::parse::<T>(bytes, &mut ignored)
+        .map_err(|_| FixtureFailure::InvalidDatabase)?;
+    Ok((value, ignored))
+}
+fn typed<T: DeserializeOwned>(bytes: &[u8]) -> Result<ResultShapeEvidence, FixtureFailure> {
+    let (_, ignored_members) = parsed::<T>(bytes)?;
+    Ok(ResultShapeEvidence {
+        ignored_members,
+        ..Default::default()
+    })
 }
 pub(super) fn verify(
     operation: OperationId,
     state: &str,
     bytes: &[u8],
-) -> Result<usize, FixtureFailure> {
+) -> Result<ResultShapeEvidence, FixtureFailure> {
     inspect_json_shape(bytes).map_err(|e| {
         if e == FixtureFailure::InvalidJson {
             FixtureFailure::InvalidDatabase
@@ -28,7 +41,12 @@ pub(super) fn verify(
         }
     })?;
     if state == "failed" {
-        return typed::<WorkbenchFault>(bytes);
+        let (fault, ignored_members) = parsed::<WorkbenchFault>(bytes)?;
+        return Ok(ResultShapeEvidence {
+            ignored_members,
+            opaque_surfaces: usize::from(fault.details.is_some()),
+            environment_entries: 0,
+        });
     }
     if state != "applied" {
         return Err(FixtureFailure::InvalidReferences);
@@ -41,7 +59,21 @@ pub(super) fn verify(
         OperationId::GoalCreate | OperationId::GoalUpdate | OperationId::GoalRecordProgress => {
             typed::<GoalDto>(bytes)
         }
-        OperationId::AgentRunSettingsSave => typed::<AgentRunSettingsDto>(bytes),
+        OperationId::AgentRunSettingsSave => {
+            let (settings, ignored_members) = parsed::<AgentRunSettingsDto>(bytes)?;
+            let environment_entries = settings.command_overrides.global_env.len()
+                + settings
+                    .command_overrides
+                    .profiles
+                    .iter()
+                    .map(|p| p.env.len())
+                    .sum::<usize>();
+            Ok(ResultShapeEvidence {
+                ignored_members,
+                environment_entries,
+                opaque_surfaces: 0,
+            })
+        }
         OperationId::RunStart => typed::<AgentRunDto>(bytes),
         OperationId::ProjectDelete
         | OperationId::SavedPromptDelete

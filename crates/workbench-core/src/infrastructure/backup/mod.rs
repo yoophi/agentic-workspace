@@ -9,3 +9,6 @@ mod ledger_results;
 mod settings_policy;
 
 mod fixture_deserialization;
+
+mod declared_env;
+pub use declared_env::BoundDeclaredEnvFixtureReport;

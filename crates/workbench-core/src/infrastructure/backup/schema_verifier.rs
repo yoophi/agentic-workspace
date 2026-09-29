@@ -16,6 +16,7 @@ pub enum FixtureFailure {
     UnsupportedSchema,
     SchemaMismatch,
     InvalidReferences,
+    InvalidProjection,
 }
 #[derive(Debug)]
 pub struct LedgerFixtureReport {
@@ -25,8 +26,17 @@ pub struct LedgerFixtureReport {
     unvalidated_result_rows: u64,
     typed_result_rows: u64,
     ignored_result_member_values: u64,
+    known_environment_entries: u64,
+    opaque_result_surfaces: u64,
 }
 impl LedgerFixtureReport {
+    pub fn known_environment_entries(&self) -> u64 {
+        self.known_environment_entries
+    }
+    /// Known fault.details plus arbitrary publication result/outbox Value surfaces.
+    pub fn opaque_result_surfaces(&self) -> u64 {
+        self.opaque_result_surfaces
+    }
     /// Original known-result reader discarded these member values; unknown
     /// contracts and opaque fault details remain separately unvalidated.
     pub fn ignored_result_member_values(&self) -> u64 {
@@ -43,7 +53,8 @@ impl LedgerFixtureReport {
     pub fn unsupported_contract_rows(&self) -> u64 {
         self.unsupported_contract_rows
     }
-    /// JSON syntax is checked; operation-specific result/projection is not yet.
+    /// All non-null rows remain unvalidated for projection/restored replay,
+    /// including rows whose known output/fault Deserialize shape was checked.
     pub fn unvalidated_result_rows(&self) -> u64 {
         self.unvalidated_result_rows
     }
@@ -266,34 +277,43 @@ fn inspect_connection(
     if broken_operation {
         return Err(FixtureFailure::InvalidReferences);
     }
-    let (
-        unsupported_contract_rows,
-        unvalidated_result_rows,
-        typed_result_rows,
-        ignored_result_member_values,
-    ) = inspect_ledger_identifiers(&db)?;
+    let audit = inspect_ledger_identifiers(&db)?;
+    let publication_surfaces: u64 = if version == 3 {
+        let count:i64=db.query_row("SELECT (SELECT COUNT(*) FROM process_publication WHERE result_json IS NOT NULL)+(SELECT COUNT(*) FROM process_publication_outbox)",[],|r|r.get(0)).map_err(invalid)?;
+        u64::try_from(count).map_err(|_| FixtureFailure::InvalidDatabase)?
+    } else {
+        0
+    };
     db.close().map_err(|_| FixtureFailure::InvalidDatabase)?;
     Ok(LedgerFixtureReport {
         version: declared_schema,
         operations,
-        unsupported_contract_rows,
-        unvalidated_result_rows,
-        typed_result_rows,
-        ignored_result_member_values,
+        unsupported_contract_rows: audit.unsupported,
+        unvalidated_result_rows: audit.unvalidated,
+        typed_result_rows: audit.typed_results,
+        ignored_result_member_values: audit.ignored_results,
+        known_environment_entries: audit.environment_entries,
+        opaque_result_surfaces: audit.opaque_results + publication_surfaces,
     })
 }
 
-fn inspect_ledger_identifiers(db: &Connection) -> Result<(u64, u64, u64, u64), FixtureFailure> {
+#[derive(Default)]
+struct LedgerIdentifierAudit {
+    unsupported: u64,
+    unvalidated: u64,
+    typed_results: u64,
+    ignored_results: u64,
+    environment_entries: u64,
+    opaque_results: u64,
+}
+fn inspect_ledger_identifiers(db: &Connection) -> Result<LedgerIdentifierAudit, FixtureFailure> {
     use workbench_protocol::{
         operations::spec_for, IdempotencyKey, IdempotencyScope, OperationId, PrincipalKind,
         RequestId, CONTRACT_REVISION,
     };
     let mut statement = db.prepare("SELECT principal_kind,operation,contract_revision,idempotency_key,request_id,result_json IS NOT NULL,state,result_json FROM operation_ledger").map_err(invalid)?;
     let mut rows = statement.query([]).map_err(invalid)?;
-    let mut unsupported = 0;
-    let mut unvalidated = 0;
-    let mut typed_results = 0;
-    let mut ignored_results = 0;
+    let mut audit = LedgerIdentifierAudit::default();
     while let Some(row) = rows.next().map_err(invalid)? {
         let text = |index| {
             row.get_ref(index)
@@ -319,23 +339,27 @@ fn inspect_ledger_identifiers(db: &Connection) -> Result<(u64, u64, u64, u64), F
                 spec_for(id).idempotency_scope == Some(IdempotencyScope::Durable)
             });
         if !known {
-            unsupported += 1;
+            audit.unsupported += 1;
         }
         if row.get::<_, bool>(5).map_err(invalid)? {
-            unvalidated += 1;
+            audit.unvalidated += 1;
             if known {
-                let ignored = super::ledger_results::verify(
+                let evidence = super::ledger_results::verify(
                     kind.ok_or(FixtureFailure::UnsupportedSchema)?,
                     text(6)?,
                     text(7)?.as_bytes(),
                 )?;
-                ignored_results +=
-                    u64::try_from(ignored).map_err(|_| FixtureFailure::QuotaExceeded)?;
-                typed_results += 1;
+                audit.ignored_results += u64::try_from(evidence.ignored_members)
+                    .map_err(|_| FixtureFailure::QuotaExceeded)?;
+                audit.environment_entries += u64::try_from(evidence.environment_entries)
+                    .map_err(|_| FixtureFailure::QuotaExceeded)?;
+                audit.opaque_results += u64::try_from(evidence.opaque_surfaces)
+                    .map_err(|_| FixtureFailure::QuotaExceeded)?;
+                audit.typed_results += 1;
             }
         }
     }
-    Ok((unsupported, unvalidated, typed_results, ignored_results))
+    Ok(audit)
 }
 
 use crate::domain::{

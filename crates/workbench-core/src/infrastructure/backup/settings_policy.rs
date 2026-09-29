@@ -9,6 +9,7 @@ use crate::{
 use std::collections::HashSet;
 #[derive(Debug, Default)]
 pub struct SettingsFixtureAudit {
+    raw_environment_entries: usize,
     normalization_changed_rows: usize,
     normalization_rejected_rows: usize,
     seeded_builtin_profiles: usize,
@@ -18,6 +19,10 @@ pub struct SettingsFixtureAudit {
     unknown_agent_types: usize,
 }
 impl SettingsFixtureAudit {
+    /// Every original map entry, even blank keys/empty values or disabled profiles.
+    pub fn raw_environment_entries(&self) -> usize {
+        self.raw_environment_entries
+    }
     pub fn normalization_changed_rows(&self) -> usize {
         self.normalization_changed_rows
     }
@@ -51,6 +56,13 @@ pub(super) fn inspect(rows: &[AgentRunSettings]) -> SettingsFixtureAudit {
     let global = effective_profiles(app.map(|r| &r.command_overrides).unwrap_or(&defaults));
     let available: HashSet<_> = global.iter().map(|p| p.id.as_str()).collect();
     for row in rows {
+        result.raw_environment_entries += row.command_overrides.global_env.len()
+            + row
+                .command_overrides
+                .profiles
+                .iter()
+                .map(|p| p.env.len())
+                .sum::<usize>();
         match normalize_settings(row.clone()) {
             Ok(normalized) if normalized != *row => result.normalization_changed_rows += 1,
             Err(_) => result.normalization_rejected_rows += 1,
