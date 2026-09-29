@@ -82,3 +82,7 @@ T008은 계속 미완료다. payload 소유권/hash binding 자체는 추가했�
 ### Native/binding OCR delegate (Codex 선행)
 
 base `678b1d9`/head `d4b123c`, 자동 total10/reviewable5 Rust/excluded5 Markdown, host 전체10/10 실제 검토/skipped0. 결과 `/private/tmp/aw-046-binding-ocr-host-review.json`, verdict approve/findings0. owned Box 수명/read-only access, structural body bijection/hash/exact retention, native 원 타입 fixture/hexagonal import와5문서의 보장 경계를 검토했다. doc 기록만으로 이전 유효한 리뷰를 취소/반복하지 않고 새 native/binding code와 전체 합집합의 최종 확인을 Codex --wait에 전달한다.
+
+### Native/binding 이후22파일 Codex --wait
+
+job `review-mum8fbjo-to2qky`, thread `01a0eb9f-6bf5-7ee3-b015-90e28ba330a4`, base `8b09a85`/head `376e677`(code `d4b123c`), result `/private/tmp/aw-046-final-codex-review.md`, CLI exit0. 전체22파일(16 Rust/6 Markdown) 실제 검토, verdict **approve**, material findings0. SF1/SF2 해결 및 T008 partial/미발급 capability/045 production gate·branch 미준비 경계를 확인했다. OCR path 합집합22/22과 자동16/6을 `aw-046-final-ocr-coverage.json`에 별도로 보존했다. 이 유효한 결과는 보존하며 다음 allocator 오류 경로 추가 검증이나8gate로 대체하지 않는다.
