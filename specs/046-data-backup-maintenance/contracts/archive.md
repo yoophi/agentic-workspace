@@ -61,3 +61,10 @@ AW app의 integration fixture는 실제 native AppearancePreferences/SessionWind
 ### 긴 오류 문자열의 heap amplification 방지
 
 manifest byte limit 뒤 non-retaining streaming preflight를 수행한다. 현재 format1의 모든 유효 key는64bytes, 모든 유효 string value는128bytes 안이며 이 grammar 길이를 typed derive 전에 검사한다. preflight는 borrowed string/재귀 visitor만 사용하고 Value/Content/owned key를 만들지 않는다. 긴 escaped unknown key/source enum을 먼저 거절하여 derived 오류 formatter가 사적인 대형 문자열을 복사하기 전에 종료한다. 이후 원 strict typed parser가 duplicate/unknown/필수 필드와 per-field64/128/hex64 규칙을 검사한다. 두 pass는 bounded manifest 안에서 수행하며 production latency 측정을 대신하지 않는다.
+
+
+### 추가 scalar/reference fixture 보완
+
+SQL affinity/nullable PRIMARY KEY 선언만으로 row의 실제 scalar shape가 보장되지 않는다. fixture report는 schema version 정수형, ledger key/metadata text·contract u32 범위·revision 정수형, aggregate revision 비음수 정수형, stored result JSON 문법 및 applied/failed result 부재를 검사한다. publication state/result와 outbox payload JSON/scalar shape도 읽기 전용으로 확인하며 기존 NULL/orphan event identity는 InvalidReferences로 유지한다. operation kind/result payload의 typed 계약·DDL/index/constraint 전체 동일성·credential projection/replay를 검증했다는 뜻은 아니다.
+
+parent task/dependency task 및 previous/successor generation 각각의 directed graph는 존재 검사 뒤 반복형 O(V+E) cycle 검사를 거친다. 두 generation 방향을 합치면 정상 previous↔successor도 cycle로 오인하므로 별개 graph로 검사한다. production 생성/수정은 없고 immutable fixture에만 적용하며 handoff 후 retained task/report/notification 정상 의미는 유지한다.

@@ -73,3 +73,40 @@ fn input_response_requires_its_own_input_request_but_message_metadata_is_retaine
     f[0]["commands"][0]["inputReportId"] = json!("opaque-unvalidated-message-metadata");
     check(&f).unwrap();
 }
+
+#[test]
+fn parent_dependency_and_generation_cycles_are_rejected_without_runtime_recovery() {
+    for field in ["parentTaskId", "dependencyTaskIds"] {
+        let mut f = fixture();
+        f[0]["tasks"][0][field] = if field == "parentTaskId" {
+            json!("t")
+        } else {
+            json!(["t"])
+        };
+        assert_eq!(check(&f), Err(FixtureFailure::InvalidReferences));
+    }
+    for field in ["previousGenerationId", "successorGenerationId"] {
+        let mut f = fixture();
+        f[0]["generations"][0][field] = json!("g");
+        assert_eq!(check(&f), Err(FixtureFailure::InvalidReferences));
+    }
+    let mut f = fixture();
+    let mut other = f[0]["tasks"][0].clone();
+    other["id"] = json!("other");
+    other["latestResultReportId"] = Value::Null;
+    other["dependencyTaskIds"] = json!(["t"]);
+    f[0]["tasks"][0]["dependencyTaskIds"] = json!(["other"]);
+    f[0]["tasks"].as_array_mut().unwrap().push(other);
+    assert_eq!(check(&f), Err(FixtureFailure::InvalidReferences));
+}
+#[test]
+fn bidirectional_generation_history_is_not_mistaken_for_a_cycle() {
+    let mut f = fixture();
+    let mut next = f[0]["generations"][0].clone();
+    next["id"] = json!("g2");
+    next["ordinal"] = json!(2);
+    next["previousGenerationId"] = json!("g");
+    f[0]["generations"][0]["successorGenerationId"] = json!("g2");
+    f[0]["generations"].as_array_mut().unwrap().push(next);
+    check(&f).unwrap();
+}

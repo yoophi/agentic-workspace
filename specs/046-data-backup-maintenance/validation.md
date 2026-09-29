@@ -46,3 +46,10 @@ owned SQLite tests는 v2/v3 closed image를 read-only SQLite-owned copy로 검�
 새 구현 전 missing API compile-red101, 잘못된 초기 nested fixture shape101, 실제 nested contract red1pass/2fail101을 구분 보존했다. task handoff/과거 reporter run/Message opaque metadata 정상 순서는 보존한다. 사용자 target 정리 경계에서 기존 handle27298의 object copy ENOENT exit101은 환경 실행 실패이며 통과 수량/기능 회귀 근거에 포함하지 않는다. 새 Clippy/default check 및 순차 OCR→Codex는 실제 종료 뒤 기록한다. Cargo/pnpm lock 변경 없음.
 
 T008 owned checkpoint strict Clippy `cargo clippy -p workbench-core --all-targets -- -D warnings` actual exit0(`aw-046-owned-clippy.log`/`.exit`), default production `cargo check -p workbench-core --lib` actual exit0(`aw-046-owned-default-check.log`/`.exit`)을 확인했다. test-hooks의 deserialize 기능은 production default에 추가하지 않았다.
+
+
+### Scalar/reference 후속 code 변경
+
+`aw-046-reference-dag-red.log`6pass/1fail exit101, `aw-046-sql-shape-red.log` nested7pass/schema9pass1fail exit101을 보존했다. 이후 affected4 harness의 `aw-046-shape-dag-green.log`/`.exit`는 nested7/schema10/owned4/binding3 =24pass/0fail/0ignored/0filtered exit0다. unchanged inventory/manifest/archive/memory22개는 직전43 targeted 성공과 코드 동일하므로 반복하지 않는다. 현재 core targeted의 최종 서로 다른 시험 coverage는46개이고 이전 native3까지 합집합49개이며 전체 workspace fresh 수량으로 표현하지 않는다. 기존 exact8bc9ddd8gate 및 각 source checkpoint를 보존한다. 이번 strict Clippy 결과와 순차 리뷰는 실제 종료 후 기록한다.
+
+scalar/reference 최신 `cargo clippy -p workbench-core --all-targets -- -D warnings`도 actual exit0(`aw-046-shape-dag-clippy.log`/`.exit`)이다.

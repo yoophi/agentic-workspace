@@ -299,3 +299,25 @@ fn nullable_counterfeit_outbox_identity_is_rejected_not_treated_as_valid() {
     );
     assert_eq!(directory_bytes(dir.path()), before);
 }
+
+#[test]
+fn sqlite_scalar_types_and_json_results_are_validated_without_mutation() {
+    for mutation in [
+        "UPDATE operation_ledger SET execution_id=NULL",
+        "UPDATE operation_ledger SET contract_revision=1.5",
+        "UPDATE operation_ledger SET revision=1.5",
+        "UPDATE operation_ledger SET result_json='PRIVATE invalid JSON'",
+        "UPDATE operation_ledger SET result_json=NULL",
+        "INSERT INTO aggregate_revision VALUES('bad',-1,'now')",
+        "UPDATE schema_version SET version=2.5",
+        "INSERT INTO process_publication VALUES('bad','unsupported',NULL,'now','now')",
+        "INSERT INTO process_publication VALUES('bad','published','PRIVATE invalid JSON','now','now')",
+    ] {
+        let dir=tempfile::tempdir().unwrap();let path=dir.path().join("fixture.sqlite");
+        ledger(&path,3);
+        let db=Connection::open(&path).unwrap();db.execute_batch(mutation).unwrap();db.close().unwrap();
+        let before=directory_bytes(dir.path());
+        assert_eq!(inspect_ledger_fixture(&path,3).unwrap_err(),FixtureFailure::InvalidDatabase,"{mutation}");
+        assert_eq!(directory_bytes(dir.path()),before);
+    }
+}

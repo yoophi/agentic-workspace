@@ -156,6 +156,12 @@ fn inspect_connection(
     if integrity != "ok" {
         return Err(FixtureFailure::InvalidDatabase);
     }
+    let bad_versions: bool = db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM schema_version WHERE typeof(version) <> 'integer' OR typeof(applied_at) <> 'text')", [], |r| r.get(0)
+    ).map_err(invalid)?;
+    if bad_versions {
+        return Err(FixtureFailure::InvalidDatabase);
+    }
     let (minimum, maximum): (Option<i64>, Option<i64>) = db
         .query_row(
             "SELECT MIN(version),MAX(version) FROM schema_version",
@@ -187,12 +193,43 @@ fn inspect_connection(
     if invalid_rows {
         return Err(FixtureFailure::InvalidDatabase);
     }
+    // SQLite affinity/PRIMARY KEY declarations alone do not reject NULL keys
+    // or fractional numeric values. Validate actual stored scalar shape before
+    // a report can be produced; retain unknown operation/result kinds for the
+    // separate typed replay/projection admission stage.
+    let bad_shape: bool = db.query_row(r"SELECT EXISTS(SELECT 1 FROM operation_ledger WHERE
+        typeof(execution_id) <> 'text' OR typeof(principal_kind) <> 'text'
+        OR typeof(operation) <> 'text' OR typeof(idempotency_key) <> 'text'
+        OR typeof(input_fingerprint) <> 'text' OR typeof(aggregate) <> 'text'
+        OR typeof(request_id) <> 'text' OR typeof(created_at) <> 'text' OR typeof(updated_at) <> 'text'
+        OR typeof(contract_revision) <> 'integer' OR contract_revision > 4294967295
+        OR (reserved_resource_id IS NOT NULL AND typeof(reserved_resource_id) <> 'text')
+        OR (expires_at IS NOT NULL AND typeof(expires_at) <> 'text')
+        OR (revision IS NOT NULL AND typeof(revision) <> 'integer')
+        OR (result_json IS NOT NULL AND (typeof(result_json) <> 'text' OR NOT json_valid(result_json)))
+        OR (state IN ('applied','failed') AND result_json IS NULL)
+    ) OR EXISTS(SELECT 1 FROM aggregate_revision WHERE typeof(aggregate) <> 'text'
+        OR typeof(revision) <> 'integer' OR revision < 0 OR typeof(updated_at) <> 'text')", [], |r| r.get(0)).map_err(invalid)?;
+    if bad_shape {
+        return Err(FixtureFailure::InvalidDatabase);
+    }
     if version == 3 {
         db.prepare("SELECT attempt_id,state,result_json,created_at,updated_at FROM process_publication LIMIT 0").map_err(invalid)?;
         db.prepare("SELECT event_id,attempt_id,event_kind,payload_json,created_at,delivered_at FROM process_publication_outbox LIMIT 0").map_err(invalid)?;
         let broken: bool=db.query_row("SELECT EXISTS(SELECT 1 FROM process_publication_outbox o LEFT JOIN process_publication p ON p.attempt_id=o.attempt_id WHERE o.event_id IS NULL OR o.attempt_id IS NULL OR o.event_kind IS NULL OR p.attempt_id IS NULL OR p.state IS NULL OR p.state <> 'published' OR o.event_kind NOT IN ('accepted','started') OR o.event_id <> o.attempt_id || ':' || o.event_kind)",[],|r|r.get(0)).map_err(invalid)?;
         if broken {
             return Err(FixtureFailure::InvalidReferences);
+        }
+        let bad_publication_shape: bool = db.query_row(r"SELECT EXISTS(SELECT 1 FROM process_publication WHERE
+            typeof(attempt_id) <> 'text' OR typeof(state) <> 'text' OR state NOT IN ('pending','published','withdrawn')
+            OR typeof(created_at) <> 'text' OR typeof(updated_at) <> 'text'
+            OR (result_json IS NOT NULL AND (typeof(result_json) <> 'text' OR NOT json_valid(result_json)))
+            OR (state = 'published' AND result_json IS NULL)
+        ) OR EXISTS(SELECT 1 FROM process_publication_outbox WHERE typeof(payload_json) <> 'text'
+            OR NOT json_valid(payload_json) OR typeof(created_at) <> 'text'
+            OR (delivered_at IS NOT NULL AND typeof(delivered_at) <> 'text'))", [], |r|r.get(0)).map_err(invalid)?;
+        if bad_publication_shape {
+            return Err(FixtureFailure::InvalidDatabase);
         }
     }
     db.close().map_err(|_| FixtureFailure::InvalidDatabase)?;
@@ -346,6 +383,42 @@ fn unique<'a>(keys: impl Iterator<Item = &'a str>) -> Result<(), FixtureFailure>
 fn optional_exists(value: &Option<String>, ids: &HashSet<&str>) -> bool {
     value.as_deref().is_none_or(|id| ids.contains(id))
 }
+/// Iterative O(vertices + edges) cycle check: no recursion on untrusted data.
+/// Previous and successor generation links are separate directed graphs; a
+/// legitimate bidirectional history link is not itself a cycle.
+fn acyclic<'a>(rows: impl Iterator<Item = (&'a str, Vec<&'a str>)>) -> Result<(), FixtureFailure> {
+    let graph: HashMap<_, _> = rows.collect();
+    let mut incoming: HashMap<_, usize> = graph.keys().map(|id| (*id, 0)).collect();
+    for edges in graph.values() {
+        for target in edges {
+            *incoming
+                .get_mut(target)
+                .ok_or(FixtureFailure::InvalidReferences)? += 1;
+        }
+    }
+    let mut ready: Vec<_> = incoming
+        .iter()
+        .filter_map(|(id, count)| (*count == 0).then_some(*id))
+        .collect();
+    let mut visited = 0;
+    while let Some(id) = ready.pop() {
+        visited += 1;
+        for target in &graph[id] {
+            let count = incoming
+                .get_mut(target)
+                .ok_or(FixtureFailure::InvalidReferences)?;
+            *count -= 1;
+            if *count == 0 {
+                ready.push(*target);
+            }
+        }
+    }
+    if visited == graph.len() {
+        Ok(())
+    } else {
+        Err(FixtureFailure::InvalidReferences)
+    }
+}
 fn orchestration_references(s: &OrchestrationSession) -> Result<(), FixtureFailure> {
     s.validate()
         .map_err(|_| FixtureFailure::InvalidReferences)?;
@@ -411,11 +484,33 @@ fn orchestration_references(s: &OrchestrationSession) -> Result<(), FixtureFailu
                     .is_some_and(|r| r.task_id == n.task_id && r.report_type == n.report_type)
                 && generations.contains(n.generation_id.as_str())
         });
-    if valid {
-        Ok(())
-    } else {
-        Err(FixtureFailure::InvalidReferences)
+    if !valid {
+        return Err(FixtureFailure::InvalidReferences);
     }
+    acyclic(s.tasks.iter().map(|t| {
+        (
+            t.id.as_str(),
+            t.parent_task_id.as_deref().into_iter().collect(),
+        )
+    }))?;
+    acyclic(s.tasks.iter().map(|t| {
+        (
+            t.id.as_str(),
+            t.dependency_task_ids.iter().map(String::as_str).collect(),
+        )
+    }))?;
+    acyclic(s.generations.iter().map(|g| {
+        (
+            g.id.as_str(),
+            g.previous_generation_id.as_deref().into_iter().collect(),
+        )
+    }))?;
+    acyclic(s.generations.iter().map(|g| {
+        (
+            g.id.as_str(),
+            g.successor_generation_id.as_deref().into_iter().collect(),
+        )
+    }))
 }
 /// Borrowed, immutable test bytes. This reports original parser shape, default
 /// behavior and selected references; no JSON filesystem adapter/recovery runs.

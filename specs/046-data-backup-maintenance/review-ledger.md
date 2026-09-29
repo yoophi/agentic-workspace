@@ -131,3 +131,12 @@ companion `adversarial-review --help`가 help가 아닌 기본 main-diff 리뷰�
 ### Owned/nested 공식 Codex --wait
 
 job `review-mum9taha-5wn0wg`, thread `01a0ebc2-fee0-7e21-8e8b-bdd5684ea005`, base4454ee4/head e959632(source a9d4c7f), result `/private/tmp/aw-046-owned-codex-review.md`/`.exit`, actual CLI exit0. 전체9파일(4 Rust+Cargo+4 Markdown)을 실제 검토해 verdict **approve**, material findings0이다. 모델은 명시 `--model gpt-6-sol`이며 reasoning medium/read-only/host sole test executor를 유지했다. OCR9/9 다음 실행해 SF1/SF2/MF1 및 이번 source consumer/historical boundary를 확인했다. T008 partial checkpoint 승인으로7/31·T010 PENDING/T016 금지를 유지하고 남은 pure fixture schema/reference admission을 계속한다.
+
+
+## T008 scalar/reference 후속 checkpoint
+
+owned-image 공식 리뷰 완료 후 동일 T008의 독립 pure fixture 작업을 이어갔다. DAG red `aw-046-reference-dag-red.log`/`.exit`는6pass/1fail exit101(첫 parent self-reference가 통과)을 확인했다. SQL shape red `aw-046-sql-shape-red.log`/`.exit`는 nested7pass 및 schema9pass/1fail exit101(NULL execution primary key가 통과)이었다. SQLite affinity만으로 scalar/JSON 문법이 보장되지 않음을 원 ledger reader/complete/fail/publication 계약과 대조했다.
+
+수정 후 `aw-046-shape-dag-green.log`/`.exit`는 nested7/schema10/owned4/binding3 =24pass/0fail/0filtered/exit0. self parent/dependency/previous/successor와 두 task dependency cycle을 거절하면서 정상 bidirectional generation history 및 앞선 retained notification/input-response/historical run 검증을 유지했다. SQL9 mutation fixture는 NULL key, fractional contract/revision, invalid/missing result, negative aggregate revision, fractional schema version, unsupported publication state/invalid publication result를 실제 검사했고 source directory byte 불변을 확인했다. typed operation/result schema·full DDL/projection admission은 여전히 미완료이며 task7/31·T008 partial·045 T010 PENDING/T016 prohibition을 유지한다. 이번 code 변경의 순차 OCR→Codex를 수행한다.
+
+scalar/reference 최신 `cargo clippy -p workbench-core --all-targets -- -D warnings`도 actual exit0(`aw-046-shape-dag-clippy.log`/`.exit`)이다.
