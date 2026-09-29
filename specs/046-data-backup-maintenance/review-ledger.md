@@ -199,3 +199,13 @@ base d4368db/head d91129b, automatic total10/reviewable6 Rust/excluded4 Markdown
 ### 직접 source 제공 후 최종 cohesive Codex
 
 job `review-mumbruqv-iv3k7g`, thread `01a0ebf5-39c8-7120-8f29-2c32d3f85964`, base d4368db/head5d19461(source d91129b), `/private/tmp/aw-046-main-root-codex-review.md`/`.exit` actual0, verdict approve·지적0. reviewer는 supplied diff 전체10/10(6 Rust/4 Markdown), unchanged service 전체13함수와 current validator 전체를 직접 검토했다고 보고했다. source context80854bytes를 focus 인수에 실제 포함했으며 path 조회 지시만 전달한 것이 아니다. `/private/tmp/aw-046-main-root-codex-source-context.md`/`source-manifest.json`/`focus.txt`에 exact HEAD·함수 line/byte/SHA256·unchanged 비교를 보존한다. 초기 context 추출기 generic fn 누락 assertion은 리뷰 실행 전에 종료했고, 수정 추출기는13/13을 확인했다. 테스트/Clippy는 host 실행 증거이며 reviewer 재실행으로 표현하지 않는다. C-G1/C-G2 유효2개 반영·C-S1 오탐 판정을 확인했으며 원 needs-attention verdict와 source 조회 실패 결과를 덮어쓰지 않는다. 이번 승인은 제한된 read-only fixture 변경이며 T008 partial7/31·045 gate·backup readiness 미완료를 유지한다.
+
+### T008 cohesive original SQLite schema / winner / replay evidence
+
+base7ca3de8에서 원 schema/typed primitive/publication을 한 단위로 진행했다. actual original v3 producer(원 open/migrate는 private fixture setup에서만)와 v1/v2/v3 원 정적 template을 대조한다. checker의 input write/migrate는 없고 별도의 빈 in-memory reference에서 static DDL만 실행한다. table/CHECK/FK/UNIQUE 및 partial reservation index, 추가 trigger/column/index 누락·정책 제거를 검증한다. unknown contract와 operation-specific 미검증 result는 두 report 수량으로 남기며 원 key/state/result를 지우거나 NotApplied로 바꾸지 않는다.
+
+`aw-046-ledger-contract-red.log`/`.exit` actual101: 새 contract3개 중1pass/2fail, 누락 reservation index와 published/no-outbox가 old checker에서 통과함을 재현했다. `aw-046-ledger-layout-green.log`/`.exit` actual101은 scalar suite10/1의 invalid JSON 오류가 InvalidDatabase 대신 InvalidReferences가 된 회귀이며 JSON/scalar 판정을 유지하고 winner 검사를 compatible index 확인 뒤로 옮겼다. `aw-046-ledger-contract-final.log`/`.exit` actual101은 잘못 적은 backup_binding target이 없어 시험 실행 전 실패한 CLI 오류다(통과 근거 아님). 올바른 backup_payload_binding 이름을 확인해 실행했다.
+
+`aw-046-ledger-contract-targeted.log`/`.exit`:6 harness48pass/0fail/0ignored/0filtered actual0. ledgercontract7/schema11/owned8/binding3/graph12/nested7. 원 publish/replay/ack retained outbox·historical index/CHECK/FK 정책·Unicode key 경계·unknown contract 보존/미검증 result를 확인한다. fresh workspace 전체 gate 수량으로 확대하지 않는다. T008 partial7/31·045 T010/T016·projection/production gate는 유지한다. 순차 OCR→Codex는 이 cohesive 변경과 exact 원 DDL/관련 전체 함수 context를 검토한다.
+
+SQLite cohesive strict Clippy actual0(`/private/tmp/aw-046-ledger-contract-clippy.log`/`.exit`)와 `cargo check -p workbench-core --lib --no-default-features` actual0(`/private/tmp/aw-046-ledger-contract-default-check.log`/`.exit`)를 확인했다. T008 partial과 test-hooks-only 경계를 유지한다.

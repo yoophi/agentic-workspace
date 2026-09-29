@@ -81,3 +81,12 @@ cross-store run은 `(session, run)` 별 Starting/Active/Retained metadata signal
 현재 child assignment는 task.assignedNodeId와 node.assignedTaskId가 양방향으로 일치해야 한다. 원 reassign_task가 이 관계를 함께 바꾸며 과거 report/dispatch/createChildTask replay 참조는 원 node/run을 유지한다. Main root task의 delegateGoal은 exclusive child slot을 쓰지 않는 원 계약을 유지한다. 정상 재할당은 실제 서비스로 생성하고, 한쪽 연결만 깨진 fixture는 InvalidReferences로 거절한다.
 
 Main assignment 예외는 parent 없는 delegateGoal root이며 해당 retained task|generation|dispatch replay origin이 있어야 한다. Main 자체는 child exclusive assignedTaskId를 가지지 않는다. 원 reassign_task의 direct-child target 제약에 따라 일반 child task→Main은 거절한다. handoff 뒤 generation 변경은 과거 root origin을 삭제하지 않는다.
+
+
+### T008 original SQLite layout / replay evidence
+
+원 v1/v2/v3 정적 DDL은 test-hooks에서만 fixture template으로 제공한다. inspector는 별도의 빈 in-memory reference에 이를 실행해 sqlite_schema object/type/name/table/SQL token을 입력 DB와 대조한다. 입력 connection에는 read-only SELECT/PRAGMA만 실행하며 migrate/GC/reconcile을 호출하지 않는다. 원 table/column/PK/UNIQUE/CHECK/FK/delete policy 및 index/partial predicate를 확인한다. SQL token 비교는 quoted literal bytes를 보존하고 unquoted ASCII case/외부 whitespace만 다룬다. general SQL equivalence engine이 아니므로 알 수 없는 동등 표현이나 추가 object도 UnsupportedSchema로 보수적으로 거절하며 호환 migration을 임의 수행하지 않는다. object64/SQL64KiB는 workload quota이며 native/semantic heap·latency 측정 결과가 아니다.
+
+publication published는 result와 정확히1 retained outbox가 함께 있어야 하며 pending/withdrawn에는 result/outbox가 없어야 한다. delivered_at이 있는 event도 replay를 위해 남으므로 거절·삭제하지 않는다. query는 compatible unique index를 확인한 뒤 winner 관계를 검사한다. 정상 원 publication publish/replay/ack/close-reopen과 v1/v2 예약 predicate를 보존한다.
+
+ledger key/request는 원 Unicode character1–128 계약을 검사한다. principal/operation/revision 및 Durable scope는 원 registry로 읽되 unknown/newer/non-durable row는 payload/key/state/fingerprint를 그대로 유지하고 unsupported_contract_rows로 명시한다. 모든 non-null result는 JSON 문법만 검사했으므로 unvalidated_result_rows에 남는다. 알려진 operation이라는 이유만으로 operation-specific result/credential projection/replay를 완료했다고 주장하지 않는다. 두 수량은 same-owner bound report에도 노출하지만 SemanticArchive/RestorableBackup/admission capability를 발급하지 않는다. aggregate revision/result domain 참조·credential projection·restored replay 및 JSON legacy/profile policy는 T008/T020/T022 잔여로 유지한다.

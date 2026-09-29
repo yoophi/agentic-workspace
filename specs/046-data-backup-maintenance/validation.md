@@ -69,3 +69,7 @@ Cohesive source strict Clippy(`CARGO_INCREMENTAL=0 cargo clippy -p workbench-cor
 C-G1 수정: `aw-046-reciprocal-green.log`/`.exit` affected4 harness37pass/0fail/0filtered exit0(graph11/owned8/nested7/schema11), strict Clippy actual0 `aw-046-reciprocal-clippy.log`/`.exit`. 원 서비스 재할당·양방향 current assignment·과거 metadata 불변을 각각 검증했다. core targeted 서로 다른62개/기존 native3 합집합65개이며 fresh 전체 gate 수량이 아니다. 원 Codex needs-attention Medium1과 red10/1 exit101도 보존한다. T008 partial7/31·production gate 변화 없음.
 
 C-G2 최종 affected4 harness38pass/0fail/0filtered actual0(`aw-046-main-root-final.log`/`.exit`), strict Clippy0(`aw-046-main-root-clippy.log`/`.exit`). graph12/owned8/nested7/schema11; core targeted63/이전 native3 합집합66은 fresh 전체 gate 수량이 아니다. 원 Codex verdict와 source 조회 실패, child→Main red101을 별도 보존한다.
+
+SQLite cohesive targeted6 harness48pass/0fail/0ignored/0filtered actual0: `/private/tmp/aw-046-ledger-contract-targeted.log`/`.exit`. 서로 다른 core targeted70/이전 native3 합집합73은 전체 fresh gate 수량이 아니다. original schema/winner/key evidence만 추가했으며 operation-specific result/projection/physical quiescence/admission은 미입증으로 유지한다. intermediate101 3건은 review-ledger에 원인별 보존한다.
+
+SQLite cohesive strict Clippy actual0(`/private/tmp/aw-046-ledger-contract-clippy.log`/`.exit`)와 `cargo check -p workbench-core --lib --no-default-features` actual0(`/private/tmp/aw-046-ledger-contract-default-check.log`/`.exit`)를 확인했다. T008 partial과 test-hooks-only 경계를 유지한다.

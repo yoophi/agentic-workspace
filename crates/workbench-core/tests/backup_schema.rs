@@ -7,25 +7,17 @@ use workbench_core::infrastructure::backup::schema_verifier::{
 
 fn ledger(path: &Path, version: i64) {
     let db = Connection::open(path).unwrap();
-    // Historical v2 table shape. The checker never runs this DDL or migration.
-    db.execute_batch("CREATE TABLE schema_version(version INTEGER NOT NULL, applied_at TEXT NOT NULL);
-        CREATE TABLE operation_ledger(execution_id TEXT PRIMARY KEY, principal_kind TEXT NOT NULL,
-        operation TEXT NOT NULL, contract_revision INTEGER NOT NULL, idempotency_key TEXT NOT NULL,
-        input_fingerprint TEXT NOT NULL, aggregate TEXT NOT NULL, reserved_resource_id TEXT,
-        state TEXT NOT NULL, result_json TEXT, revision INTEGER, request_id TEXT NOT NULL,
-        created_at TEXT NOT NULL, updated_at TEXT NOT NULL, expires_at TEXT,
-        UNIQUE(principal_kind,operation,contract_revision,idempotency_key));
-        CREATE TABLE aggregate_revision(aggregate TEXT PRIMARY KEY, revision INTEGER NOT NULL, updated_at TEXT NOT NULL);
-        INSERT INTO operation_ledger VALUES('fixture','owner','fixture.operation',1,'key','fingerprint','fixture',NULL,'applied','{}',1,'request','now','now',NULL);").unwrap();
+    use workbench_core::infrastructure::sqlite_ledger::historical_fixture_ddl;
+    // Fixture setup only. Inspector never executes DDL on this input file.
+    for ddl in historical_fixture_ddl(version.min(3) as u32).unwrap() {
+        db.execute_batch(ddl).unwrap();
+    }
+    db.execute_batch("INSERT INTO operation_ledger VALUES('fixture','owner','fixture.operation',1,'key','fingerprint','fixture',NULL,'applied','{}',1,'request','now','now',NULL);").unwrap();
     db.execute(
         "INSERT INTO schema_version VALUES (?1,'fixture')",
         [version],
     )
     .unwrap();
-    if version >= 3 {
-        db.execute_batch("CREATE TABLE process_publication(attempt_id TEXT PRIMARY KEY,state TEXT NOT NULL,result_json TEXT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL);
-        CREATE TABLE process_publication_outbox(event_id TEXT PRIMARY KEY,attempt_id TEXT NOT NULL UNIQUE REFERENCES process_publication(attempt_id),event_kind TEXT NOT NULL,payload_json TEXT NOT NULL,created_at TEXT NOT NULL,delivered_at TEXT);").unwrap();
-    }
     db.close().unwrap();
 }
 fn directory_bytes(dir: &Path) -> Vec<(String, Vec<u8>)> {
@@ -315,7 +307,7 @@ fn sqlite_scalar_types_and_json_results_are_validated_without_mutation() {
     ] {
         let dir=tempfile::tempdir().unwrap();let path=dir.path().join("fixture.sqlite");
         ledger(&path,3);
-        let db=Connection::open(&path).unwrap();db.execute_batch(mutation).unwrap();db.close().unwrap();
+        let db=Connection::open(&path).unwrap();db.execute_batch("PRAGMA ignore_check_constraints=ON").unwrap();db.execute_batch(mutation).unwrap();db.close().unwrap();
         let before=directory_bytes(dir.path());
         assert_eq!(inspect_ledger_fixture(&path,3).unwrap_err(),FixtureFailure::InvalidDatabase,"{mutation}");
         assert_eq!(directory_bytes(dir.path()),before);

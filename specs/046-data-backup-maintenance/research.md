@@ -54,3 +54,7 @@ settings save는 DTO를 ledger result_json으로 저장한다. source handler94�
 ### R6 후속 후보 — owned SQLite image
 
 현 file-backed inspector와 immutable payload owner를 연결할 안전한 read-only image 경로는 아직 구현하지 않았다. 기존 로컬 rusqlite0.40.2의 serialize 모듈과 공식 [sqlite3_deserialize](https://www.sqlite.org/c3ref/deserialize.html)를 2026-09-29 조회했다. 공식 API는 WAL image를 그대로 deserialize하면 CANTOPEN이고 byte18/19 rollback-mode materialization 대안을 명시한다. 이 후보는 원본 digest/bytes를 보존하고 typed compatibility·정확한 copied-image 수명/실패 cleanup·SQLite allocation을 검증해야 한다. 이번 변경은 serialize feature/unsafe 코드/원본 header 변이를 추가하지 않았다. file-backed v3 통과를 owned image 검증 통과로 확대하지 않으며 이 미해결을 T008에서 추적한다.
+
+### R6 구현 후 상태
+
+위 owned-image 미구현 문단은 후보 조사 시점의 기록이다. 현재 test-hooks의 serialize 기반 private copy 및 same-owner bound report는 후속 커밋/validation에 구현·검증되어 있다. 원본 hash/header는 불변이며 source capture/quiesce/provenance·native heap·전체 projection/replay는 미입증이다. original layout 비교를 위해 입력이 아닌 별도 빈 in-memory reference에 원 static v1/v2/v3 DDL을 적용한다. general migration/equivalence를 구현한 것이 아니며 production gate를 바꾸지 않는다.

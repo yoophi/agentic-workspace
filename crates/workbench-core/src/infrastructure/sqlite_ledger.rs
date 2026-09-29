@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS aggregate_revision (
 
 /// 037이 만든 v1 파일의 전체 DDL. 운영 코드는 더 이상 실행하지 않고, 승격 경로(v1 → v2) 테스트가 v1 파일을
 /// 이 텍스트로 재현한다. v1 예약 index는 상태와 무관하게 배타적이었다(research R16의 결함).
-#[cfg(test)]
+#[cfg(any(test, feature = "test-hooks"))]
 const DDL_V1: &str = r#"
 CREATE TABLE IF NOT EXISTS schema_version (
   version    INTEGER NOT NULL,
@@ -137,6 +137,18 @@ CREATE TABLE IF NOT EXISTS process_publication_outbox (
 CREATE INDEX IF NOT EXISTS process_publication_outbox_pending
   ON process_publication_outbox (created_at) WHERE delivered_at IS NULL;
 "#;
+
+/// Static original schema templates for closed test fixtures only. Never opens
+/// a data path or migrates an input image; production builds do not expose it.
+#[cfg(feature = "test-hooks")]
+pub fn historical_fixture_ddl(version: u32) -> Option<&'static [&'static str]> {
+    match version {
+        1 => Some(&[DDL_V1]),
+        2 => Some(&[DDL_BASE, MIGRATION_V2]),
+        3 => Some(&[DDL_BASE, MIGRATION_V2, MIGRATION_V3]),
+        _ => None,
+    }
+}
 
 pub struct SqliteOperationLedger {
     path: PathBuf,

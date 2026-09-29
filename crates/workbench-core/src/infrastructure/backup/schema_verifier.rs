@@ -21,6 +21,8 @@ pub enum FixtureFailure {
 pub struct LedgerFixtureReport {
     version: u32,
     operations: u64,
+    unsupported_contract_rows: u64,
+    unvalidated_result_rows: u64,
 }
 impl LedgerFixtureReport {
     pub fn schema_version(&self) -> u32 {
@@ -28,6 +30,15 @@ impl LedgerFixtureReport {
     }
     pub fn operation_rows(&self) -> u64 {
         self.operations
+    }
+    /// Unknown principal/operation/revision or non-durable kind is preserved,
+    /// but cannot pass full replay/projection admission.
+    pub fn unsupported_contract_rows(&self) -> u64 {
+        self.unsupported_contract_rows
+    }
+    /// JSON syntax is checked; operation-specific result/projection is not yet.
+    pub fn unvalidated_result_rows(&self) -> u64 {
+        self.unvalidated_result_rows
     }
 }
 fn invalid(_: rusqlite::Error) -> FixtureFailure {
@@ -232,11 +243,64 @@ fn inspect_connection(
             return Err(FixtureFailure::InvalidDatabase);
         }
     }
+    super::ledger_schema::verify(&db, declared_schema)?;
+    if version == 3 {
+        let broken_winner: bool = db.query_row("SELECT EXISTS(SELECT 1 FROM process_publication p WHERE (p.state IN ('pending','withdrawn') AND p.result_json IS NOT NULL) OR (p.state = 'published' AND (SELECT COUNT(*) FROM process_publication_outbox o WHERE o.attempt_id=p.attempt_id) <> 1))", [], |r| r.get(0)).map_err(invalid)?;
+        if broken_winner {
+            return Err(FixtureFailure::InvalidReferences);
+        }
+    }
+    let (unsupported_contract_rows, unvalidated_result_rows) = inspect_ledger_identifiers(&db)?;
     db.close().map_err(|_| FixtureFailure::InvalidDatabase)?;
     Ok(LedgerFixtureReport {
         version: declared_schema,
         operations,
+        unsupported_contract_rows,
+        unvalidated_result_rows,
     })
+}
+
+fn inspect_ledger_identifiers(db: &Connection) -> Result<(u64, u64), FixtureFailure> {
+    use workbench_protocol::{
+        operations::spec_for, IdempotencyKey, IdempotencyScope, OperationId, PrincipalKind,
+        RequestId, CONTRACT_REVISION,
+    };
+    let mut statement = db.prepare("SELECT principal_kind,operation,contract_revision,idempotency_key,request_id,result_json IS NOT NULL FROM operation_ledger").map_err(invalid)?;
+    let mut rows = statement.query([]).map_err(invalid)?;
+    let mut unsupported = 0;
+    let mut unvalidated = 0;
+    while let Some(row) = rows.next().map_err(invalid)? {
+        let text = |index| {
+            row.get_ref(index)
+                .map_err(invalid)?
+                .as_str()
+                .map_err(|_| FixtureFailure::InvalidDatabase)
+        };
+        let key = text(3)?;
+        let request = text(4)?;
+        // Bound owned newtype construction before allocation, using the same
+        // Unicode character count as the original identifier contract.
+        if !(1..=128).contains(&key.chars().count())
+            || !(1..=128).contains(&request.chars().count())
+        {
+            return Err(FixtureFailure::InvalidDatabase);
+        }
+        IdempotencyKey::new(key).map_err(|_| FixtureFailure::InvalidDatabase)?;
+        RequestId::new(request).map_err(|_| FixtureFailure::InvalidDatabase)?;
+        let kind = OperationId::parse(text(1)?);
+        let known = PrincipalKind::parse(text(0)?).is_some()
+            && row.get::<_, u32>(2).map_err(invalid)? == CONTRACT_REVISION
+            && kind.is_some_and(|id| {
+                spec_for(id).idempotency_scope == Some(IdempotencyScope::Durable)
+            });
+        if !known {
+            unsupported += 1;
+        }
+        if row.get::<_, bool>(5).map_err(invalid)? {
+            unvalidated += 1;
+        }
+    }
+    Ok((unsupported, unvalidated))
 }
 
 use crate::domain::{

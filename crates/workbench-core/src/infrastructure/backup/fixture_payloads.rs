@@ -124,6 +124,12 @@ impl BoundLedgerFixtureReport<'_> {
     pub fn operation_rows(&self) -> u64 {
         self.report.operation_rows()
     }
+    pub fn unsupported_contract_rows(&self) -> u64 {
+        self.report.unsupported_contract_rows()
+    }
+    pub fn unvalidated_result_rows(&self) -> u64 {
+        self.report.unvalidated_result_rows()
+    }
     pub fn archive_digest(&self) -> [u8; 32] {
         self.owner.structural.digest()
     }
