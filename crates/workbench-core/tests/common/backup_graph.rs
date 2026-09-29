@@ -264,3 +264,50 @@ pub async fn command_fixture(input: bool) -> Value {
     assert_eq!(first.id, replay.id);
     serde_json::to_value(repo.snapshot().unwrap()).unwrap()
 }
+
+/// Original reassignment transaction, with a normal manual idle child target.
+pub fn reassignment_fixture() -> (Value, Value) {
+    let mut rows: Vec<OrchestrationSession> = serde_json::from_value(graph_fixture(None)).unwrap();
+    rows[0].bound_bench_id = Some("bench".into());
+    let task = rows[0].tasks[0].id.clone();
+    let old_node = rows[0].nodes[1].id.clone();
+    let repo = InMemoryOrchestrationRepository::from_sessions(rows);
+    let service = OrchestrationService::new(repo, Sink);
+    service
+        .report_task(
+            "bench",
+            ReportTaskRequest {
+                request_id: "reassign-blocked".into(),
+                task_id: task.clone(),
+                reporter_node_id: old_node,
+                reporter_run_id: "child-run".into(),
+                report_type: TaskReportType::Blocked,
+                progress_percent: None,
+                summary: "reassignment required".into(),
+                findings: vec![],
+                artifact_refs: vec![],
+                unresolved: vec![],
+                confidence: None,
+            },
+        )
+        .unwrap();
+    let before = service
+        .adopt_manual_child("bench", "new-child", "New child")
+        .unwrap();
+    let after = service
+        .reassign_task(
+            "bench",
+            TaskActionRequest {
+                request_id: "reassign".into(),
+                task_id: task,
+                expected_revision: before.revision,
+                message: None,
+                target_node_id: Some("new-child".into()),
+            },
+        )
+        .unwrap();
+    (
+        serde_json::to_value(vec![before]).unwrap(),
+        serde_json::to_value(vec![after]).unwrap(),
+    )
+}

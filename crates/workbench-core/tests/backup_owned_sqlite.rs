@@ -311,3 +311,16 @@ fn handoff_and_reconnect_keep_old_scope_records_as_evidence_without_liveness_cla
         assert_eq!(audit.pending_notifications(), 1);
     }
 }
+
+#[test]
+fn owned_reassignment_report_binds_current_and_historical_run_evidence() {
+    let (_, after) = fixture_setup::reassignment_fixture();
+    let owner = json_owner(after.clone(), json!([]));
+    let report = owner.inspect_json_stores().unwrap();
+    assert_eq!(report.run_references().missing_record(), 2);
+    assert_eq!(
+        owner.payload(StoreId::OrchestrationSessions).unwrap(),
+        serde_json::to_vec(&after).unwrap()
+    );
+    assert_eq!(report.archive_digest(), owner.structural().digest());
+}

@@ -22,14 +22,64 @@ fn check(f: &Value) -> Result<usize, FixtureFailure> {
     result
 }
 #[test]
-fn original_service_graph_replay_and_historical_reassignment_are_preserved() {
-    let mut f = fixture();
-    assert_eq!(check(&f), Ok(1));
-    f[0]["nodes"][1]["currentRunId"] = json!("new-child-run");
-    f[0]["nodes"][1]["assignedTaskId"] = Value::Null;
-    // Historical createChildTask/report/dispatch references keep the original
-    // node/run; they must not be rewritten into the current binding.
-    assert_eq!(check(&f), Ok(1));
+fn original_service_reassignment_preserves_history_and_reciprocal_current_binding() {
+    let (before, after) = fixture_setup::reassignment_fixture();
+    assert_eq!(check(&before), Ok(1));
+    assert_eq!(check(&after), Ok(1));
+    let old_node = before[0]["tasks"][0]["assignedNodeId"].clone();
+    let new_node = after[0]["tasks"][0]["assignedNodeId"].clone();
+    assert_ne!(old_node, new_node);
+    let nodes = after[0]["nodes"].as_array().unwrap();
+    let old = nodes.iter().find(|n| n["id"] == old_node).unwrap();
+    let new = nodes.iter().find(|n| n["id"] == new_node).unwrap();
+    assert_eq!(old["assignedTaskId"], Value::Null);
+    assert_eq!(old["currentRunId"], Value::Null);
+    assert_eq!(new["assignedTaskId"], after[0]["tasks"][0]["id"]);
+    assert_eq!(
+        after[0]["tasks"][0]["attempt"].as_u64().unwrap(),
+        before[0]["tasks"][0]["attempt"].as_u64().unwrap() + 1
+    );
+    for field in [
+        "reports",
+        "dispatches",
+        "idempotencyRecords",
+        "coordinatorNotifications",
+    ] {
+        assert_eq!(after[0][field], before[0][field], "{field}");
+    }
+    assert_eq!(after[0]["reports"][0]["reporterNodeId"], old_node);
+    assert_eq!(after[0]["reports"][0]["reporterRunId"], json!("child-run"));
+    assert_eq!(after[0]["dispatches"][0]["targets"][0]["panelId"], old_node);
+    assert!(after[0]["idempotencyRecords"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|r| r["operation"] == "createChildTask"
+            && r["resultRef"]
+                .as_str()
+                .unwrap()
+                .ends_with(old_node.as_str().unwrap())));
+}
+#[test]
+fn one_sided_current_child_assignments_are_rejected_without_rewriting_history() {
+    let (before, after) = fixture_setup::reassignment_fixture();
+    for mutation in ["clear-node", "change-task", "clear-new-node"] {
+        let mut f = if mutation == "clear-new-node" {
+            after.clone()
+        } else {
+            before.clone()
+        };
+        match mutation {
+            "clear-node" => f[0]["nodes"][1]["assignedTaskId"] = Value::Null,
+            "change-task" => f[0]["tasks"][0]["assignedNodeId"] = json!("new-child"),
+            _ => f[0]["nodes"][2]["assignedTaskId"] = Value::Null,
+        }
+        assert_eq!(
+            check(&f),
+            Err(FixtureFailure::InvalidReferences),
+            "{mutation}"
+        );
+    }
 }
 #[test]
 fn dispatch_target_and_generation_root_references_use_original_consumers() {

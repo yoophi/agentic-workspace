@@ -437,12 +437,18 @@ fn orchestration_references(s: &OrchestrationSession) -> Result<usize, FixtureFa
     let nodes: HashSet<_> = s.nodes.iter().map(|n| n.id.as_str()).collect();
     let generations: HashSet<_> = s.generations.iter().map(|g| g.id.as_str()).collect();
     let tasks: HashSet<_> = s.tasks.iter().map(|t| t.id.as_str()).collect();
+    let node_by_id: HashMap<_, _> = s.nodes.iter().map(|n| (n.id.as_str(), n)).collect();
+    let task_by_id: HashMap<_, _> = s.tasks.iter().map(|t| (t.id.as_str(), t)).collect();
     let report_by_id: HashMap<_, _> = s.reports.iter().map(|r| (r.id.as_str(), r)).collect();
     let own_report = |id: &str, task: &str| report_by_id.get(id).is_some_and(|r| r.task_id == task);
     let valid = optional_exists(&s.active_coordinator_generation_id, &generations)
-        && s.nodes
-            .iter()
-            .all(|n| optional_exists(&n.assigned_task_id, &tasks))
+        && s.nodes.iter().all(|n| {
+            n.assigned_task_id.as_deref().is_none_or(|task| {
+                task_by_id
+                    .get(task)
+                    .is_some_and(|t| t.assigned_node_id.as_deref() == Some(n.id.as_str()))
+            })
+        })
         && s.generations.iter().all(|g| {
             g.main_node_id == s.main_node_id
                 && nodes.contains(g.main_node_id.as_str())
@@ -452,7 +458,14 @@ fn orchestration_references(s: &OrchestrationSession) -> Result<usize, FixtureFa
         && s.tasks.iter().all(|t| {
             generations.contains(t.coordinator_generation_id.as_str())
                 && optional_exists(&t.parent_task_id, &tasks)
-                && optional_exists(&t.assigned_node_id, &nodes)
+                && t.assigned_node_id.as_deref().is_none_or(|node| {
+                    node_by_id.get(node).is_some_and(|n| {
+                        // Original delegateGoal assigns root tasks to Main
+                        // without its exclusive child assigned_task_id slot.
+                        n.id == s.main_node_id
+                            || n.assigned_task_id.as_deref() == Some(t.id.as_str())
+                    })
+                })
                 && t.latest_result_report_id.as_deref().is_none_or(|id| {
                     report_by_id.get(id).is_some_and(|r| {
                         r.task_id == t.id

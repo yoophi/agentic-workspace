@@ -171,3 +171,11 @@ Cohesive source strict Clippy(`CARGO_INCREMENTAL=0 cargo clippy -p workbench-cor
 ### Cohesive OCR delegate (Codex 앞 순차 단계)
 
 base d4368db/head cb730c6, automatic total9/reviewable5 Rust/excluded4 Markdown(unsupported_ext). 원 서비스/command producer 및 replay 소비·bound report 구현을 함께 읽고 host가 Markdown4개를 포함한 전체9/9를 수동 검토했다. automatic5/5와 manual9/9 coverage를 분리한다. 발견0, verdict approve. preview/rules/host 결과는 `/private/tmp/aw-046-graph-lifecycle-ocr-{preview,rules,host-review}.json`. Git 직접 diff9개와 합집합 정확 일치·중복0을 확인했다. 기존 C-S1의 unchanged `<1` predicate와 complete-path5경계 회귀를 포함했고 source API 허용 empty request/handoff history 및 metadata-only 범위를 확인했다. 이어 동일 source에서 Codex --wait를 실행한다.
+
+### Cohesive Codex 결과·current assignment 수정
+
+job `review-mumb6bgj-xn485x`, thread `01a0ebe5-e544-7500-acd8-329f91914ee9`, base d4368db/head9a21cba(sourcecb730c6), `/private/tmp/aw-046-graph-lifecycle-codex-review.md`/`.exit` actual exit0. 전체9/9 reviewed, 원 verdict needs-attention, Medium1을 보존한다.
+
+C-G1 “reassignment test accepts an impossible current task binding”은 유효하다. 옛 시험은 child.assignedTaskId만 null로 바꾸고 task.assignedNodeId를 남겼다. 원 service.rs reassign_task(1532–1593)는 task와 old/new node를 한 transaction에서 갱신한다. 실제 adopt_manual_child→Blocked report→reassign_task로 정상 before/after를 만들었다. old node/run 해제·new node의 양방향 assignment·attempt 증가를 검사하고, reports/dispatches/idempotencyRecords/notifications 전체가 불변이며 과거 node/run 참조를 유지하는 것을 따로 확인했다. 한쪽 node 연결 제거·task만 다른 node로 변경·new node 연결만 제거한 3개 부정 fixture는 InvalidReferences다. 원 delegateGoal의 Main root task는 exclusive child slot을 사용하지 않으므로 그 정상 사례를 유지한다. 변경은 fixture inspector의 양방향 child 참조와 원 producer 시험에 한정하며 production mutation을 바꾸지 않는다.
+
+`aw-046-reciprocal-red.log`/`.exit` actual101: graph10pass/1fail, clear-node가 옛 checker에서 Ok가 되는 결정적 재현이다. 수정 후 `aw-046-reciprocal-green.log`/`.exit`: affected graph11/owned8/nested7/schema11=37pass/0fail/0filtered exit0. `aw-046-reciprocal-clippy.log`/`.exit` strict all-targets Clippy actual exit0. owned report는 같은 immutable payload/digest에 묶인다. T008 partial7/31과045 gate를 유지하며, 이어 OCR→Codex가 수정한 cohesive 범위 전체를 재검토한다. 동일 범위 시험을 기록 목적만으로 반복하지 않는다.

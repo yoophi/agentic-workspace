@@ -65,3 +65,5 @@ Codex C-S1 음수 contract revision 지적은 기존 선행 `<1` predicate와5�
 initial wrong method compile101, original graph red1/3 exit101, oversized delegate fixture setup7/1 exit101 및 lifecycle API 부재 compile101을 별도로 보존했다. shared fixture module에는 시험 등록이 없어 원 서비스 setup 코드만 재사용한다. 이 cohesive source의 Clippy/순차 리뷰를 실제 종료 뒤 기록한다.
 
 Cohesive source strict Clippy(`CARGO_INCREMENTAL=0 cargo clippy -p workbench-core --all-targets -- -D warnings`) actual exit0: `/private/tmp/aw-046-graph-lifecycle-clippy.log`/`.exit`. 검사 중 코드 변경·중복 실행 없이 동일 handle의 완료 결과를 수집했다.
+
+C-G1 수정: `aw-046-reciprocal-green.log`/`.exit` affected4 harness37pass/0fail/0filtered exit0(graph11/owned8/nested7/schema11), strict Clippy actual0 `aw-046-reciprocal-clippy.log`/`.exit`. 원 서비스 재할당·양방향 current assignment·과거 metadata 불변을 각각 검증했다. core targeted 서로 다른62개/기존 native3 합집합65개이며 fresh 전체 gate 수량이 아니다. 원 Codex needs-attention Medium1과 red10/1 exit101도 보존한다. T008 partial7/31·production gate 변화 없음.
