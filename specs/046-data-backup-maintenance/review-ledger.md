@@ -1,6 +1,6 @@
 # 046 순차 설계 리뷰 ledger
 
-기준 branch는 046-data-backup-maintenance, parent `6e4bf30`(045 미완료 보존)이다. 현재 설계만 작성했으며 production freeze/restore/CLI 구현 없음. 045 T010 macOS High 미해결과 전체 목표 잔여를 유지한다.
+기준 branch는 046-data-backup-maintenance, parent `6e4bf30`(045 미완료 보존)이다. 독립 foundation 구현 진행 중이며 production freeze/restore/CLI 구현 없음. 045 T010 macOS High 미해결과 전체 목표 잔여를 유지한다.
 
 ## 리뷰 입력/순서
 
@@ -8,7 +8,7 @@ specify→plan 이후 고정 tree에서 OCR delegate 실제 전체 문서 host �
 
 중점: 모든 background/desktop write fence, pending-intent와 JSON/ledger mixed snapshot, SQLite WAL, verify 부작용, env credential projection 및 profile 재설정, archive resource/path/handle identity, pointer+journal CAS/ambiguous commit, freeze/restore T010 quiesce, stacked branch/PR의 독립 foundation 경계.
 
-아직 두 리뷰 미실행이며 완료/merge-ready로 주장하지 않는다.
+아래 두 순차 설계 리뷰를 완료·반영했다. 구현 최종 리뷰와 전체 완료/merge readiness는 별도다.
 
 ## OCR delegate 설계 검토
 
@@ -33,3 +33,11 @@ job `review-mum6d2cp-oodcyv`, thread `01a0eb6a-8d23-7373-ab8b-4908a413c582`, res
 | H1 High (host 후속) | settings save DTO가 ledger result_json에도 env 값을 저장함을 실제 handler/intent/SQLite 경로로 확인. staged typed ledger projection과 id/key/state 보존·versioned restored-result replay/재설정 compatibility를 production prerequisite로 명시. 원 DB 수정·NotApplied 위장/key 삭제 금지 | 코드 읽기 증거, export/replay tests 미구현 |
 
 초안의 disabled-profile 표현을 제거하고 capability 단계 및 모든 production gate를 유지했다. 이 두 설계 리뷰 반영 뒤 tasks는 독립 허용 영역과 gated 전체 잔여를 모두 포함해야 한다. 045/046나 전체 목표 완료 또는 merge-ready가 아니다.
+
+## T001–T006 구현 checkpoint (T007–T008 미완료)
+
+inventory4/manifest8/archive7/allocator2 총21개 회귀를 실행했다(각 바이너리 filtered0). 원문 red→green 로그는 `/private/tmp/aw-046-{foundation-final,valid-memory}.log`에 보존한다. 마지막 정상 allocation 추가 전 workspace Clippy `--all-targets -- -D warnings` exit0(`aw-046-foundation-workspace-clippy.log`); 추가 후 affected Clippy `-p workbench-core --tests -- -D warnings` exit0(`aw-046-foundation-clippy-final.log`)도 확인했다. 현재 task31 중 완료6/잔여25이며 독립 잔여2, production/gated 잔여23이다. 체크박스는 구현·targeted 시험 완료를 뜻하며 final implementation review/전체 gate/046 기능 완료를 뜻하지 않는다.
+
+사용자 RawPayload 지적은 유효했다. internally-tagged Content가 dense8192 state-last invalid payload를 버퍼링하여 peak262423B > budget58478B로 실패했다(`aw-046-manifest-memory-red.log`, exit101). custom streaming map visitor로 unknown key는 value 읽기 전, duplicate는 재할당 전 거절한다. absent unknown/nested duplicate/대형 known hash/state-last 시험을 보존했다. 수정 후 dense parser125B/58478B, decoder16887B/75240B; escaped hash parser8317B/156848B·decoder57869B/206400B. 정상 exact-limit state-last parser87B/16793B, 10MiB streamed decoder2954B/19660B, allocator2/2 exit0. 입력은 accounting 전에 구성하며 borrowed input/sink/semantic stage/OS RSS는 포함하지 않는다. heap 예산을 manifest byte limit만으로 입증했다고 주장하지 않는다.
+
+domain은 typed data/inventory, wire decoding은 application으로 구분했다. StructuralArchive는 framing/hash만 확인하고 임의 fixture payload도 domain-valid로 승격하지 않는다. T007/T008 schema/reference/projection 검증과 045 T010/T016 production gate는 미완료다. 고정 tree에서 OCR delegate→유효 지적 반영→Codex --wait 순서로 이 partial checkpoint를 검토한다.

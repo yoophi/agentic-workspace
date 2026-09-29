@@ -1,6 +1,7 @@
 pub mod agent_exchange;
 pub mod agent_orchestration;
 pub mod agent_run_settings;
+pub mod backup;
 pub mod errors;
 pub mod git_branch;
 pub mod git_remote;

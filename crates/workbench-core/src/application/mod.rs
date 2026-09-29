@@ -2,6 +2,8 @@ pub mod agent_dto;
 pub mod agent_exchange_service;
 pub mod agent_run_settings_service;
 pub mod authorization;
+mod backup_manifest;
+pub mod backup_verification;
 pub mod bench_service;
 pub mod drain;
 pub mod dto;

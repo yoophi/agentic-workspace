@@ -12,7 +12,7 @@ source filesystem adapter는 future gated 경로다. root와 file handle의 실�
 
 manifest에는 inventory store 전체가 정확히 한 번 나타나며 included entry와 bijection이어야 한다. mandatory store/known optional disposition을 explicit schema rule로 결정한다. ledger payload는 SQLite read-only integrity/schema fixture validation; manifest version만 읽고 database migrate를 실행하지 않는다. JSON은 원래 domain schema와 reference invariant를 검사한다. directory/path/size/hash 검증만으로 domain semantics 통과를 주장하지 않는다.
 
-기본 proposed limits: manifest1MiB, entry count32, store128MiB, total1GiB. ingress chunk64KiB, bounded incremental hash, parser allocation/retention 예산을 공개하고 allocator regression으로 검증한다. limits 변경도 nonzero/overflow-safe이어야 한다. oversized 자료는 quota error이며 일부 누락 성공/threshold 시험 완화로 처리하지 않는다.
+구현 기본 limits: manifest1MiB, closed store count10, store128MiB, total1GiB. ingress chunk64KiB, bounded incremental hash, parser allocation/retention 예산을 공개하고 allocator regression으로 검증한다. limits 변경도 nonzero/overflow-safe이어야 한다. oversized 자료는 quota error이며 일부 누락 성공/threshold 시험 완화로 처리하지 않는다.
 
 ## 민감 데이터
 
@@ -31,3 +31,11 @@ manifest는 10개 ID를 모두 갖는다. legacy/import source는 store 부재�
 `handlers/agent_run_settings/mod.rs:94–98`은 saved settings DTO를 Applied output으로 반환하고 intent_first/SQLite complete는 이를 result_json에 보존한다. settings JSON env projection만으로 credential exclusion을 증명할 수 없다. archived ledger의 해당 result와 모든 발견된 credential-bearing typed projection도 같은 정책을 적용해야 한다. input_fingerprint는 원 normalized input digest이며 raw input 저장이라고 오해하지 않는다.
 
 원본 DB는 수정하지 않는다. future export projection은 staged DB에서 operation kind/schema별로 알려진 result를 projection하고 identity/key/fingerprint/state/revision/outbox 관계를 유지한다. raw arbitrary result scan/secret-name heuristic은 금지한다. metadata에 projected source result와 omission을 선언하고 restore 이후 projected replay가 원본 full settings save와 동일 성공 payload로 가장하지 않도록 **versioned restored-result/public retry 계약**과 active ReconfigurationRequired를 함께 정의·검증해야 한다. 이 계약/호환성 구현 전 credential-bearing ledger를 export하는 production 기능은 reject/fail-closed다. projected applied result를 NotApplied로 바꾸거나 key를 제거해 side effect 재실행을 유도하지 않는다. source run/outbox/idempotency 의미를 유지하는 same-key/new-key/old client compatibility 회귀가 없으면 SemanticArchive/RestorableBackup으로 승격하지 않는다. 이것은 전체 목표 삭제가 아닌 production prerequisite task다.
+
+## T001–T006 실제 framing/메모리 경계
+
+format1은 8byte magic `AWBKP001`, little-endian u64 manifest byte length, 정확한 UTF-8 JSON manifest, present store별 canonical index u8 + little-endian u64 payload length + exact bytes다. absent는 entry가 없고 empty present는 header와 empty SHA256을 검사한다. manifest의 `format_version/source/producer/snapshot/stores`와 payload `state/bytes/sha256/schema`는 closed grammar다. unknown/duplicate member는 오류이며 absent payload는 state만 허용한다. present의 state-last 순서도 허용한다. hash는 lowercase hex64, JSON source schema0은 기존 파일에 version envelope가 있다는 뜻이 아니다. CurrentGeneration ledger는 present schema3, LegacyImport는 absent 또는 schema1–3을 선언할 수 있다. 선언 검증만으로 실제 SQLite schema를 증명하지 않는다.
+
+parser heap 예산은 `3 * max_manifest_bytes + 8192`, decoder heap은 exact retained manifest를 추가해 `4 * max_manifest_bytes + 8192`다. overflow/nonzero limits와 ingress64KiB를 검사한다. parser는 fixed10 array/custom streaming payload visitor를 쓰며 internally-tagged Content/Value tree를 만들지 않는다. borrowed caller input/chunks, sink retention, downstream semantic validator 및 OS RSS는 이 예산 밖이며 production adapter가 별도로 합산해야 한다. allocator 시험은 악성 입력과 정상 exact-limit manifest/10MiB streaming을 측정한다. 모든 입력에 대한 수학적 allocator 상한이나 production responsiveness 입증으로 확대하지 않는다.
+
+sink callback은 hash 완료 전 provisional bytes를 받으므로 실패 시 discard해야 한다. 이 pure 함수는 staging publish/restore를 하지 않는다. 실패는 sticky이고 이후 callback/success 발급을 금지한다. `finish()`는 exact complete EOF에서만 StructuralArchive를 발급한다. SemanticArchive/RestorableBackup 발급 경로는 아직 없으며 T007–T008 및 gated projection/provenance 과제를 유지한다.

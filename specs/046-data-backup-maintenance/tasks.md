@@ -4,17 +4,17 @@ Input: spec/plan/research/data-model/contracts, OCR High1/Medium2 및 Codex High
 
 ## Phase 1: Setup — 독립 inventory
 
-- [ ] T001 `crates/workbench-core/tests/backup_inventory.rs`에 server7/desktop3 폐쇄 inventory, 유일 경로/owner, runtime credential/log/외부 source 제외 및 source DataPaths/native adapter parity 회귀를 먼저 작성한다
-- [ ] T002 `crates/workbench-core/src/domain/backup.rs`와 `domain/mod.rs`에 filesystem 의존 없는 StoreId/owner/path/presence/schema/projection inventory DTO를 구현한다
+- [x] T001 `crates/workbench-core/tests/backup_inventory.rs`에 server7/desktop3 폐쇄 inventory, 유일 경로/owner, runtime credential/log/외부 source 제외 및 source DataPaths/native adapter parity 회귀를 먼저 작성한다
+- [x] T002 `crates/workbench-core/src/domain/backup.rs`와 `domain/mod.rs`에 filesystem 의존 없는 StoreId/owner/path/presence/schema/projection inventory DTO를 구현한다
 
 ## Phase 2: Foundational — 독립 archive 후보
 
 독립 구현 admission은 T001–T008만이다. live root/store writer/production command를 참조하지 않는다.
 
-- [ ] T003 `crates/workbench-core/tests/backup_manifest.rs`에 duplicate/unknown/missing store, absent/empty/legacy ledger, limits/overflow/shape/schema/diagnostic sentinel 회귀를 먼저 작성한다
-- [ ] T004 `crates/workbench-core/src/domain/backup.rs`에 strict manifest, typed StructuralArchive 단계와 validated limits를 구현한다. SemanticArchive/RestorableBackup 암시 승격을 금지한다
-- [ ] T005 `crates/workbench-core/tests/backup_archive.rs`에 split/exact/truncated/oversized/invalid UTF-8/hash/bijection/trailing EOF/cancel 및 bounded allocator 회귀를 먼저 작성한다
-- [ ] T006 `crates/workbench-core/src/application/backup_verification.rs`와 `application/mod.rs`에 bounded uncompressed framing/hash streaming verifier를 구현한다. 실패 뒤 성공/callback continuation 금지와 explicit resource budget을 유지한다
+- [x] T003 `crates/workbench-core/tests/backup_manifest.rs`에 duplicate/unknown/missing store, absent/empty/legacy ledger, limits/overflow/shape/schema/diagnostic sentinel 회귀를 먼저 작성한다
+- [x] T004 `crates/workbench-core/src/domain/backup.rs`의 typed data와 `crates/workbench-core/src/application/backup_manifest.rs`의 wire decoder에 strict manifest, typed StructuralArchive 단계와 validated limits를 구현한다. SemanticArchive/RestorableBackup 암시 승격을 금지한다
+- [x] T005 `crates/workbench-core/tests/backup_archive.rs`와 `backup_memory.rs`에 split/exact/truncated/oversized/invalid UTF-8/hash/bijection/trailing EOF/cancel 및 bounded allocator 회귀를 먼저 작성한다
+- [x] T006 `crates/workbench-core/src/application/backup_verification.rs`와 `application/mod.rs`에 bounded uncompressed framing/hash streaming verifier를 구현한다. 실패 뒤 성공/callback continuation 금지와 explicit resource budget을 유지한다
 - [ ] T007 `crates/workbench-core/tests/backup_schema.rs`에 immutable fixture의 원래 JSON domain schema/reference 및 file-backed SQLite read-only v2/v3/newer/corrupt/close-reopen/no-write 회귀를 작성한다
 - [ ] T008 `crates/workbench-core/src/infrastructure/backup/schema_verifier.rs`에 fixture-only read-only semantic validator를 구현하고 StructuralArchive와 SemanticArchive를 분리한다. runtime bootstrap/migrate/GC/reconcile 호출 금지
 
@@ -39,16 +39,16 @@ Goal: crash 후 이전 또는 완전한 새 generation만 서비스한다. Indep
 - [ ] T018 [US2] `crates/workbench-core/src/infrastructure/data_paths.rs`와 AW native data-path adapters에 generation selector를 연결하고 root/owner.lock/runtime control directory 교체를 금지한다
 - [ ] T019 [US2] `crates/workbench-host/src/lifecycle/server.rs`에 bootstrap migrate/GC/recovery 이전 maintenance resolution과 ledger/revision/appearance cache reopen 및 readiness gate를 연결한다
 - [ ] T020 [US2] `crates/workbench-core/src/infrastructure/backup/credential_projection.rs`에 설정 env 및 typed ledger result credential projection을 구현하되 identity/key/fingerprint/state/revision을 보존한다. unknown result는 fail-closed, source DB 수정/NotApplied 위장/key 삭제 금지
-- [ ] T021 [US2] `crates/workbench-core/src/domain/backup.rs`, run service/child/direct/legacy/global/profile entry에 별도 ReconfigurationRequired CAS를 구현한다. built-in enabled invariant를 유지하고 resolution 전 모든 affected launch를 차단한다
-- [ ] T022 [US2] `crates/workbench-protocol/src`의 restored-result/public retry 계약과 `crates/workbench-core/tests/backup_replay.rs`에 projected applied result의 same-key/new-key/old-client compatibility·secret omission·재설정 성공/취소/stale generation 회귀를 정의·검증한다
+- [ ] T021 [US2] `crates/workbench-core/src/domain/backup.rs`, `crates/workbench-core/src/application/run_service.rs` 및 agent child/direct/legacy/global/profile entry에 별도 ReconfigurationRequired CAS를 구현한다. built-in enabled invariant를 유지하고 resolution 전 모든 affected launch를 차단한다
+- [ ] T022 [US2] `crates/workbench-protocol/src/operations/backup.rs`(예정)의 restored-result/public retry 계약과 `crates/workbench-core/tests/backup_replay.rs`에 projected applied result의 same-key/new-key/old-client compatibility·secret omission·재설정 성공/취소/stale generation 회귀를 정의·검증한다
 - [ ] T023 [US2] `crates/workbench-core/tests/backup_restore_crash.rs`에 disk-full/read-only/corruption/rename/fsync/commit-before-response/process kill/file-backed reopen 및 migration rollback을 실행한다. power-loss/실제 filesystem 보장 범위는 별도 기록한다
 
 ## Phase 5: US3 — public CLI operation (P2, gated)
 
 Goal: 장시간 작업을 기다리지 않는 시작/조회/취소와 멱등 재시도. Independent Test: same-key 응답 유실·unknown 재조회와 상태/cancel responsiveness.
 
-- [ ] T024 [US3] `crates/workbench-protocol/src`와 `crates/workbench-core/src/application/handlers`에 typed backup list/create/verify/restore/status/cancel operation contract와 stable errors/outcomes를 추가한다
-- [ ] T025 [US3] `apps/aw-cli`(예정 신규 composition)와 `apps/agentic-workbench-server/src/main.rs`에 application port 기반 CLI를 연결하고 새 daemon 중복 launch 없이 operation을 조회/재시도한다
+- [ ] T024 [US3] `crates/workbench-protocol/src/operations/backup.rs`와 `crates/workbench-core/src/application/handlers/backup/mod.rs`(예정)에 typed backup list/create/verify/restore/status/cancel operation contract와 stable errors/outcomes를 추가한다
+- [ ] T025 [US3] `apps/aw-cli/Cargo.toml`·`apps/aw-cli/src/main.rs`(예정 신규 composition)와 `apps/agentic-workbench-server/src/main.rs`에 application port 기반 CLI를 연결하고 새 daemon 중복 launch 없이 operation을 조회/재시도한다
 - [ ] T026 [US3] `crates/workbench-host/tests/backup_operations.rs`에 async early response/long completion, same-key replay, pre/postcommit cancel·unknown 적용, idle blocker와 status/cancel responsiveness를 검증한다
 
 ## Phase 6: Polish / 전체 evidence

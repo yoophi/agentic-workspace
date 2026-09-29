@@ -16,7 +16,7 @@
 **Project Type**: shared application/ports/infrastructure, server/CLI/desktop inbound adapters.
 **Performance Goals**: bounded streaming ingress, long operation 시작과 completion 분리, 실제 maintenance 상태 조회/cancel responsiveness를 gate 후 측정.
 **Constraints**: production freeze/restore는 045 T010/T016 + 모든 writer/desktop fence + generation reader migration prerequisite. 검증 없는 stop/owner.lock만으로 quiescence 주장 금지.
-**Scale/Scope**: store allowlist10개. 기본 검증 후보 limits manifest1MiB/entries32/store128MiB/total1GiB, validated nonzero 설정으로 조정 가능. quota 위반은 typed failure이며 데이터 일부 생략 성공 금지.
+**Scale/Scope**: store allowlist10개. 기본 검증 후보 limits manifest1MiB/closed stores10/store128MiB/total1GiB, validated nonzero 설정으로 조정 가능. quota 위반은 typed failure이며 데이터 일부 생략 성공 금지.
 
 ## Constitution Check
 
@@ -32,6 +32,7 @@
 
 - `specs/046-data-backup-maintenance/`: spec/plan/research/data-model/quickstart/review-ledger/checklists/contracts.
 - `crates/workbench-core/src/domain/backup.rs`: 순수 inventory/manifest/typed failure 후보.
+- `crates/workbench-core/src/application/backup_manifest.rs`: JSON wire decode 및 typed declaration 검사.
 - `crates/workbench-core/src/application/backup_verification.rs`: bounded headless verifier 후보.
 - `crates/workbench-core/src/ports/backup_store.rs`: snapshot/operation/generation 계약만.
 - `crates/workbench-core/src/infrastructure/backup/`: filesystem/SQLite staging adapter(gated).
