@@ -144,6 +144,7 @@ fn wait_for_bytes(path: &std::path::Path, expected_len: usize) -> Vec<u8> {
     panic!("fixture did not write {expected_len} bytes");
 }
 
+#[cfg(not(target_os = "macos"))]
 fn wait_for_pid(path: &std::path::Path) -> u32 {
     for _ in 0..100 {
         if let Ok(text) = fs::read_to_string(path) {
@@ -154,6 +155,61 @@ fn wait_for_pid(path: &std::path::Path) -> u32 {
         thread::sleep(Duration::from_millis(10));
     }
     panic!("fixture did not write a PID");
+}
+
+// Keep the original one-second PID budget. Preserve spawn/exec phases and
+// process exit status so a readiness failure is not diagnosed as containment.
+#[cfg(target_os = "macos")]
+fn fixture_stderr(command: &mut Command, result: &std::path::Path) -> std::path::PathBuf {
+    let path = result.with_extension("stderr");
+    let file = fs::File::create(&path).expect("create fixture stderr evidence");
+    command
+        .env("AW_045_TRACE_FIXTURE", "1")
+        .env("AW_045_FIXTURE_CONTROL", "1")
+        .stdin(std::process::Stdio::piped())
+        .stderr(file);
+    path
+}
+
+#[cfg(target_os = "macos")]
+fn wait_for_fixture_pid(
+    path: &std::path::Path,
+    child: &mut ChildGuard,
+    stderr: &std::path::Path,
+) -> u32 {
+    let started = std::time::Instant::now();
+    for _ in 0..100 {
+        if let Ok(text) = fs::read_to_string(path) {
+            if let Ok(pid) = text.trim().parse::<u32>() {
+                println!(
+                    "fixture_pid_handshake_ms={} stderr_evidence={}",
+                    started.elapsed().as_millis(),
+                    stderr.display()
+                );
+                return pid;
+            }
+        }
+        if let Some(status) = child
+            .0
+            .as_mut()
+            .expect("fixture child")
+            .try_wait()
+            .expect("fixture status")
+        {
+            panic!(
+                "fixture exited before PID handshake: {status}; stderr: {}",
+                fs::read_to_string(stderr).unwrap_or_default()
+            );
+        }
+        thread::sleep(Duration::from_millis(10));
+    }
+    panic!(
+        "fixture PID handshake timed out after {}ms; parent_pid={}; PID file exists={}; stderr: {}",
+        started.elapsed().as_millis(),
+        child.id(),
+        path.exists(),
+        fs::read_to_string(stderr).unwrap_or_default()
+    );
 }
 
 #[test]
@@ -307,7 +363,20 @@ fn keeper_only_hard_kill_leaves_an_unattributed_env_clear_descendant() {
         .arg("keeper-env-clear")
         .env("AW_045_NONCE", &marker)
         .env("AW_045_RESULT_PATH", &result_path);
+    #[cfg(target_os = "macos")]
+    let stderr = fixture_stderr(&mut command, &result_path);
     let mut keeper = ChildGuard::spawn(&mut command);
+    #[cfg(target_os = "macos")]
+    let _fixture_control = keeper
+        .0
+        .as_mut()
+        .expect("keeper")
+        .stdin
+        .take()
+        .expect("fixture control writer");
+    #[cfg(target_os = "macos")]
+    let child_pid = wait_for_fixture_pid(&result_path, &mut keeper, &stderr);
+    #[cfg(not(target_os = "macos"))]
     let child_pid = wait_for_pid(&result_path);
     wait_for_observation(child_pid);
     let identity = process_start_identity(child_pid).expect("escaped identity");
@@ -350,8 +419,24 @@ fn server_and_keeper_hard_kill_leave_the_env_clear_descendant_for_recovery() {
         .env("AW_045_NONCE", format!("aw-045-combined-{suffix}"))
         .env("AW_045_RESULT_PATH", &descendant_path)
         .env("AW_045_KEEPER_PID_PATH", &keeper_path);
+    #[cfg(target_os = "macos")]
+    let stderr = fixture_stderr(&mut command, &descendant_path);
     let mut server = ChildGuard::spawn(&mut command);
+    #[cfg(target_os = "macos")]
+    let _fixture_control = server
+        .0
+        .as_mut()
+        .expect("server")
+        .stdin
+        .take()
+        .expect("fixture control writer");
+    #[cfg(target_os = "macos")]
+    let keeper_pid = wait_for_fixture_pid(&keeper_path, &mut server, &stderr);
+    #[cfg(not(target_os = "macos"))]
     let keeper_pid = wait_for_pid(&keeper_path);
+    #[cfg(target_os = "macos")]
+    let descendant_pid = wait_for_fixture_pid(&descendant_path, &mut server, &stderr);
+    #[cfg(not(target_os = "macos"))]
     let descendant_pid = wait_for_pid(&descendant_path);
     wait_for_observation(keeper_pid);
     wait_for_observation(descendant_pid);
@@ -592,4 +677,64 @@ fn cooperative_audit_token_handshake_signals_the_exact_child() {
     signal_audit_token(token, libc::SIGTERM).expect("signal exact audit-token process");
     assert!(child.exited_within(Duration::from_secs(2)));
     let _ = fs::remove_file(result_path);
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn fixture_control_closes_descendant_on_pid_handshake_failure() {
+    let suffix = format!(
+        "{}-{}",
+        std::process::id(),
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    );
+    let missing = std::env::temp_dir()
+        .join(format!("aw-045-missing-{suffix}"))
+        .join("pid");
+    let mut command = Command::new(env!("CARGO_BIN_EXE_process-supervisor-tree-fixture"));
+    command
+        .arg("keeper-env-clear")
+        .env("AW_045_RESULT_PATH", &missing);
+    let stderr = std::env::temp_dir().join(format!("aw-045-handshake-failure-{suffix}.stderr"));
+    command
+        .env("AW_045_TRACE_FIXTURE", "1")
+        .env("AW_045_FIXTURE_CONTROL", "1")
+        .stdin(std::process::Stdio::piped())
+        .stderr(fs::File::create(&stderr).unwrap());
+    let mut keeper = ChildGuard::spawn(&mut command);
+    let control = keeper.0.as_mut().unwrap().stdin.take().unwrap();
+    let mut identity = None;
+    for _ in 0..100 {
+        let trace = fs::read_to_string(&stderr).unwrap_or_default();
+        if let Some(pid) = trace.lines().find_map(|line| {
+            line.strip_prefix("fixture_phase=after_descendant_spawn:")
+                .and_then(|rest| rest.split_whitespace().next())
+                .and_then(|text| text.parse::<u32>().ok())
+        }) {
+            identity = process_start_identity(pid).ok();
+            if identity.is_some() {
+                break;
+            }
+        }
+        thread::sleep(Duration::from_millis(10));
+    }
+    let identity = identity.expect(
+        "trace must record spawned descendant identity before the intentional PID write failure",
+    );
+    assert!(!missing.exists());
+    assert!(
+        keeper.exited_within(Duration::from_secs(2)),
+        "parent must report PID write failure"
+    );
+    assert!(fs::read_to_string(&stderr)
+        .unwrap()
+        .contains("record fixture pid"));
+    assert_eq!(process_start_identity(identity.pid).ok(), Some(identity));
+    drop(control);
+    assert!(
+        wait_for_identity_to_disappear(identity.pid, identity),
+        "closing the test lease must stop the exact escaped fixture without numeric-PID signaling"
+    );
 }

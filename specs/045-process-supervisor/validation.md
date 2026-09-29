@@ -16,3 +16,11 @@
 ## 전체 gate
 
 현재 foundation HEAD에서 새 8단계 전체 gate를 실행한다. 각 명령 실패 뒤에도 실제 종료 코드를 저장하고 실패 단계에서 종료한다. 최종 결과는 종료 확인 후 추가하며 feature containment/app readiness를 대신하지 않는다.
+
+### gate-1 (`64f30ee`) 실패와 macOS fixture 조사
+
+`/private/tmp/aw-045-foundation-gate-1/status.txt`: fmt0/clippy0/cargo-test101. cargo process 실제 exit101이며 같은 값이 status에 보존됐다. 이후 5단계는 미실행이다. platform_feasibility의 `keeper_only_hard_kill_leaves_an_unattributed_env_clear_descendant`, `server_and_keeper_hard_kill_leave_the_env_clear_descendant_for_recovery`가 line156 PID handshake timeout으로 실패(8pass/2fail). output16/allocation1은 각각 pass이며 containment PASS로 확대하지 않는다.
+
+같은 failing tests targeted2/2(exit0, filtered8) 및 gate의 exact binary `platform_feasibility-86fa3af8db92e902` 전체 병렬10/10(exit0, filtered0)은 통과했다. 원래 실패의 spawn/exec 단계 stderr가 없어 cold exec/스케줄링/병렬 부하를 원인으로 확정하지 않는다. PID 경로는 PID+nanos로 분리되며 keeper/server fixture와 결과 환경 전달을 대조했다. 원인 재현은 미확정이다.
+
+macOS fixture의 기존 1초 예산을 유지하면서 entry→keeper/descendant spawn→PID 기록 stderr, handshake elapsed와 parent exit 상태를 추가했다. PID 관측 전 실패해도 test-owned stdin control lease의 EOF로 fixture 역할/escaped child를 끝내며, 부모 hard kill 뒤 부정 증거 관측 동안은 test가 writer를 유지한다. 이는 실제 containment 전략이 아니다. 의도적 missing PID directory 회귀는 parent write failure·동일 descendant identity 생존→lease close→identity 소실을 검증했다. 수정 native macOS suite11/11(filtered0/exit0), handshake239/249ms 및 nested20ms; strict Clippy의 macOS unused helper 지적은 cfg 분리 뒤 exit0. timeout/skip/threshold 변경 없음. 로그 `/private/tmp/aw-045-platform-{failure-repro,gate-binary-repro,diagnostic-suite,handshake-suite,handshake-clippy}.log`.

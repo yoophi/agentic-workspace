@@ -8,8 +8,19 @@ use std::{env, fs, process::Command, thread, time::Duration};
 #[allow(clippy::zombie_processes)]
 fn main() {
     let mode = env::args().nth(1).unwrap_or_else(|| "sleep".into());
+    #[cfg(target_os = "macos")]
+    trace_fixture(&format!("entry:{mode}"));
+    #[cfg(target_os = "macos")]
+    if env::var_os("AW_045_FIXTURE_CONTROL").is_some() {
+        watch_fixture_control();
+    }
     match mode.as_str() {
         "sleep" => sleep_forever(),
+        #[cfg(target_os = "macos")]
+        "fixture-controlled-sleep" => {
+            watch_fixture_control();
+            sleep_forever();
+        }
         "grandchild" => {
             let executable = env::current_exe().expect("fixture executable");
             let _child = Command::new(executable)
@@ -38,19 +49,31 @@ fn main() {
         "keeper-env-clear" => {
             let executable = env::current_exe().expect("fixture executable");
             let mut child = Command::new(executable);
-            child.arg("sleep").env_clear();
+            #[cfg(target_os = "macos")]
+            child.arg("fixture-controlled-sleep");
+            #[cfg(not(target_os = "macos"))]
+            child.arg("sleep");
+            child.env_clear();
             #[cfg(unix)]
             new_session(&mut child);
+            #[cfg(target_os = "macos")]
+            trace_fixture("before_descendant_spawn");
             let child = child.spawn().expect("spawn keeper-owned escaped child");
+            #[cfg(target_os = "macos")]
+            trace_fixture(&format!("after_descendant_spawn:{}", child.id()));
             record_pid(child.id());
             sleep_forever();
         }
         "server-keeper-env-clear" => {
             let executable = env::current_exe().expect("fixture executable");
+            #[cfg(target_os = "macos")]
+            trace_fixture("before_keeper_spawn");
             let keeper = Command::new(executable)
                 .arg("keeper-env-clear")
                 .spawn()
                 .expect("spawn keeper fixture");
+            #[cfg(target_os = "macos")]
+            trace_fixture("after_keeper_spawn");
             if let Some(path) = env::var_os("AW_045_KEEPER_PID_PATH") {
                 fs::write(path, keeper.id().to_string()).expect("record keeper pid");
             }
@@ -116,6 +139,8 @@ fn main() {
 fn record_pid(pid: u32) {
     if let Some(path) = env::var_os("AW_045_RESULT_PATH") {
         fs::write(path, pid.to_string()).expect("record fixture pid");
+        #[cfg(target_os = "macos")]
+        trace_fixture("pid_recorded");
     }
 }
 
@@ -337,4 +362,34 @@ fn new_session(command: &mut Command) {
             }
         });
     }
+}
+
+#[cfg(target_os = "macos")]
+fn trace_fixture(phase: &str) {
+    if env::var_os("AW_045_TRACE_FIXTURE").is_some() {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .expect("clock")
+            .as_nanos();
+        eprintln!(
+            "fixture_phase={phase} pid={} time_ns={nanos}",
+            std::process::id()
+        );
+    }
+}
+
+// Isolated-test ownership only: the test keeps the writer across parent deaths,
+// observes the negative evidence, then closes it even on handshake failure.
+// This is not a production containment mechanism or PASS evidence.
+#[cfg(target_os = "macos")]
+fn watch_fixture_control() {
+    thread::spawn(|| {
+        use std::io::Read;
+        let mut byte = [0];
+        while std::io::stdin()
+            .read(&mut byte)
+            .is_ok_and(|count| count > 0)
+        {}
+        std::process::exit(0);
+    });
 }

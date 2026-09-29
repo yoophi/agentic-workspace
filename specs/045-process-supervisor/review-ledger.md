@@ -177,3 +177,7 @@ OCR 반영 tree `efbc154..7b4971b`, tree `87ca94677479222f4b5c36ffbccd27d53d3b85
 | OC3 Medium | 핵심 RPC envelope 및 error code/message duplicate를 streaming visitor에서 거절 | duplicate version/method/id/result/error code와 뒤 next-frame 미전달 회귀 pass. payload domain semantics는 ACP adapter task에 유지 |
 
 최종 targeted는 output policy **16/16**, isolated allocation **1/1**, 각 filtered0/exit0, strict Clippy exit0. 로그 `/private/tmp/aw-045-output-codex-final.log`, `...-clippy.log`; 최초 미구현 compile red와 OCR regression red도 별도 파일로 보존했다. T036/T038/T039를 pure 범위에서 완료하여 활성 **53/완료12/잔여41**, 후속 제외4/과거완료1이다. T010/T016, US3 전체와 T037/T040/T041/T055, 최종 feature review/checklist는 계속 미완료다.
+
+### gate-1 fixture 후속
+
+gate1 cargo exit101과 macOS PID handshake 2건 실패는 validation에 실패 그대로 보존한다. 기존 코드를 다시 실행한 targeted2/2와 exact gate binary 병렬10/10은 통과하여 최초 원인은 재현되지 않았다. macOS-only phase stderr/exit 진단 및 pre-handshake failure cleanup lease를 추가하고 native11/11와 strict Clippy를 통과했다. 1초 budget/skip/production capability는 변경하지 않는다. 다음 8단계 gate 종료 뒤 final code의 OCR→Codex 재리뷰에서 parser/display 기존3건 해결과 fixture cleanup도 검토한다. 045 전체는 아직 merge-ready가 아니다.
