@@ -78,3 +78,7 @@ job `review-mum82c1z-zwnew6`, thread `01a0eb96-2b9b-7ba1-964c-42b405548ff4`, bas
 원 native type을 app 안의 fixture test에서 재사용하며 core가 app code를 import하지 않는다. `backup_schema_parity.rs` 3 pass/0 fail/0 filtered exit0(`aw-046-native-parity.log`). `ImmutableFixturePayloads` ownership/hash/presence/exact retention quota3 pass/0 fail/0 filtered exit0(`aw-046-binding-green.log`, compile-red101도 보존). core+AW `--tests` strict Clippy exit0(`aw-046-binding-native-clippy.log`). schema/frame/manifest/allocator/native/binding의 현재 targeted 총36은 서로 다른 시험 집합의 합이며 전체 workspace fresh 실행으로 표현하지 않는다.
 
 T008은 계속 미완료다. payload 소유권/hash binding 자체는 추가했지만 file-backed SQLite report를 같은 owned image에 연결하는 것과 full nested/cross-store reference·실제 restore parity·projection/SemanticArchive admission은 남아 있다. 이 타입은 StructuralArchive 이상을 주장하지 않는다. task31 완료7/잔여24(독립1/gated23), parent045 T010 PENDING/T016 금지를 유지한다. 다음 OCR→Codex는 final diff 전체 파일을 실제 검토하고 그 뒤 이 코드의8단계 repository gate를 수행한다. 결과가 green이어도 전체046나 PR merge readiness가 아니다.
+
+### Native/binding OCR delegate (Codex 선행)
+
+base `678b1d9`/head `d4b123c`, 자동 total10/reviewable5 Rust/excluded5 Markdown, host 전체10/10 실제 검토/skipped0. 결과 `/private/tmp/aw-046-binding-ocr-host-review.json`, verdict approve/findings0. owned Box 수명/read-only access, structural body bijection/hash/exact retention, native 원 타입 fixture/hexagonal import와5문서의 보장 경계를 검토했다. doc 기록만으로 이전 유효한 리뷰를 취소/반복하지 않고 새 native/binding code와 전체 합집합의 최종 확인을 Codex --wait에 전달한다.
