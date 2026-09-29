@@ -123,14 +123,14 @@ pub fn inspect_ledger_fixture(
     if operations > 10_000 {
         return Err(FixtureFailure::QuotaExceeded);
     }
-    let invalid_rows: bool=db.query_row("SELECT EXISTS(SELECT 1 FROM operation_ledger WHERE state NOT IN ('pending','unknown','applied','failed') OR contract_revision < 1 OR (revision IS NOT NULL AND revision < 0))",[],|r|r.get(0)).map_err(invalid)?;
+    let invalid_rows: bool=db.query_row("SELECT EXISTS(SELECT 1 FROM operation_ledger WHERE state IS NULL OR state NOT IN ('pending','unknown','applied','failed') OR contract_revision IS NULL OR contract_revision < 1 OR (revision IS NOT NULL AND revision < 0))",[],|r|r.get(0)).map_err(invalid)?;
     if invalid_rows {
         return Err(FixtureFailure::InvalidDatabase);
     }
     if version == 3 {
         db.prepare("SELECT attempt_id,state,result_json,created_at,updated_at FROM process_publication LIMIT 0").map_err(invalid)?;
         db.prepare("SELECT event_id,attempt_id,event_kind,payload_json,created_at,delivered_at FROM process_publication_outbox LIMIT 0").map_err(invalid)?;
-        let broken: bool=db.query_row("SELECT EXISTS(SELECT 1 FROM process_publication_outbox o LEFT JOIN process_publication p ON p.attempt_id=o.attempt_id WHERE p.attempt_id IS NULL OR p.state <> 'published' OR o.event_kind NOT IN ('accepted','started') OR o.event_id <> o.attempt_id || ':' || o.event_kind)",[],|r|r.get(0)).map_err(invalid)?;
+        let broken: bool=db.query_row("SELECT EXISTS(SELECT 1 FROM process_publication_outbox o LEFT JOIN process_publication p ON p.attempt_id=o.attempt_id WHERE o.event_id IS NULL OR o.attempt_id IS NULL OR o.event_kind IS NULL OR p.attempt_id IS NULL OR p.state IS NULL OR p.state <> 'published' OR o.event_kind NOT IN ('accepted','started') OR o.event_id <> o.attempt_id || ':' || o.event_kind)",[],|r|r.get(0)).map_err(invalid)?;
         if broken {
             return Err(FixtureFailure::InvalidReferences);
         }
@@ -196,6 +196,7 @@ struct Layout {
 }
 struct Budget {
     nodes: usize,
+    quota_exceeded: bool,
 }
 struct JsonShape<'a> {
     budget: &'a mut Budget,
@@ -205,6 +206,7 @@ impl<'de> DeserializeSeed<'de> for JsonShape<'_> {
     type Value = ();
     fn deserialize<D: serde::Deserializer<'de>>(self, deserializer: D) -> Result<(), D::Error> {
         if self.depth > 32 || self.budget.nodes >= 8192 {
+            self.budget.quota_exceeded = true;
             return Err(de::Error::custom("fixture structural quota"));
         }
         self.budget.nodes += 1;
@@ -233,6 +235,7 @@ impl<'de> Visitor<'de> for JsonShape<'_> {
     }
     fn visit_str<E: de::Error>(self, value: &str) -> Result<(), E> {
         if value.len() > 256 * 1024 {
+            self.budget.quota_exceeded = true;
             Err(E::custom("fixture string quota"))
         } else {
             Ok(())
@@ -251,8 +254,12 @@ impl<'de> Visitor<'de> for JsonShape<'_> {
     fn visit_map<M: MapAccess<'de>>(self, mut map: M) -> Result<(), M::Error> {
         let mut keys = BTreeSet::new();
         while let Some(key) = map.next_key::<String>()? {
-            if key.len() > 256 || keys.len() >= 128 || !keys.insert(key) {
-                return Err(de::Error::custom("duplicate or oversized fixture member"));
+            if key.len() > 256 || keys.len() >= 128 {
+                self.budget.quota_exceeded = true;
+                return Err(de::Error::custom("fixture member quota"));
+            }
+            if !keys.insert(key) {
+                return Err(de::Error::custom("duplicate fixture member"));
             }
             map.next_value_seed(JsonShape {
                 budget: self.budget,
@@ -353,12 +360,22 @@ pub fn inspect_json_fixture(
         return Err(FixtureFailure::QuotaExceeded);
     }
     let mut parser = serde_json::Deserializer::from_slice(bytes);
-    JsonShape {
-        budget: &mut Budget { nodes: 0 },
+    let mut budget = Budget {
+        nodes: 0,
+        quota_exceeded: false,
+    };
+    let shape = JsonShape {
+        budget: &mut budget,
         depth: 0,
     }
-    .deserialize(&mut parser)
-    .map_err(|_| FixtureFailure::InvalidJson)?;
+    .deserialize(&mut parser);
+    shape.map_err(|_| {
+        if budget.quota_exceeded {
+            FixtureFailure::QuotaExceeded
+        } else {
+            FixtureFailure::InvalidJson
+        }
+    })?;
     parser.end().map_err(|_| FixtureFailure::InvalidJson)?;
     let records = match id {
         StoreId::Projects => {

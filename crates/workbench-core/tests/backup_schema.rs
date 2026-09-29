@@ -272,11 +272,30 @@ fn sidecars_oversized_and_json_structure_quotas_are_not_silently_ignored() {
     let nested = format!("{}0{}", "[".repeat(34), "]".repeat(34));
     assert_eq!(
         inspect_json_fixture(StoreId::Appearance, Some(nested.as_bytes())).unwrap_err(),
-        FixtureFailure::InvalidJson
+        FixtureFailure::QuotaExceeded
     );
     let dense = format!("[{}]", vec!["0"; 8192].join(","));
     assert_eq!(
         inspect_json_fixture(StoreId::Appearance, Some(dense.as_bytes())).unwrap_err(),
-        FixtureFailure::InvalidJson
+        FixtureFailure::QuotaExceeded
     );
+}
+
+#[test]
+fn nullable_counterfeit_outbox_identity_is_rejected_not_treated_as_valid() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("fixture.sqlite");
+    ledger(&path, 3);
+    let db = Connection::open(&path).unwrap();
+    db.execute_batch("DROP TABLE process_publication_outbox;
+        CREATE TABLE process_publication_outbox(event_id TEXT,attempt_id TEXT,event_kind TEXT,payload_json TEXT,created_at TEXT,delivered_at TEXT);
+        INSERT INTO process_publication VALUES('attempt','published','{}','now','now');
+        INSERT INTO process_publication_outbox VALUES(NULL,'attempt',NULL,'{}','now',NULL);").unwrap();
+    db.close().unwrap();
+    let before = directory_bytes(dir.path());
+    assert_eq!(
+        inspect_ledger_fixture(&path, 3).unwrap_err(),
+        FixtureFailure::InvalidReferences
+    );
+    assert_eq!(directory_bytes(dir.path()), before);
 }

@@ -57,3 +57,14 @@ job `review-mum7lf35-m5828a`, thread `01a0eb8a-2100-7f33-8de8-9f8a48af7bf9`, bas
 T007 시험 작성·실행 완료, T008은 selected schema/reference report 부분 구현이다. task31 중 완료7/잔여24(독립 잔여1/gated23). 전체 native parser parity/모든 nested·cross-store 참조/immutable archive payload binding·SemanticArchive boundary가 남아 있으며 report는 credential exclusion/restore capability가 아니다. test-hooks gate 때문에 production backup module/command/consumer는 추가하지 않았다. fixture SQL inspection의 path preflight를 identity-safe open이라고 설명하지 않는다. 이 partial code는 고정 tree에서 OCR→Codex 순차 리뷰를 이어가며 최종8gate/PR readiness를 대체하지 않는다.
 
 Affected Clippy `-p workbench-core --tests -- -D warnings` exit0(`/private/tmp/aw-046-schema-clippy.log`)와 default production `cargo check -p workbench-core --lib` exit0(`/private/tmp/aw-046-schema-production-check.log`)를 확인했다. Source/Cargo/lock의 platform support나 dependency를 바꾸지 않았으며 실제 시험 대상은 현재 macOS뿐이다.
+
+### Fixture code OCR delegate（선행）
+
+base `88cee36`/head `55c68d9`: 자동 total8/reviewable4 Rust/excluded4 Markdown. host는 전체8/8을 실제 읽고 rule/schema/task/원문 경계를 대조했으며 skipped0이다. 결과 `/private/tmp/aw-046-schema-ocr-host-review.json`, verdict **needs-attention Medium2**, 모두 유효.
+
+| ID | 반영/실제 시험 | 남은 범위 |
+|---|---|---|
+| SF1 | 구조 depth/node/member/string quota가 InvalidJson으로 합쳐짐. Budget quota flag로 QuotaExceeded를 분리했다. 원 조건 red→green 유지 | semantic heap 측정/production latency는 미입증 |
+| SF2 | NULL event identity/state가 SQL three-valued comparison을 우회함. 명시 IS NULL 거절과 nullable counterfeit outbox fixture 추가 | 모든 column type/constraint/result/projection full validation은 T008+gated 과제 |
+
+`aw-046-schema-ocr-red.log` 7 pass/2 fail, exit101 보존. 수정 후 `aw-046-schema-ocr-green.log` 9 pass/0 fail/0 filtered, exit0; affected Clippy exit0(`aw-046-schema-ocr-clippy.log`). 두 지적 반영 뒤 동일 fixed code에서 다음 Codex --wait는 최초 foundation baseline `8b09a85` 이후 전체 변경을 검토하며 이전13/13 OCR 및 현재8/8 OCR의 합집합 coverage를 확인한다. T008과 전체 기능 완료는 아직 아니다.
