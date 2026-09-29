@@ -51,3 +51,11 @@
 ## 독립 foundation의 증명 경계
 
 T036/T038/T039는 in-memory byte/chunk 입력, 주입 monotonic clock과 control 신호만 소비한다. OS process 생성/adopt, registry, ACP transport, durable ownership이나 종료 API를 참조하지 않는다. 이 layer는 frame 무손상·bounded retained bytes·fatal 뒤 후속 frame 금지·deadline 판정을 검증하지만 실제 stdout/stderr drain, backpressure 중 control scheduling, pending ACP request 실패, tree terminate/wait/reap를 증명하지 않는다. 그 연결과 100 MiB/2초 실제 요구는 T037/T040/T041/T055에 유지하며 T010 prerequisite 뒤 실행한다. 따라서 foundation 통과만으로 FR-016/FR-017이나 US3 성공을 표시하지 않는다.
+
+## Pure layer 세부 예산과 의미
+
+- `ProtocolFrames`의 frame byte limit는 newline delimiter를 제외한다. callback은 원 bytes를 빌려 받고 중간 frame list를 누적하지 않는다. 입력 chunk는 64 KiB 이하다.
+- frame buffer는 fallible exact reserve다. payload `Value` tree 대신 streaming envelope visitor/`IgnoredAny`를 사용한다. 파서 scratch/stack을 포함한 명시 heap 예산은 `3 * max_frame_bytes + 8192`이며 `validation_budget_bytes()`로 노출한다. dense JSON peak allocation 시험으로 buffer capacity만의 시험과 구분한다. 이 예산을 server 전역 budget에 연결하는 작업은 T041에 남는다.
+- duplicate `jsonrpc/method/id/params/result/error`와 error `code/message`는 fatal이다. domain payload의 의미 검증은 T037/T040 ACP adapter에 남으며 원 payload를 진단에 싣지 않는다.
+- display event는 newline 또는 event-byte 상한에서 끝난다. read chunk 사이 pending bytes를 보존하고 EOF `finish()`에서 마지막 event를 flush한다. pending 한도는 `event_bytes`, retained payload 한도는 `retained_bytes`, metadata 한도는 `retained_events`다. 전역 예산에는 pending과 metadata도 포함해야 한다(T041). rate 예산은 event completion ingress time의 fixed window를 사용한다.
+- 주입 clock/control 검사는 침묵·backpressure 때도 실제 adapter가 poll해야 한다. pure callback 자체의 scheduling이나 OS control latency를 보장하지 않는다.

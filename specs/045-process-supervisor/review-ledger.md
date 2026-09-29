@@ -165,3 +165,15 @@ OCR 반영 후 `e207d10..689354b` 고정 tree의 18파일 전체를 `--wait --mo
 ### 독립 output foundation OCR 구현 리뷰
 
 입력 `efbc154..24a3b0a` 5파일. 자동 preview reviewable 4(Cargo.toml/lib/output/tests), excluded 1(Cargo.lock unsupported)이며 호스트는 lock diff까지 5/5 검토했다. `/private/tmp/aw-045-output-ocr-{preview,rules,test-rules,host-review}.json` 보존. verdict **needs-attention Medium 2**. OI1 JSON-RPC id/params/error shape의 invalid frame 전달은 재현 시험 red(exit101, 1 failed/11 filtered) 뒤 엄격한 envelope shape 검증으로 반영했다. OI2 Vec 성장 allocation 상한은 fallible exact reserve/typed AllocationFailed와 비2거듭제곱 budget/불가능 allocation 회귀로 반영했다. 기존 11시험은 13시험으로 확대했고 OS child/ACP/registry 연결은 없다. 실제 control scheduling·tree/reap는 미완료다.
+
+### 독립 output foundation Codex 구현 리뷰와 반영
+
+OCR 반영 tree `efbc154..7b4971b`, tree `87ca94677479222f4b5c36ffbccd27d53d3b8590`의 6파일을 job `review-mum4spau-tkikyn` (`--wait --model gpt-6-sol`, 로컬 reasoning medium)로 검토했다. 결과 `/private/tmp/aw-045-output-codex-review.json`, 종료 코드 0, verdict **needs-attention High 1 / Medium 2**. 모두 유효하며 아래처럼 반영했다.
+
+| ID | 수정 | 실행 증거/한계 |
+|---|---|---|
+| OC1 High | full `Value` allocation 제거, streaming envelope/ignored payload와 명시 parser scratch+frame 예산 | 독립 allocator dense JSON old peak 139949 > budget32873 red(exit101, 1 failed), 수정본 peak-budget 시험 1/1 pass. OS RSS/global server budget은 T041 |
+| OC2 Medium | 미완성 display event를 chunk 사이 보존, newline/event-byte/EOF에서만 확정 | 동일 stream whole/split, 1-byte partition, EOF flush/byte-boundary 회귀 pass. old red는 따로 실행하지 않았고 code 경로로 유효 판정 |
+| OC3 Medium | 핵심 RPC envelope 및 error code/message duplicate를 streaming visitor에서 거절 | duplicate version/method/id/result/error code와 뒤 next-frame 미전달 회귀 pass. payload domain semantics는 ACP adapter task에 유지 |
+
+최종 targeted는 output policy **16/16**, isolated allocation **1/1**, 각 filtered0/exit0, strict Clippy exit0. 로그 `/private/tmp/aw-045-output-codex-final.log`, `...-clippy.log`; 최초 미구현 compile red와 OCR regression red도 별도 파일로 보존했다. T036/T038/T039를 pure 범위에서 완료하여 활성 **53/완료12/잔여41**, 후속 제외4/과거완료1이다. T010/T016, US3 전체와 T037/T040/T041/T055, 최종 feature review/checklist는 계속 미완료다.

@@ -72,3 +72,7 @@ production consumer migration 전에 격리된 feasibility spike로 target별 AP
 ## 7. 전체 gate
 
 workspace fmt, strict Clippy, Rust all-targets, TypeScript check, frontend tests/build, workbench-core integration, AW integration을 실행하고 단계별 exit code를 항상 남긴다.
+
+## 현재 독립 구현 검증 (T010 전 허용)
+
+`cargo test -p process-supervisor --test output_policy --test output_memory`는 OS child 없이 pure output 16개와 allocation 1개를 검사한다. `cargo clippy -p process-supervisor --lib --test output_policy --test output_memory -- -D warnings`로 같은 범위를 확인한다. 이 결과는 실제 process pressure/control/tree/reap나 feature 완료를 대신하지 않는다. 앞의 production containment/consumer 명령은 T010 이후 해당 task 구현 뒤 실행한다.

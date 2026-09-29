@@ -4,6 +4,7 @@
 //! must independently prove drain scheduling, termination and reap. Payloads
 //! are never included in diagnostics. Each ingress call is bounded to 64 KiB;
 //! protocol delivery uses a borrowed callback rather than accumulating frames.
+use serde::de::{self, Deserialize, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use std::fmt;
 
 const MAX_CHUNK: usize = 64 * 1024;
@@ -99,6 +100,10 @@ impl ProtocolFrames {
         self.buffer.capacity()
     }
 
+    pub fn validation_budget_bytes(&self) -> usize {
+        self.max.saturating_mul(3).saturating_add(8192)
+    }
+
     pub fn buffered_bytes(&self) -> usize {
         self.buffer.len()
     }
@@ -187,46 +192,197 @@ impl ProtocolFrames {
     }
 }
 
+// No Value tree is built. Payloads are syntax-checked with IgnoredAny. The
+// parser scratch/stack budget is separately bounded by 2*frame_limit + 8 KiB;
+// together with the exact frame allocation the declared budget is 3*max+8 KiB.
+// Domain-specific payload semantics remain the eventual ACP adapter's job.
 fn valid_json_rpc(bytes: &[u8]) -> bool {
-    let Ok(value) = serde_json::from_slice::<serde_json::Value>(bytes) else {
-        return false;
-    };
-    let Some(object) = value.as_object() else {
-        return false;
-    };
-    if object.get("jsonrpc").and_then(|v| v.as_str()) != Some("2.0") {
-        return false;
-    }
-    if object
-        .get("id")
-        .is_some_and(|id| !(id.is_null() || id.is_string() || id.is_number()))
-    {
-        return false;
-    }
-    if let Some(method) = object.get("method") {
-        method.is_string()
-            && object
-                .get("params")
-                .is_none_or(|params| params.is_array() || params.is_object())
-            && !object.contains_key("result")
-            && !object.contains_key("error")
-    } else {
-        if !object.contains_key("id")
-            || object.contains_key("params")
-            || !(object.contains_key("result") ^ object.contains_key("error"))
-        {
-            return false;
+    serde_json::from_slice::<Envelope>(bytes).is_ok_and(|envelope| envelope.0)
+}
+
+#[derive(Clone, Copy)]
+enum Field {
+    Version,
+    Method,
+    Id,
+    Params,
+    Result,
+    Error,
+    Code,
+    Message,
+    Other,
+}
+impl<'de> Deserialize<'de> for Field {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct Fields;
+        impl Visitor<'_> for Fields {
+            type Value = Field;
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("member name")
+            }
+            fn visit_str<E: de::Error>(self, value: &str) -> Result<Field, E> {
+                Ok(match value {
+                    "jsonrpc" => Field::Version,
+                    "method" => Field::Method,
+                    "id" => Field::Id,
+                    "params" => Field::Params,
+                    "result" => Field::Result,
+                    "error" => Field::Error,
+                    "code" => Field::Code,
+                    "message" => Field::Message,
+                    _ => Field::Other,
+                })
+            }
         }
-        object.get("error").is_none_or(|error| {
-            error.as_object().is_some_and(|error| {
-                error
-                    .get("code")
-                    .is_some_and(|code| code.is_i64() || code.is_u64())
-                    && error
-                        .get("message")
-                        .is_some_and(|message| message.is_string())
-            })
-        })
+        deserializer.deserialize_identifier(Fields)
+    }
+}
+
+#[derive(Clone, Copy)]
+enum Kind {
+    Null,
+    String(bool),
+    Integer,
+    Number,
+    Object,
+    Array,
+    Bool,
+}
+impl<'de> Deserialize<'de> for Kind {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct Types;
+        impl<'de> Visitor<'de> for Types {
+            type Value = Kind;
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("JSON value")
+            }
+            fn visit_unit<E: de::Error>(self) -> Result<Kind, E> {
+                Ok(Kind::Null)
+            }
+            fn visit_str<E: de::Error>(self, value: &str) -> Result<Kind, E> {
+                Ok(Kind::String(value == "2.0"))
+            }
+            fn visit_bool<E: de::Error>(self, _: bool) -> Result<Kind, E> {
+                Ok(Kind::Bool)
+            }
+            fn visit_i64<E: de::Error>(self, _: i64) -> Result<Kind, E> {
+                Ok(Kind::Integer)
+            }
+            fn visit_u64<E: de::Error>(self, _: u64) -> Result<Kind, E> {
+                Ok(Kind::Integer)
+            }
+            fn visit_f64<E: de::Error>(self, _: f64) -> Result<Kind, E> {
+                Ok(Kind::Number)
+            }
+            fn visit_map<M: MapAccess<'de>>(self, mut map: M) -> Result<Kind, M::Error> {
+                while map.next_key::<IgnoredAny>()?.is_some() {
+                    map.next_value::<IgnoredAny>()?;
+                }
+                Ok(Kind::Object)
+            }
+            fn visit_seq<S: SeqAccess<'de>>(self, mut seq: S) -> Result<Kind, S::Error> {
+                while seq.next_element::<IgnoredAny>()?.is_some() {}
+                Ok(Kind::Array)
+            }
+        }
+        deserializer.deserialize_any(Types)
+    }
+}
+
+struct ErrorShape(bool);
+impl<'de> Deserialize<'de> for ErrorShape {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct ErrorMembers;
+        impl<'de> Visitor<'de> for ErrorMembers {
+            type Value = ErrorShape;
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("RPC error object")
+            }
+            fn visit_map<M: MapAccess<'de>>(self, mut map: M) -> Result<ErrorShape, M::Error> {
+                let mut seen = 0;
+                let mut valid = true;
+                while let Some(field) = map.next_key::<Field>()? {
+                    let bit = match field {
+                        Field::Code => 1,
+                        Field::Message => 2,
+                        _ => 0,
+                    };
+                    if seen & bit != 0 {
+                        return Err(de::Error::custom("duplicate RPC error member"));
+                    }
+                    seen |= bit;
+                    match field {
+                        Field::Code => valid &= matches!(map.next_value::<Kind>()?, Kind::Integer),
+                        Field::Message => {
+                            valid &= matches!(map.next_value::<Kind>()?, Kind::String(_))
+                        }
+                        _ => {
+                            map.next_value::<IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(ErrorShape(valid && seen == 3))
+            }
+        }
+        deserializer.deserialize_map(ErrorMembers)
+    }
+}
+
+struct Envelope(bool);
+impl<'de> Deserialize<'de> for Envelope {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct Members;
+        impl<'de> Visitor<'de> for Members {
+            type Value = Envelope;
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("RPC envelope")
+            }
+            fn visit_map<M: MapAccess<'de>>(self, mut map: M) -> Result<Envelope, M::Error> {
+                let mut seen = 0u8;
+                let mut valid = true;
+                while let Some(field) = map.next_key::<Field>()? {
+                    let bit = match field {
+                        Field::Version => 1,
+                        Field::Method => 2,
+                        Field::Id => 4,
+                        Field::Params => 8,
+                        Field::Result => 16,
+                        Field::Error => 32,
+                        _ => 0,
+                    };
+                    if seen & bit != 0 {
+                        return Err(de::Error::custom("duplicate RPC envelope member"));
+                    }
+                    seen |= bit;
+                    match field {
+                        Field::Version => {
+                            valid &= matches!(map.next_value::<Kind>()?, Kind::String(true))
+                        }
+                        Field::Method => {
+                            valid &= matches!(map.next_value::<Kind>()?, Kind::String(_))
+                        }
+                        Field::Id => {
+                            valid &= matches!(
+                                map.next_value::<Kind>()?,
+                                Kind::Null | Kind::String(_) | Kind::Integer | Kind::Number
+                            )
+                        }
+                        Field::Params => {
+                            valid &= matches!(map.next_value::<Kind>()?, Kind::Object | Kind::Array)
+                        }
+                        Field::Error => valid &= map.next_value::<ErrorShape>()?.0,
+                        _ => {
+                            map.next_value::<IgnoredAny>()?;
+                        }
+                    }
+                }
+                let request = seen & 2 != 0 && seen & 48 == 0;
+                let response =
+                    seen & 4 != 0 && seen & 10 == 0 && (seen & 48 == 16 || seen & 48 == 32);
+                Ok(Envelope(valid && seen & 1 != 0 && (request || response)))
+            }
+        }
+        deserializer.deserialize_map(Members)
     }
 }
 
@@ -315,6 +471,7 @@ pub struct DisplayLog {
     window_bytes: usize,
     window_events: usize,
     marker_taken: bool,
+    pending: Vec<u8>,
 }
 
 impl fmt::Debug for DisplayLog {
@@ -337,15 +494,24 @@ impl DisplayLog {
         {
             return Err(Failure::InvalidPolicy);
         }
+        let mut pending = Vec::new();
+        pending
+            .try_reserve_exact(limits.event_bytes)
+            .map_err(|_| Failure::AllocationFailed)?;
+        let mut events = Vec::new();
+        events
+            .try_reserve_exact(limits.retained_events)
+            .map_err(|_| Failure::AllocationFailed)?;
         Ok(Self {
             limits,
-            events: Vec::new(),
+            events,
             stats: DisplayStats::default(),
             last_now: 0,
             window_start: 0,
             window_bytes: 0,
             window_events: 0,
             marker_taken: false,
+            pending,
         })
     }
 
@@ -363,38 +529,51 @@ impl DisplayLog {
             self.window_events = 0;
         }
         self.stats.received_bytes = self.stats.received_bytes.saturating_add(bytes.len() as u64);
-        let mut remaining = bytes;
-        while !remaining.is_empty() {
-            let bound = self.limits.event_bytes.min(remaining.len());
-            let len = remaining[..bound]
-                .iter()
-                .position(|b| *b == b'\n')
-                .map_or(bound, |i| i + 1);
-            let event = &remaining[..len];
-            remaining = &remaining[len..];
-            let allowed = if self.events.len() >= self.limits.retained_events
-                || self.window_events >= self.limits.window_events
-            {
-                0
-            } else {
-                len.min(self.limits.retained_bytes - self.stats.retained_bytes)
-                    .min(self.limits.window_bytes - self.window_bytes)
-            };
-            if allowed > 0 {
-                self.events.push(event[..allowed].to_vec());
-                self.stats.retained_bytes += allowed;
-                self.window_bytes += allowed;
-                self.window_events += 1;
-            }
-            if allowed < len {
-                self.stats.dropped_bytes = self
-                    .stats
-                    .dropped_bytes
-                    .saturating_add((len - allowed) as u64);
-                self.stats.dropped_events = self.stats.dropped_events.saturating_add(1);
+        for &byte in bytes {
+            self.pending.push(byte);
+            if byte == b'\n' || self.pending.len() == self.limits.event_bytes {
+                self.flush_event();
             }
         }
         Ok(())
+    }
+
+    fn flush_event(&mut self) {
+        let len = self.pending.len();
+        if len == 0 {
+            return;
+        }
+        let allowed = if self.events.len() >= self.limits.retained_events
+            || self.window_events >= self.limits.window_events
+        {
+            0
+        } else {
+            len.min(self.limits.retained_bytes - self.stats.retained_bytes)
+                .min(self.limits.window_bytes - self.window_bytes)
+        };
+        if allowed > 0 {
+            self.events.push(self.pending[..allowed].to_vec());
+            self.stats.retained_bytes += allowed;
+            self.window_bytes += allowed;
+            self.window_events += 1;
+        }
+        if allowed < len {
+            self.stats.dropped_bytes = self
+                .stats
+                .dropped_bytes
+                .saturating_add((len - allowed) as u64);
+            self.stats.dropped_events = self.stats.dropped_events.saturating_add(1);
+        }
+        self.pending.clear();
+    }
+
+    /// Flush the final non-newline event at stream EOF. Time/rate accounting
+    /// uses the last ingress time. The OS adapter owns EOF/wait scheduling.
+    pub fn finish(&mut self) {
+        self.flush_event();
+    }
+    pub fn pending_bytes(&self) -> usize {
+        self.pending.len()
     }
 
     /// Raw bounded bytes; a UI may use lossy UTF-8, never diagnostics payload.

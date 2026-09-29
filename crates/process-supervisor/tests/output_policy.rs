@@ -221,7 +221,7 @@ fn display_rate_window_does_not_reset_retention_budget() {
 #[test]
 fn display_invalid_utf8_is_preserved_as_bounded_bytes_not_reparsed_or_logged() {
     let mut d = display();
-    d.push(b"SECRET_SENTINEL\n\xff", 0).unwrap();
+    d.push(b"SECRET_SENTINEL\n\xff\n", 0).unwrap();
     assert!(!format!("{d:?}").contains("SECRET_SENTINEL"));
     assert!(d.events().iter().any(|e| e.contains(&0xff)));
     assert_eq!(d.push(b"x", 1), Ok(()));
@@ -299,4 +299,69 @@ fn byte_storage_allocation_stays_within_non_power_of_two_policy_budget() {
         .err(),
         Some(Failure::AllocationFailed)
     );
+}
+
+#[test]
+fn duplicate_envelope_members_are_fatal_and_cannot_deliver_next_frame() {
+    for invalid in [
+        r#"{"jsonrpc":"1.0","jsonrpc":"2.0","method":"tick"}"#,
+        r#"{"jsonrpc":"2.0","method":"first","method":"second"}"#,
+        r#"{"jsonrpc":"2.0","id":1,"id":2,"result":null}"#,
+        r#"{"jsonrpc":"2.0","id":1,"result":0,"result":1}"#,
+        r#"{"jsonrpc":"2.0","id":1,"error":{"code":0,"code":1,"message":"x"}}"#,
+    ] {
+        let mut r = reader(256);
+        let bytes = format!("{invalid}\n{{\"jsonrpc\":\"2.0\",\"method\":\"next\"}}\n");
+        assert_eq!(
+            r.push(bytes.as_bytes(), 0, Control::Continue, |_| panic!(
+                "duplicate frame delivered"
+            )),
+            Err(Failure::MalformedFrame)
+        );
+    }
+}
+
+#[test]
+fn display_stream_partition_does_not_change_retention_or_event_counters() {
+    let limits = DisplayLimits {
+        retained_bytes: 16,
+        retained_events: 1,
+        event_bytes: 16,
+        window_ms: 10,
+        window_bytes: 16,
+        window_events: 1,
+    };
+    let mut whole = DisplayLog::new(limits).unwrap();
+    whole.push(b"ab\n", 0).unwrap();
+    let mut split = DisplayLog::new(limits).unwrap();
+    split.push(b"a", 0).unwrap();
+    split.push(b"b\n", 0).unwrap();
+    assert_eq!(split.events(), whole.events());
+    assert_eq!(split.stats(), whole.stats());
+}
+
+#[test]
+fn display_eof_flush_and_event_byte_boundary_are_partition_independent() {
+    let bytes = b"abcdefghi\nx";
+    let limits = DisplayLimits {
+        retained_bytes: 64,
+        retained_events: 8,
+        event_bytes: 4,
+        window_ms: 10,
+        window_bytes: 64,
+        window_events: 8,
+    };
+    let mut whole = DisplayLog::new(limits).unwrap();
+    whole.push(bytes, 0).unwrap();
+    whole.finish();
+    let mut split = DisplayLog::new(limits).unwrap();
+    for byte in bytes {
+        split.push(&[*byte], 0).unwrap();
+    }
+    assert_eq!(split.pending_bytes(), 1);
+    split.finish();
+    assert_eq!(split.pending_bytes(), 0);
+    assert_eq!(split.events(), whole.events());
+    assert_eq!(split.stats(), whole.stats());
+    assert_eq!(split.events().concat(), bytes);
 }

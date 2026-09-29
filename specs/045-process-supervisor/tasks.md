@@ -108,13 +108,13 @@ description: "독립 Workbench 서버의 모든 자식 프로세스를 공통 �
 
 ### Tests for User Story 3
 
-- [ ] T036 [P] [US3] `crates/process-supervisor/tests/output_policy.rs`에 OS child 없이 in-memory protocol exact/+1/malformed/EOF/progress-timeout, parsed-capture overflow, chunked display pressure와 payload 비노출 diagnostics 시험을 먼저 추가한다. 실제 process/control latency와 전 산출물 secret sentinel은 T041/T055에 유지한다
+- [x] T036 [P] [US3] `crates/process-supervisor/tests/output_policy.rs`에 OS child 없이 in-memory protocol exact/+1/malformed/EOF/progress-timeout, parsed-capture overflow, chunked display pressure와 payload 비노출 diagnostics 시험을 먼저 추가한다. 실제 process/control latency와 전 산출물 secret sentinel은 T041/T055에 유지한다
 - [ ] T037 [P] [US3] `crates/acp-agent-core/src/infrastructure/acp/transport.rs` tests에 protocol fatal outcome 뒤 pending request 실패와 다음 frame 미전달을 검증한다
 
 ### Implementation for User Story 3
 
-- [ ] T038 [US3] `crates/process-supervisor/src/output.rs`에 OS child/registry/transport에 연결하지 않는 `ProtocolFrames`, `ParsedCapture`, `DisplayLog`, `Null` bounded byte policy를 구현한다. ingress chunk/retained/event 한도와 overflow/fatal 뒤 후속 frame 금지를 소유하며 실제 stdout/stderr drain은 T041에서 연결한다
-- [ ] T039 [US3] `crates/process-supervisor/src/output.rs`에 주입된 monotonic clock과 control 입력으로 incomplete-frame progress deadline/minimum progress 및 owner runtime deadline 우선 판정의 pure reducer를 구현한다. 실제 wait/cancel scheduling과 process termination은 T041에서 연결한다
+- [x] T038 [US3] `crates/process-supervisor/src/output.rs`에 OS child/registry/transport에 연결하지 않는 `ProtocolFrames`, `ParsedCapture`, `DisplayLog`, `Null` bounded byte policy를 구현한다. ingress chunk/retained/event 한도와 overflow/fatal 뒤 후속 frame 금지를 소유하며 실제 stdout/stderr drain은 T041에서 연결한다
+- [x] T039 [US3] `crates/process-supervisor/src/output.rs`에 주입된 monotonic clock과 control 입력으로 incomplete-frame progress deadline/minimum progress 및 owner runtime deadline 우선 판정의 pure reducer를 구현한다. 실제 wait/cancel scheduling과 process termination은 T041에서 연결한다
 - [ ] T040 [US3] `crates/acp-agent-core/src/infrastructure/acp/transport.rs`에서 ACP stdout을 exact protocol policy, stderr를 display policy에 연결한다
 - [ ] T041 [US3] `crates/process-supervisor/src/registry.rs`에 drain/wait/cancel 동시성 및 typed output failure의 tree termination 연결을 구현한다
 
