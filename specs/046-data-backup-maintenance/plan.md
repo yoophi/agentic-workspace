@@ -44,7 +44,7 @@
 1. specify→plan→OCR 적용→Codex --wait 적용으로 고정 설계를 검토한다. 이후에만 tasks를 생성한다.
 2. 순차 리뷰가 허용하면 **inventory DTO/strict manifest/archive verifier** 및 fixture-only read-only schema validation을 독립 구현한다. production root 접근·store rewrite·runtime bootstrap 호출은 없다. standalone fixture 결과를 consistent live backup으로 주장하지 않는다.
 3. 045 T010/T016 실제 증거 뒤 모든 writer admission/token, desktop handshake, accepted intent drain 및 safe process quiescence를 구현한다. Writer inventory와 storage reopen barrier를 별도 완수해야 한다.
-4. live SQLite snapshot+JSON epoch, credential projection과 disabled-profile 재설정, validated staging generation/activation/recovery를 구현한다.
+4. live SQLite snapshot+JSON epoch, credential projection과 별도 reconfiguration-required 재설정, validated staging generation/activation/recovery를 구현한다.
 5. CLI list/create/verify/restore async operation, 실제 release restore/crash/rollback, OCR→Codex final implementation 리뷰/전체 gate/PR CI/squash/main sync를 수행한다.
 
 ## Branch and PR Boundary

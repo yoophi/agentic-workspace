@@ -21,3 +21,15 @@ specify→plan 이후 고정 tree에서 OCR delegate 실제 전체 문서 host �
 | O3 Medium | structural verifier가 domain/schema/epoch까지 VerifiedBackup으로 과장될 수 있음. StructuralArchive→별도 SemanticArchive→gated RestorableBackup capability 구분, legacy missing/현재 ledger 필수 및 raw JSON schema policy 명시 | 설계 반영만, parser/DB fixture 미구현 |
 
 045 gate3는 parent의 f68c145 코드 증거이고 046 구현 증거가 아니다. OCR 반영 고정 tree에서 다음 Codex --wait는 전체10파일과 이 세 지적을 검토한다.
+
+## OCR 반영 후 Codex adversarial 설계 리뷰
+
+job `review-mum6d2cp-oodcyv`, thread `01a0eb6a-8d23-7373-ab8b-4908a413c582`, result `/private/tmp/aw-046-design-codex-review.md`, `--wait --model gpt-6-sol`/medium이다. 입력 `6e4bf30..9567615` 전체10파일, verdict **needs-attention High2**, CLI exit0. reviewer는 변경/시험 없이 실제 storage/run 경로를 대조했으며 inventory DTO·strict manifest/framing/hash·immutable fixture schema validation만 독립 허용했다. T010/T016+writer/generation selector integration 뒤 live freeze/backup/restore/production wiring gate는 유지한다.
+
+| ID | 판정/반영 | 증거 구분 |
+|---|---|---|
+| C1 High | 유효. direct/legacy/global command가 profile disable을 우회하며 enabled built-in invariant도 충돌. 별도 ReconfigurationRequired를 command resolution 전 모든 scope/path에 적용하고 enabled invariant 유지·generation CAS·명시 재설정 규칙 정의 | 설계 반영, 실제 launch tests 미구현 |
+| C2 High | 유효. Draining 이후 accepted close/hook completion의 새 root token은 거절될 수 있음. accepted durable root의 atomic sublease reserve/transfer와 descendant 완료까지 drain reservation 유지, delayed callback/cancel/storage retry barrier 정의 | 설계 반영, 실제 maintenance tests 미구현 |
+| H1 High (host 후속) | settings save DTO가 ledger result_json에도 env 값을 저장함을 실제 handler/intent/SQLite 경로로 확인. staged typed ledger projection과 id/key/state 보존·versioned restored-result replay/재설정 compatibility를 production prerequisite로 명시. 원 DB 수정·NotApplied 위장/key 삭제 금지 | 코드 읽기 증거, export/replay tests 미구현 |
+
+초안의 disabled-profile 표현을 제거하고 capability 단계 및 모든 production gate를 유지했다. 이 두 설계 리뷰 반영 뒤 tasks는 독립 허용 영역과 gated 전체 잔여를 모두 포함해야 한다. 045/046나 전체 목표 완료 또는 merge-ready가 아니다.

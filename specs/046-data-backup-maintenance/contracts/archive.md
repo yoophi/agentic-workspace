@@ -25,3 +25,9 @@ InvalidVersion, InvalidManifest, UnsupportedSchema, DuplicateStore, MissingStore
 ## Store presence / schema policy
 
 manifest는 10개 ID를 모두 갖는다. legacy/import source는 store 부재를 typed legacy disposition으로 선언하며 정상 초기화 의미(빈 목록/기본 appearance 등)는 per-store 원래 parser와 대조한다. Ledger 부재는 supported legacy import 후보이지 현재 v3 ledger로 가장할 수 없다. sourceFormat/targetSchema 판정 및 gated staging migration+검증 전 RestorableBackup이 아니다. current-generation snapshot은 현재 schema의 실제 ledger를 필수로 포함한다. JSON이 현재 raw list/record인 경우 manifest에 독립 version/revision을 기록하되 파일에 존재하지 않는 envelope/revision을 읽었다고 주장하지 않는다. 구체 per-store schema adapters와 missing defaults의 parity fixture는 tasks에서 구현하며 pure structural 결과와 분리한다.
+
+## Ledger 반환값과 projection replay prerequisite
+
+`handlers/agent_run_settings/mod.rs:94–98`은 saved settings DTO를 Applied output으로 반환하고 intent_first/SQLite complete는 이를 result_json에 보존한다. settings JSON env projection만으로 credential exclusion을 증명할 수 없다. archived ledger의 해당 result와 모든 발견된 credential-bearing typed projection도 같은 정책을 적용해야 한다. input_fingerprint는 원 normalized input digest이며 raw input 저장이라고 오해하지 않는다.
+
+원본 DB는 수정하지 않는다. future export projection은 staged DB에서 operation kind/schema별로 알려진 result를 projection하고 identity/key/fingerprint/state/revision/outbox 관계를 유지한다. raw arbitrary result scan/secret-name heuristic은 금지한다. metadata에 projected source result와 omission을 선언하고 restore 이후 projected replay가 원본 full settings save와 동일 성공 payload로 가장하지 않도록 **versioned restored-result/public retry 계약**과 active ReconfigurationRequired를 함께 정의·검증해야 한다. 이 계약/호환성 구현 전 credential-bearing ledger를 export하는 production 기능은 reject/fail-closed다. projected applied result를 NotApplied로 바꾸거나 key를 제거해 side effect 재실행을 유도하지 않는다. source run/outbox/idempotency 의미를 유지하는 same-key/new-key/old client compatibility 회귀가 없으면 SemanticArchive/RestorableBackup으로 승격하지 않는다. 이것은 전체 목표 삭제가 아닌 production prerequisite task다.

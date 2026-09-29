@@ -31,7 +31,7 @@
 ## R5 — credential와 사용자 metadata
 
 **Decision**: workbench/server 전체, logs/cache/raw events/외부 repo는 payload allowlist 밖이다. 사용자 prompt/settings는 private metadata로 유지한다. runtime owner token/ticket은 절대 archive하지 않는다. agent-run-settings의 `command_overrides.global_env`와 `profiles[*].env`는 credential-bearing 설정일 수 있어 production export의 explicit projection/재설정 계약이 필요하다.
-**Rationale**: 실제 AgentRunSettings는 env map을 저장한다(`domain/agent_run_settings.rs:58–89`). 파일 전체 복사 후 credential sentinel0을 주장하면 틀린다. secret 이름 heuristic으로 검출하지 않는다. 첫 production projection은 env **값**을 제외하고 manifest에 typed omission과 재설정 필요 profile을 기록하며, restore에서 해당 profile은 재설정 전 실행되지 않는다. 키/사용자 metadata를 진단에 출력하지 않는다. 자유 prompt에 사용자가 적은 문자열까지 credential 검출이 완전하다고 주장하지 않는다.
+**Rationale**: 실제 AgentRunSettings는 env map을 저장한다(`domain/agent_run_settings.rs:58–89`). 파일 전체 복사 후 credential sentinel0을 주장하면 틀린다. secret 이름 heuristic으로 검출하지 않는다. 첫 production projection은 env **값**을 제외하고 manifest에 typed omission과 재설정 필요 profile을 기록하며, restore에서 별도 ReconfigurationRequired가 direct/legacy/global/profile 모두의 command resolution 전에 적용되며 profile.enabled invariant는 유지한다. 키/사용자 metadata를 진단에 출력하지 않는다. 자유 prompt에 사용자가 적은 문자열까지 credential 검출이 완전하다고 주장하지 않는다.
 **Alternatives**: env 값을 plaintext archive, 전체 settings 파일 생략, 조용히 env 제거 후 성공 실행은 거절한다. 암호화 export/secret reference 기능은 이 credential exclusion 계약을 바꾸는 별도 사용자 결정이다.
 
 ## 미입증 항목과 admission 판정
@@ -42,3 +42,7 @@
 - 현 branch는 unmerged045 6e4bf30에 stack된다. 046 독립 foundation을 추후 다른 base로 분리할 경우 source tree/최소 dependency 재검토와 OCR→Codex/검증을 다시 판정한다. 지금 squash/main sync하지 않는다.
 
 독립 후보는 inventory model/manifest grammar/checksum/shape/quota verifier와 immutable fixture 검사뿐이다. live freeze/restore/CLI production wiring은 설계 리뷰가 dependency를 확인한 뒤에도 T010 gate를 만족해야 한다. 연구의 unknown을 PASS로 숨기지 않으며 다음 OCR→Codex 설계 리뷰의 명시 항목으로 전달한다.
+
+## Host 후속 — ledger credential duplication
+
+settings save는 DTO를 ledger result_json으로 저장한다. source handler94–98, intent_first complete 및 sqlite_ledger result_json 경로를 읽기로 확인했다. 따라서 env exclusion은 settings projection만의 작업이 아니다. closed operation/schema 기반 staged ledger projection과 원 idempotency identity/state 보존, restored-result의 명시적 versioned replay와 재설정 gate를 함께 구현하는 prerequisite다. 독립 structural verifier는 이 semantics를 검증 완료라 주장할 수 없다. production export는 계약/회귀 증거 전 fail-closed이며 이 미완료를 tasks에서 추적한다.
