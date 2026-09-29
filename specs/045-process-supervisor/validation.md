@@ -24,3 +24,13 @@
 같은 failing tests targeted2/2(exit0, filtered8) 및 gate의 exact binary `platform_feasibility-86fa3af8db92e902` 전체 병렬10/10(exit0, filtered0)은 통과했다. 원래 실패의 spawn/exec 단계 stderr가 없어 cold exec/스케줄링/병렬 부하를 원인으로 확정하지 않는다. PID 경로는 PID+nanos로 분리되며 keeper/server fixture와 결과 환경 전달을 대조했다. 원인 재현은 미확정이다.
 
 macOS fixture의 기존 1초 예산을 유지하면서 entry→keeper/descendant spawn→PID 기록 stderr, handshake elapsed와 parent exit 상태를 추가했다. PID 관측 전 실패해도 test-owned stdin control lease의 EOF로 fixture 역할/escaped child를 끝내며, 부모 hard kill 뒤 부정 증거 관측 동안은 test가 writer를 유지한다. 이는 실제 containment 전략이 아니다. 의도적 missing PID directory 회귀는 parent write failure·동일 descendant identity 생존→lease close→identity 소실을 검증했다. 수정 native macOS suite11/11(filtered0/exit0), handshake239/249ms 및 nested20ms; strict Clippy의 macOS unused helper 지적은 cfg 분리 뒤 exit0. timeout/skip/threshold 변경 없음. 로그 `/private/tmp/aw-045-platform-{failure-repro,gate-binary-repro,diagnostic-suite,handshake-suite,handshake-clippy}.log`.
+
+### gate-2와 frozen 의존성 복구 (`ffd8a00`)
+
+`/private/tmp/aw-045-foundation-gate-2/status.txt`는 fmt0/clippy0/cargo-test0/check-types1을 보존한다. Rust workspace all-targets는 **1067 passed/0 failed/7 ignored**, 실제 exit0이다. check-types는 assertion이 아닌 `node_modules/turbo/bin/turbo` MODULE_NOT_FOUND로 중단했다. packageManager는 pnpm@9.10.0, lockfileVersion9.0이다. PATH pnpm9.15.5의 `install --frozen-lockfile` exit0으로 설치를 복구했고 후속은 corepack pnpm9.10.0을 사용했다. 소스와 lock 변경 없이 pnpm-lock blob `22c92f0a11d6d244748a7e508099337a5f2eda94`를 유지했다.
+
+동일 HEAD의 `/private/tmp/aw-045-foundation-gate-2-frontend-retry/status.txt`에 check-types/test/build/client-integration/AW-integration 모두 exit0과 complete를 기록했다. 앞 세 Turbo 단계는 cache hit이며 새 실행으로 표현하지 않는다. 실제 client integration7/7, AW integration14/14이다. 이 결과와 gate2 Rust를 합쳐 같은 코드의 8단계 모두 exit0으로 평가한다. 기존 실패 로그는 보존하며 이 증거는 이후 parser 수정본이나 macOS containment 성공으로 확대하지 않는다. 환경 기록은 frontend-retry/environment.txt, 설치 로그는 `/private/tmp/aw-045-foundation-dependency-install.log`다.
+
+### final OCR 재검토 후 회귀
+
+입력 efbc154..ffd8a00에서 payload 문자열 검증 누락을 재현했다: invalid UTF-8 frame이 정상 전달되어 targeted1 failed/16 filtered/exit101. `IgnoredAny`를 recursive validating visitor로 바꾸고 nested params/result/error-data/unknown field의 invalid UTF-8 및 lone surrogate 뒤 정상 frame 미전달을 검사한다. 수정본 policy17/17 + allocation1/1, filtered0/exit0 (`/private/tmp/aw-045-output-final-ocr-{red,green}.log`). heap 예산은 유지하며 call stack은 serde_json 기본 nesting limit128로 별도 제한한다. 최종 코드 Codex 리뷰와 후속 gate는 아직 미완료다.

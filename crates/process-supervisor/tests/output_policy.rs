@@ -20,6 +20,33 @@ fn reader(limit: usize) -> ProtocolFrames {
 }
 
 #[test]
+fn invalid_payload_strings_are_fatal_before_any_following_frame() {
+    for invalid in [
+        b"{\"jsonrpc\":\"2.0\",\"method\":\"tick\",\"params\":[\"\xff\"]}".as_slice(),
+        br#"{"jsonrpc":"2.0","method":"tick","params":["\ud800"]}"#,
+        br#"{"jsonrpc":"2.0","id":1,"result":{"\ud800":true}}"#,
+        br#"{"jsonrpc":"2.0","id":1,"error":{"code":-1,"message":"bad","data":"\ud800"}}"#,
+        br#"{"jsonrpc":"2.0","method":"tick","extra":"\ud800"}"#,
+    ] {
+        let mut r = reader(256);
+        let mut stream = invalid.to_vec();
+        stream.push(b'\n');
+        stream.extend(frame());
+        stream.push(b'\n');
+        let mut delivered = 0;
+        assert_eq!(
+            r.push(&stream, 0, Control::Continue, |_| {
+                delivered += 1;
+                Ok(())
+            }),
+            Err(Failure::MalformedFrame)
+        );
+        assert_eq!(delivered, 0);
+        assert_eq!(r.finish(1, Control::Continue), Err(Failure::MalformedFrame));
+    }
+}
+
+#[test]
 fn exact_frame_is_delivered_unchanged_across_chunks() {
     let bytes = frame();
     let mut r = reader(bytes.len());

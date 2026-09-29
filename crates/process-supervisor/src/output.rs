@@ -4,7 +4,7 @@
 //! must independently prove drain scheduling, termination and reap. Payloads
 //! are never included in diagnostics. Each ingress call is bounded to 64 KiB;
 //! protocol delivery uses a borrowed callback rather than accumulating frames.
-use serde::de::{self, Deserialize, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
+use serde::de::{self, Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
 use std::fmt;
 
 const MAX_CHUNK: usize = 64 * 1024;
@@ -192,9 +192,11 @@ impl ProtocolFrames {
     }
 }
 
-// No Value tree is built. Payloads are syntax-checked with IgnoredAny. The
-// parser scratch/stack budget is separately bounded by 2*frame_limit + 8 KiB;
-// together with the exact frame allocation the declared budget is 3*max+8 KiB.
+// No Value tree is built. Every nested key/value uses the validating visitor,
+// including strings: ignored-value parsing would accept invalid UTF-8/escapes.
+// The declared heap budget, including frame and parser scratch, is 3*max+8 KiB.
+// Recursive traversal also has serde_json's default nesting limit (128);
+// its call stack is separate from the measured heap budget.
 // Domain-specific payload semantics remain the eventual ACP adapter's job.
 fn valid_json_rpc(bytes: &[u8]) -> bool {
     serde_json::from_slice::<Envelope>(bytes).is_ok_and(|envelope| envelope.0)
@@ -275,13 +277,13 @@ impl<'de> Deserialize<'de> for Kind {
                 Ok(Kind::Number)
             }
             fn visit_map<M: MapAccess<'de>>(self, mut map: M) -> Result<Kind, M::Error> {
-                while map.next_key::<IgnoredAny>()?.is_some() {
-                    map.next_value::<IgnoredAny>()?;
+                while map.next_key::<Kind>()?.is_some() {
+                    map.next_value::<Kind>()?;
                 }
                 Ok(Kind::Object)
             }
             fn visit_seq<S: SeqAccess<'de>>(self, mut seq: S) -> Result<Kind, S::Error> {
-                while seq.next_element::<IgnoredAny>()?.is_some() {}
+                while seq.next_element::<Kind>()?.is_some() {}
                 Ok(Kind::Array)
             }
         }
@@ -317,7 +319,7 @@ impl<'de> Deserialize<'de> for ErrorShape {
                             valid &= matches!(map.next_value::<Kind>()?, Kind::String(_))
                         }
                         _ => {
-                            map.next_value::<IgnoredAny>()?;
+                            map.next_value::<Kind>()?;
                         }
                     }
                 }
@@ -372,7 +374,7 @@ impl<'de> Deserialize<'de> for Envelope {
                         }
                         Field::Error => valid &= map.next_value::<ErrorShape>()?.0,
                         _ => {
-                            map.next_value::<IgnoredAny>()?;
+                            map.next_value::<Kind>()?;
                         }
                     }
                 }

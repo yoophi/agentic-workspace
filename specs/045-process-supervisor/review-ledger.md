@@ -181,3 +181,9 @@ OCR 반영 tree `efbc154..7b4971b`, tree `87ca94677479222f4b5c36ffbccd27d53d3b85
 ### gate-1 fixture 후속
 
 gate1 cargo exit101과 macOS PID handshake 2건 실패는 validation에 실패 그대로 보존한다. 기존 코드를 다시 실행한 targeted2/2와 exact gate binary 병렬10/10은 통과하여 최초 원인은 재현되지 않았다. macOS-only phase stderr/exit 진단 및 pre-handshake failure cleanup lease를 추가하고 native11/11와 strict Clippy를 통과했다. 1초 budget/skip/production capability는 변경하지 않는다. 다음 8단계 gate 종료 뒤 final code의 OCR→Codex 재리뷰에서 parser/display 기존3건 해결과 fixture cleanup도 검토한다. 045 전체는 아직 merge-ready가 아니다.
+
+### 최종 output/fixture OCR delegate 재검토
+
+입력 `efbc154..ffd8a00`의 13파일 전체 diff/관련 원문을 검토했다. 자동 preview total13/reviewable6/excluded7(lock1, fixture default-path1, Markdown5); 호스트 실제 coverage13/13, skipped0이다. 자동 통계와 수동 범위를 구분하며 `/private/tmp/aw-045-output-final-ocr-{preview,rules,host-review}.json`을 보존한다. verdict **needs-attention High1**. OF1: IgnoredAny payload skip은 invalid UTF-8/lone-surrogate 문자열을 놓쳐 malformed frame과 뒤 정상 frame을 전달한다. invalid UTF-8 targeted red(exit101)로 유효성을 확인하고 모든 nested key/value의 validating visitor로 반영했다. policy17/allocation1 통과 및 동일 예산 유지. 기존 OC1 tree allocation 제거·OC2 chunk-independent display·OC3 duplicate core members 거절은 회귀가 유지됨을 확인했다. fixture control lease는 test-only이며 gate1 원인 미재현/containment PENDING을 정확히 유지한다.
+
+gate2 exact ffd8a00 Rust1067/0/7 exit0과 frozen 의존성 복구 뒤 같은 HEAD 후속5단계 exit0을 합쳐 8단계 green이다. 소스/lock 변경 없이 복구하여 Rust를 반복하지 않았다. 자세한 cache/버전/실패 보존 범위는 validation에 있다. 이 기록은 새 parser 수정본 최종 gate를 대신하지 않는다. OCR 반영 뒤 Codex --wait를 순차 실행한다.
