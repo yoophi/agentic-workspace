@@ -24,8 +24,14 @@ pub struct LedgerFixtureReport {
     unsupported_contract_rows: u64,
     unvalidated_result_rows: u64,
     typed_result_rows: u64,
+    ignored_result_member_values: u64,
 }
 impl LedgerFixtureReport {
+    /// Original known-result reader discarded these member values; unknown
+    /// contracts and opaque fault details remain separately unvalidated.
+    pub fn ignored_result_member_values(&self) -> u64 {
+        self.ignored_result_member_values
+    }
     pub fn schema_version(&self) -> u32 {
         self.version
     }
@@ -260,8 +266,12 @@ fn inspect_connection(
     if broken_operation {
         return Err(FixtureFailure::InvalidReferences);
     }
-    let (unsupported_contract_rows, unvalidated_result_rows, typed_result_rows) =
-        inspect_ledger_identifiers(&db)?;
+    let (
+        unsupported_contract_rows,
+        unvalidated_result_rows,
+        typed_result_rows,
+        ignored_result_member_values,
+    ) = inspect_ledger_identifiers(&db)?;
     db.close().map_err(|_| FixtureFailure::InvalidDatabase)?;
     Ok(LedgerFixtureReport {
         version: declared_schema,
@@ -269,10 +279,11 @@ fn inspect_connection(
         unsupported_contract_rows,
         unvalidated_result_rows,
         typed_result_rows,
+        ignored_result_member_values,
     })
 }
 
-fn inspect_ledger_identifiers(db: &Connection) -> Result<(u64, u64, u64), FixtureFailure> {
+fn inspect_ledger_identifiers(db: &Connection) -> Result<(u64, u64, u64, u64), FixtureFailure> {
     use workbench_protocol::{
         operations::spec_for, IdempotencyKey, IdempotencyScope, OperationId, PrincipalKind,
         RequestId, CONTRACT_REVISION,
@@ -282,6 +293,7 @@ fn inspect_ledger_identifiers(db: &Connection) -> Result<(u64, u64, u64), Fixtur
     let mut unsupported = 0;
     let mut unvalidated = 0;
     let mut typed_results = 0;
+    let mut ignored_results = 0;
     while let Some(row) = rows.next().map_err(invalid)? {
         let text = |index| {
             row.get_ref(index)
@@ -312,16 +324,18 @@ fn inspect_ledger_identifiers(db: &Connection) -> Result<(u64, u64, u64), Fixtur
         if row.get::<_, bool>(5).map_err(invalid)? {
             unvalidated += 1;
             if known {
-                super::ledger_results::verify(
+                let ignored = super::ledger_results::verify(
                     kind.ok_or(FixtureFailure::UnsupportedSchema)?,
                     text(6)?,
                     text(7)?.as_bytes(),
                 )?;
+                ignored_results +=
+                    u64::try_from(ignored).map_err(|_| FixtureFailure::QuotaExceeded)?;
                 typed_results += 1;
             }
         }
     }
-    Ok((unsupported, unvalidated, typed_results))
+    Ok((unsupported, unvalidated, typed_results, ignored_results))
 }
 
 use crate::domain::{
@@ -343,12 +357,18 @@ pub use super::settings_policy::SettingsFixtureAudit;
 /// immutable ownership/provenance and full archive promotion remain separate.
 #[derive(Debug)]
 pub struct JsonFixtureReport {
+    ignored_member_values: usize,
     records: usize,
     font_size_step: Option<i8>,
     unsupported_replay_records: usize,
     settings_policy: Option<super::settings_policy::SettingsFixtureAudit>,
 }
 impl JsonFixtureReport {
+    /// Original reader discarded member values only. Names/contents are not
+    /// retained here; nonzero counts require a compatible full admission policy.
+    pub fn ignored_member_values(&self) -> usize {
+        self.ignored_member_values
+    }
     pub fn settings_policy(&self) -> Option<&SettingsFixtureAudit> {
         self.settings_policy.as_ref()
     }
@@ -780,6 +800,7 @@ pub fn inspect_json_fixture(
     let Some(bytes) = bytes else {
         return Ok(JsonFixtureReport {
             unsupported_replay_records: 0,
+            ignored_member_values: 0,
             settings_policy: (id == StoreId::AgentRunSettings).then(SettingsFixtureAudit::default),
             records: usize::from(id == StoreId::Appearance),
             font_size_step: if id == StoreId::Appearance {
@@ -792,35 +813,48 @@ pub fn inspect_json_fixture(
     inspect_json_shape(bytes)?;
     let mut unsupported_replay_records = 0;
     let mut settings_policy = None;
+    let mut ignored_member_values = 0;
     let records = match id {
         StoreId::Projects => {
-            let rows: Vec<Project> = typed(bytes)?;
+            let rows: Vec<Project> =
+                super::fixture_deserialization::parse(bytes, &mut ignored_member_values)
+                    .map_err(|_| FixtureFailure::InvalidJson)?;
             unique(rows.iter().map(|r| r.id.as_str()))?;
             rows.len()
         }
         StoreId::SavedPrompts => {
-            let rows: Vec<SavedPrompt> = typed(bytes)?;
+            let rows: Vec<SavedPrompt> =
+                super::fixture_deserialization::parse(bytes, &mut ignored_member_values)
+                    .map_err(|_| FixtureFailure::InvalidJson)?;
             unique(rows.iter().map(|r| r.id.as_str()))?;
             rows.len()
         }
         StoreId::Goals => {
-            let rows: Vec<ThreadGoal> = typed(bytes)?;
+            let rows: Vec<ThreadGoal> =
+                super::fixture_deserialization::parse(bytes, &mut ignored_member_values)
+                    .map_err(|_| FixtureFailure::InvalidJson)?;
             unique(rows.iter().map(|r| r.working_directory.as_str()))?;
             rows.len()
         }
         StoreId::AgentRunSettings => {
-            let rows: Vec<AgentRunSettings> = typed(bytes)?;
+            let rows: Vec<AgentRunSettings> =
+                super::fixture_deserialization::parse(bytes, &mut ignored_member_values)
+                    .map_err(|_| FixtureFailure::InvalidJson)?;
             unique(rows.iter().map(|r| r.working_directory.as_str()))?;
             settings_policy = Some(super::settings_policy::inspect(&rows));
             rows.len()
         }
         StoreId::AcpSessions => {
-            let rows: Vec<AcpSessionRecord> = typed(bytes)?;
+            let rows: Vec<AcpSessionRecord> =
+                super::fixture_deserialization::parse(bytes, &mut ignored_member_values)
+                    .map_err(|_| FixtureFailure::InvalidJson)?;
             unique(rows.iter().map(|r| r.run_id.as_str()))?;
             rows.len()
         }
         StoreId::OrchestrationSessions => {
-            let rows: Vec<OrchestrationSession> = typed(bytes)?;
+            let rows: Vec<OrchestrationSession> =
+                super::fixture_deserialization::parse(bytes, &mut ignored_member_values)
+                    .map_err(|_| FixtureFailure::InvalidJson)?;
             unique(rows.iter().map(|r| r.id.as_str()))?;
             for session in &rows {
                 if session.schema_version
@@ -833,9 +867,12 @@ pub fn inspect_json_fixture(
             rows.len()
         }
         StoreId::Appearance => {
-            let row: Appearance = typed(bytes)?;
+            let row: Appearance =
+                super::fixture_deserialization::parse(bytes, &mut ignored_member_values)
+                    .map_err(|_| FixtureFailure::InvalidJson)?;
             return Ok(JsonFixtureReport {
                 records: 1,
+                ignored_member_values,
                 unsupported_replay_records: 0,
                 settings_policy: None,
                 font_size_step: Some(if (-2..=2).contains(&row.font_size_step) {
@@ -846,7 +883,9 @@ pub fn inspect_json_fixture(
             });
         }
         StoreId::SessionWindows => {
-            let rows: Vec<Window> = typed(bytes)?;
+            let rows: Vec<Window> =
+                super::fixture_deserialization::parse(bytes, &mut ignored_member_values)
+                    .map_err(|_| FixtureFailure::InvalidJson)?;
             unique(rows.iter().map(|r| r.working_directory.as_str()))?; // Type-check all original scalar fields without normalization or writes.
             for r in &rows {
                 let _ = (r.x, r.y, r.width, r.height);
@@ -854,7 +893,9 @@ pub fn inspect_json_fixture(
             rows.len()
         }
         StoreId::WorkspaceLayouts => {
-            let rows: Vec<Layout> = typed(bytes)?;
+            let rows: Vec<Layout> =
+                super::fixture_deserialization::parse(bytes, &mut ignored_member_values)
+                    .map_err(|_| FixtureFailure::InvalidJson)?;
             unique(rows.iter().map(|r| r.working_directory.as_str()))?;
             for r in &rows {
                 let _ = (&r.outer_panel_width_px, &r.panel_widths_px);
@@ -865,6 +906,7 @@ pub fn inspect_json_fixture(
     };
     Ok(JsonFixtureReport {
         unsupported_replay_records,
+        ignored_member_values,
         settings_policy,
         records,
         font_size_step: None,

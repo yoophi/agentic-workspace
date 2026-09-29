@@ -7,3 +7,5 @@ mod ledger_schema;
 mod ledger_results;
 
 mod settings_policy;
+
+mod fixture_deserialization;

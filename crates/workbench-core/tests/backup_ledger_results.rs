@@ -68,7 +68,10 @@ fn original_output(id: OperationId) -> Value {
 }
 fn inspect(paths: &DataPaths) -> Result<(), FixtureFailure> {
     let before = fs::read(paths.ledger_file()).unwrap();
-    let result = inspect_ledger_fixture(&paths.ledger_file(), 3).map(|_| ());
+    let result = inspect_ledger_fixture(&paths.ledger_file(), 3).map(|report| {
+        assert_eq!(report.typed_result_rows(), 1);
+        assert_eq!(report.unvalidated_result_rows(), 1);
+    });
     assert_eq!(fs::read(paths.ledger_file()).unwrap(), before);
     result
 }
@@ -135,4 +138,30 @@ fn stored_state_result_and_aggregate_revision_must_match_original_transactions()
             "{mutation}"
         );
     }
+}
+
+#[test]
+fn original_output_and_fault_ignored_members_remain_unvalidated_without_private_diagnostics() {
+    let mut output = original_output(OperationId::AgentRunSettingsSave);
+    output["privateOutputField"] = json!({"privateNested":[1,2,3]});
+    output["commandOverrides"]["privateNestedField"] = json!(1);
+    let (_dir, paths) = fixture(OperationId::AgentRunSettingsSave, &output, false);
+    let before = fs::read(paths.ledger_file()).unwrap();
+    let report = inspect_ledger_fixture(&paths.ledger_file(), 3).unwrap();
+    assert_eq!(report.ignored_result_member_values(), 2);
+    assert_eq!(report.typed_result_rows(), 1);
+    assert_eq!(report.unvalidated_result_rows(), 1);
+    assert_eq!(fs::read(paths.ledger_file()).unwrap(), before);
+    assert!(!format!("{report:?}").contains("private"));
+    let mut fault = serde_json::to_value(
+        workbench_protocol::WorkbenchFault::internal(RequestId::new("request").unwrap(), "private")
+            .with_details(json!({"privateOpaqueDetail":{"privateNested":1}})),
+    )
+    .unwrap();
+    fault["privateFutureFaultField"] = json!(1);
+    let (_dir, paths) = fixture(OperationId::ProjectCreate, &fault, true);
+    let report = inspect_ledger_fixture(&paths.ledger_file(), 3).unwrap();
+    assert_eq!(report.ignored_result_member_values(), 1); // details is original opaque Value, not ignored.
+    assert_eq!(report.unvalidated_result_rows(), 1);
+    assert!(!format!("{report:?}").contains("private"));
 }

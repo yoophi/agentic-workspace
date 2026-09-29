@@ -97,3 +97,10 @@ ledger key/request는 원 Unicode character1–128 계약을 검사한다. princ
 known result에 기존 bounded JSON preflight(1MiB/nodes8192/depth32/member128/string256KiB, duplicate rejection)를 적용한 뒤 원 DTO를 읽는다. EmptyOutput은 원 serializer의 null이며 삭제/Git worktree operation에 적용한다. fault.details와 DTO의 원 reader가 허용한 unknown fields는 full typed credential policy를 입증하지 않는다. report는 값·env key·payload를 진단에 싣지 않으며 result bytes/key/fingerprint/state/revision을 수정하지 않는다. workload quota를 native heap/RSS/latency 측정 근거로 확대하지 않는다.
 
 SettingsFixtureAudit은 원 normalize_settings/effective_profiles를 private clone에만 적용해 변경/원 invariant 거절/legacy built-in seed/중복·빈 profile ID/unknown agent type을 수량으로 기록한다. selected profile은 원 app-global APP_COMMAND_OVERRIDE_SETTINGS_KEY 목록과 대조하며 local override를 launch selector로 가장하지 않는다. missing_selected_profiles는 목록 부재 증거일 뿐 external catalog 조회나 실제 launch 실패 판정이 아니다. 삭제된 선택을 default로 치환하거나 모든 built-in을 disable해 재설정을 대신하지 않는다. archive bytes는 그대로 보존하고 live save/restore/launch gate와 ReconfigurationRequired CAS는 production prerequisite 뒤 검증한다.
+
+
+### Original-reader ignored legacy member disposition
+
+private fixture_deserialization은 원 Serde Deserializer/Visitor/Seed/Access/Variant 호출을 그대로 위임하고 deserialize_ignored_any에서만 수량을 증가시킨다. unknown member 하나의 무시된 subtree는1회이며 이름·값·경로는 report에 보존하지 않는다.9개 JSON store와 known current Durable output/fault에 적용한다. nested typed field는 원 reader shape로 검사하고 dynamic env/command/panel-width map 및 원 fault.details Value는 임의 unknown field로 분류하지 않는다. 이는 원 reader가 실제 버린 값의 관측이며 flatten/internally-tagged Content buffer/opaque Value/미래 model을 포함한 exhaustive unknown-schema 증명이 아니다. unknown operation/contract는 별도 unsupported/unvalidated 수량을 유지한다.
+
+preflight duplicate/node/depth/member/string/byte quota는 무시된 subtree 내부에도 먼저 적용한다. original optional/default/serde(skip) legacy는 삭제/원본 정규화 없이 읽으며 nonzero ignored 수량은 full compatibility/admission policy가 필요함을 나타낸다.0도 완전한 credential/projection/provenance 보장이 아니다. SemanticArchive/RestorableBackup 발급 없음, fixture-only T008 partial과 T020/T022 production prerequisite·045 gate 변화 없음.

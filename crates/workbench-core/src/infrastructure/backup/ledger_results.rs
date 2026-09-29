@@ -9,16 +9,17 @@ use workbench_protocol::{
     },
     OperationId, WorkbenchFault,
 };
-fn typed<T: DeserializeOwned>(bytes: &[u8]) -> Result<(), FixtureFailure> {
-    serde_json::from_slice::<T>(bytes)
-        .map(|_| ())
+fn typed<T: DeserializeOwned>(bytes: &[u8]) -> Result<usize, FixtureFailure> {
+    let mut ignored = 0;
+    super::fixture_deserialization::parse::<T>(bytes, &mut ignored)
+        .map(|_| ignored)
         .map_err(|_| FixtureFailure::InvalidDatabase)
 }
 pub(super) fn verify(
     operation: OperationId,
     state: &str,
     bytes: &[u8],
-) -> Result<(), FixtureFailure> {
+) -> Result<usize, FixtureFailure> {
     inspect_json_shape(bytes).map_err(|e| {
         if e == FixtureFailure::InvalidJson {
             FixtureFailure::InvalidDatabase
