@@ -90,3 +90,7 @@ job `review-mum8fbjo-to2qky`, thread `01a0eb9f-6bf5-7ee3-b015-90e28ba330a4`, bas
 ## MF1 host 추가 memory 지적 (기존 유효 리뷰 보존)
 
 22파일 리뷰가 종료한 뒤 긴 escaped root key/source enum의 derived diagnostics heap 경로를 추가 재현했다. **Medium1 유효**: 공개 error 문자열 discard 전 formatter/scratch가 이미 peak1048608B/1048612B를 할당하여 선언 budget794660B/794681B를 넘었다. `aw-046-escaped-diagnostic-memory.log` exit101/executed1/filtered2 보존. limits/threshold를 높이지 않고 current format1 valid key64/value128을 먼저 검사하는 non-retaining streaming preflight로 차단한다. duplicate/unknown/per-field grammar의 본 검사는 유지한다. 수정 후 두 case524395B/524398B, manifest8/archive7/allocator3 모두 green/filtered0/exit0(`aw-046-escaped-diagnostic-green.log`). 현재 targeted 총37개이며 이것은 전체 fresh gate 수량이 아니다. production latency/OS RSS/semantic SQLite heap·모든 입력의 엄밀 상한을 입증했다고 주장하지 않는다. MF1 code 변경은 다음 순차 OCR→Codex에 넘기되 이전 approve 결과를 기록 순서만으로 무효화하지 않는다.
+
+### MF1 수정 OCR delegate (Codex 선행)
+
+base `cfe7a19`/head `d7cf5ef`, 자동 total5/reviewable2 Rust/excluded3 Markdown, host 전체5/5 실제 검토/skipped0. 결과 `aw-046-diagnostic-ocr-host-review.json`, verdict approve/findings0. global key64/value128은 기존 유효 format1 string 길이를 허용하며 original strict typed grammar·byte limit·동일 heap budgets를 유지한다. escaped preflight scratch의 비용을 0이라고 주장하지 않고 실제 peak를 보존한다. 다음 Codex는 실제 바뀐 parser code를 확인하며 이전 리뷰와 합쳐 final22 diff 전체 coverage를 판정한다.
