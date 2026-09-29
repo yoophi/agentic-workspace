@@ -441,8 +441,19 @@ fn orchestration_references(s: &OrchestrationSession) -> Result<usize, FixtureFa
     let task_by_id: HashMap<_, _> = s.tasks.iter().map(|t| (t.id.as_str(), t)).collect();
     let report_by_id: HashMap<_, _> = s.reports.iter().map(|r| (r.id.as_str(), r)).collect();
     let own_report = |id: &str, task: &str| report_by_id.get(id).is_some_and(|r| r.task_id == task);
+    // Only delegateGoal creates Main-assigned root tasks. Its retained replay
+    // record proves the origin; generation may differ after a later handoff.
+    let delegated_roots: HashSet<_> = s
+        .idempotency_records
+        .iter()
+        .filter(|r| r.operation == "delegateGoal")
+        .filter_map(|r| r.result_ref.split('|').next())
+        .collect();
     let valid = optional_exists(&s.active_coordinator_generation_id, &generations)
         && s.nodes.iter().all(|n| {
+            if n.id == s.main_node_id {
+                return n.assigned_task_id.is_none();
+            }
             n.assigned_task_id.as_deref().is_none_or(|task| {
                 task_by_id
                     .get(task)
@@ -462,8 +473,11 @@ fn orchestration_references(s: &OrchestrationSession) -> Result<usize, FixtureFa
                     node_by_id.get(node).is_some_and(|n| {
                         // Original delegateGoal assigns root tasks to Main
                         // without its exclusive child assigned_task_id slot.
-                        n.id == s.main_node_id
-                            || n.assigned_task_id.as_deref() == Some(t.id.as_str())
+                        if n.id == s.main_node_id {
+                            t.parent_task_id.is_none() && delegated_roots.contains(t.id.as_str())
+                        } else {
+                            n.assigned_task_id.as_deref() == Some(t.id.as_str())
+                        }
                     })
                 })
                 && t.latest_result_report_id.as_deref().is_none_or(|id| {

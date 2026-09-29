@@ -63,7 +63,12 @@ fn original_service_reassignment_preserves_history_and_reciprocal_current_bindin
 #[test]
 fn one_sided_current_child_assignments_are_rejected_without_rewriting_history() {
     let (before, after) = fixture_setup::reassignment_fixture();
-    for mutation in ["clear-node", "change-task", "clear-new-node"] {
+    for mutation in [
+        "clear-node",
+        "change-task",
+        "clear-new-node",
+        "child-to-main",
+    ] {
         let mut f = if mutation == "clear-new-node" {
             after.clone()
         } else {
@@ -72,7 +77,38 @@ fn one_sided_current_child_assignments_are_rejected_without_rewriting_history() 
         match mutation {
             "clear-node" => f[0]["nodes"][1]["assignedTaskId"] = Value::Null,
             "change-task" => f[0]["tasks"][0]["assignedNodeId"] = json!("new-child"),
+            "child-to-main" => {
+                f[0]["nodes"][1]["assignedTaskId"] = Value::Null;
+                f[0]["tasks"][0]["assignedNodeId"] = json!(MAIN_AGENT_NODE_ID);
+            }
             _ => f[0]["nodes"][2]["assignedTaskId"] = Value::Null,
+        }
+        assert_eq!(
+            check(&f),
+            Err(FixtureFailure::InvalidReferences),
+            "{mutation}"
+        );
+    }
+}
+#[test]
+fn main_assignment_requires_original_delegated_root_origin_and_no_exclusive_slot() {
+    let normal = fixture_action(Some("delegateGoal"));
+    assert_eq!(check(&normal), Ok(1));
+    for mutation in ["missing-origin", "non-root", "exclusive-main-slot"] {
+        let mut f = normal.clone();
+        let index = f[0]["tasks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .position(|t| t["assignedNodeId"] == MAIN_AGENT_NODE_ID)
+            .unwrap();
+        match mutation {
+            "missing-origin" => f[0]["idempotencyRecords"]
+                .as_array_mut()
+                .unwrap()
+                .retain(|r| r["operation"] != "delegateGoal"),
+            "non-root" => f[0]["tasks"][index]["parentTaskId"] = f[0]["tasks"][0]["id"].clone(),
+            _ => f[0]["nodes"][0]["assignedTaskId"] = f[0]["tasks"][index]["id"].clone(),
         }
         assert_eq!(
             check(&f),

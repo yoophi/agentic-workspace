@@ -183,3 +183,11 @@ C-G1 “reassignment test accepts an impossible current task binding”은 유�
 ### C-G1 반영 후 OCR delegate
 
 base d4368db/head485f215 전체 cohesive9개: automatic5 Rust reviewed5/5, excluded4 Markdown unsupported_ext, host manual9/9·skipped0·지적0·approve. preview/rules/host `/private/tmp/aw-046-reciprocal-ocr-{preview,rules,host-review}.json`. Git 직접 union9/중복0 일치. 원 reassign/adopt/report·delegateGoal source, before/after metadata 전체 equality와 세 부정 mutation, owner binding·문서 증거 범위를 확인했다. 이 결과를 먼저 기록한 뒤 같은 source에서 Codex --wait를 실행한다.
+
+### C-G1 후속 Codex 및 Main 예외 판정
+
+job `review-mumbjv6l-oxltbj`, thread `01a0ebef-8a3a-7593-9a21-900e775a413e`, base d4368db/head49a8968(source485f215), `/private/tmp/aw-046-reciprocal-codex-review.md`/`.exit` actual0. supplied diff 전체9/9(5 Rust/4 Markdown), 원 verdict needs-attention·Medium1을 보존한다. 추가 source 조회 도구는 실패했으므로 unchanged 원 서비스/full validator 조회 완료로 쓰지 않는다.
+
+C-G2 “Main exception admits a child task with an impossible current assignment”은 유효하다. 원 delegateGoal(685–746)은 parent 없는 root task와 task|generation|dispatch replay record를 함께 저장하며 Main exclusive slot을 쓰지 않는다. 원 reassign_task(1563–1570)는 target이 Main의 direct child여야 하므로 child→Main은 허용되지 않는다. Main 예외를 retained delegateGoal replay로 식별되는 parent 없는 root로 제한하고 Main.assignedTaskId는 none이어야 한다. known result_ref의 전체3부분/참조는 기존 replay 검사로 확인한다. handoff 후 task generation이 바뀌는 정상 history는 유지한다.
+
+`aw-046-main-root-red.log`/`.exit` graph10pass/1fail actual101에서 child-to-main이 기존 조건을 통과함을 재현했다. 수정 뒤 `aw-046-main-root-final.log`/`.exit` affected graph12/owned8/nested7/schema11=38pass/0fail/0filtered actual0. 정상 original delegate root와 child→Main/누락 origin/non-root/Main exclusive slot 부정 fixture를 확인했다. nested historical fixture도 실제 delegateGoal의 retained root/dispatch/replay shape로 명시했다. `aw-046-main-root-clippy.log`/`.exit` strict Clippy actual0. T008 partial7/31 및 production gate를 유지한다. 다음 Codex에는 관련 원 전체 함수와 validator 전체 source를 prompt에 직접 제공하고 제공/실제 검토 범위를 분리 기록한다.

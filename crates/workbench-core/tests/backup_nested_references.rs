@@ -12,6 +12,10 @@ fn fixture() -> Value {
     s["generations"] = json!([{"id":"g","ordinal":1,"mainNodeId":"main-agent-run","runId":"old-main","previousGenerationId":null,"status":"ended","startedAt":"now","endedAt":"later","handoffSummary":null,"successorGenerationId":null}]);
     s["tasks"] = json!([{"id":"t","parentTaskId":null,"coordinatorGenerationId":"g","assignedNodeId":"main-agent-run","title":"t","objective":"o","constraints":[],"expectedResult":"r","dependencyTaskIds":[],"status":"completed","awaitingHandoff":false,"accessPolicy":"readOnly","attempt":1,"latestResultReportId":"r","failure":null,"revision":1,"createdAt":"now","startedAt":"now","completedAt":"later","updatedAt":"later"}]);
     s["reports"] = json!([{"id":"r","requestId":"request","taskId":"t","reporterNodeId":"main-agent-run","reporterRunId":"historical-run","type":"result","progressPercent":null,"summary":"private","findings":[],"artifactRefs":[],"unresolved":[],"confidence":null,"createdAt":"now"}]);
+    // Retained Main root from the original delegateGoal shape. Main does not
+    // have a child's exclusive assignedTaskId slot, but origin must be explicit.
+    s["dispatches"] = json!([{"id":"d","intent":"delegate","targetMode":"coordinator","message":"goal","delivery":"send","targets":[{"panelId":"main-agent-run","runId":"old-main","requestId":"goal-target","status":"accepted","failureCode":null,"failureReason":null}],"createdBy":"user","createdAt":"now","updatedAt":"now"}]);
+    s["idempotencyRecords"] = json!([{"actorKey":"bench","operation":"delegateGoal","requestId":"goal","payloadFingerprint":"fp","resultRef":"t|g|d","createdAt":"now"}]);
     json!([s])
 }
 fn check(value: &Value) -> Result<(), FixtureFailure> {
