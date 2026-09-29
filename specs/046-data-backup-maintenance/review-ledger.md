@@ -104,3 +104,18 @@ job `review-mum8qc2n-2gq88b`, thread `01a0eba7-42cf-7a71-8d25-5ddd686b4540`, bas
 exact `8bc9ddd`, clean start, `/private/tmp/aw-046-foundation-gate-1/`, sole executor handle3280 actual exit0. fmt/clippy/workspace all-targets cargo/check-types/pnpm test/build/client integration/AW integration8/8 actual exit0/complete. Rust1105/0/7/filtered0, AW fresh679, integration7/14. cache counts는 validation.md에 구분했다. Task7/31 complete·24 remain 및 macOS T010 PENDING/T016 금지를 유지한다. source/lock 변경 없이 이 기록만 추가하며 유효 리뷰/시험을 반복하지 않는다. 다음 T008 owned SQLite image 작업은 새 code 변경으로 별도 targeted 검증/순차 리뷰를 수행한다.
 
 T008의 독립 잔여는 fixture schema/reference와 동일 owned image의 read-only inspection·capability 구분이다. 실제 repository 복구/설치본 restore parity는 T015/T028 등 gated 전체 기능 과제이며 독립 T008의 완료 조건과 혼동하지 않는다. credential projection/replay 실제 export·restore는 T020/T022의 별도 prerequisite로 유지하고 전제 없이 SemanticArchive를 발급하지 않는다.
+
+
+## T008 owned SQLite / nested reference checkpoint (진행 중)
+
+기존 gate1 exact8bc9ddd의8/8 exit0은 보존하고 code가 같다는 이유로 반복하지 않는다. `ImmutableFixturePayloads::inspect_ledger`는 동일 owned body를 SQLite-owned bounded read-only copy로 읽고 owner 수명/digest에 report를 묶는다. closed WAL-header image의 header18/19는 copy만 정규화하며 원본 hash/header 불변을 검사한다. v2/v3·newer/corrupt/skew/header 실패2 tests pass/0fail/0filtered exit0(`aw-046-owned-sqlite-green.log`), API 부재 compile-red101도 보존한다.
+
+nested referential fixture를 원 소비 코드와 대조했다. `service.rs`의 report/partial-result 작성 및 `command_service.rs`의 InputResponse 계약에 따라 own task/result type·partial report·notification task/type·input report 검사를 강화한다. original reference checker에서 foreign latest result/notification type 오류가 통과하는 red1pass/2fail exit101(`aw-046-nested-contract-red.log`)→수정5pass/0fail/0filtered exit0(`aw-046-nested-green.log`). 초기 잘못된 fixture enum/topology로 발생한 InvalidJson0pass/3fail도 `aw-046-nested-red.log`에 구분 보존한다. task successor handoff 후 retained notification generation, historical run 및 non-InputResponse opaque metadata는 실제 정상 경로로 유지한다.
+
+추가 owned JSON report/cross-store audit는9 원 schema/selected references 검사 후 ACP↔orchestration의 matched/different/unscoped/missing disposition을 보존한다. 아직 전체 domain/projection admission이 아니므로 T008 partial·task7/31 완료24잔여·045 T010 PENDING/T016 production 금지를 유지한다. 새9시험 포함 targeted core43pass/0fail/0filtered exit0(`aw-046-owned-nested-targeted.log`/`.exit`)을 확인했다. Clippy/default check 및 OCR→Codex 순차 결과는 실제 종료 뒤 기록한다.
+
+### target 정리 경계
+
+사용자 요청으로 host가 target26GB를 정리했다. 보류 전에 시작한 handle27298은 object copy `No such file or directory`로 실제 exit101(`aw-046-owned-cross-compile.log`)이며 기능 시험을 실행하지 못했다. cargo/rustc가 남지 않은 것을 ps로 확인했다. 새 cargo/build/test는 정리 완료 통보까지 시작하지 않았고 이후 CARGO_INCREMENTAL=0 fresh compilation을 재개했다. 이 환경 실패와 이전 exact HEAD green을 별도로 보존한다.
+
+T008 owned checkpoint strict Clippy `cargo clippy -p workbench-core --all-targets -- -D warnings` actual exit0(`aw-046-owned-clippy.log`/`.exit`), default production `cargo check -p workbench-core --lib` actual exit0(`aw-046-owned-default-check.log`/`.exit`)을 확인했다. test-hooks의 deserialize 기능은 production default에 추가하지 않았다.

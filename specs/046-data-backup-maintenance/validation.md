@@ -35,3 +35,14 @@ T008의 full reference/projection/owned SQLite image 및 실제 data-root/genera
 ### Gate1 actual counts / 실행·캐시 구분
 
 Rust110 harnesses, 1105 pass/0 fail/7 ignored/0 measured/0 filtered. 신규 targeted37개도 이 전체 실행에 포함됐다. check-types13 successful 중12 cache/1 AW fresh; pnpm test12 successful 중11 cache/1 AW fresh(92 files/679 tests pass); build5 successful 중4 cache/1 AW fresh. client integration3 files/7 tests, AW integration3 files/14 tests는 실제 실행해 모두 통과했다. legacy cached 출력에 다른 worktree 경로가 포함된 것은 cache provenance이며 전체 frontend fresh 실행으로 주장하지 않는다. package/Cargo/pnpm lock 변경 없음. release bundle/실제 UI smoke/containment/restore 완료를 이 결과로 대체하지 않는다.
+
+
+## T008 owned image / nested references 추가 검증
+
+parent exact8bc9ddd gate1을 반복하지 않았다. 새 code에 대해 host target 정리 완료 뒤 `CARGO_INCREMENTAL=0 cargo test -p workbench-core`의8 명시 test target을 실행했다. `aw-046-owned-nested-targeted.log`/`.exit`: inventory4/manifest8/archive7/memory3/schema9/binding3/nested5/owned SQLite+JSON4 = **43 pass/0 fail/0 ignored/0 filtered, exit0**. 기존 native app parity3은 이전 코드 증거로 보존하며 이 core 재실행 수량에 더하지 않는다. 이번 새9개 시험과 기존 targeted37개의 서로 다른 시험 합집합은46개지만 전체 workspace fresh 실행 수량이 아니다.
+
+owned SQLite tests는 v2/v3 closed image를 read-only SQLite-owned copy로 검사하고 report/digest를 원 byte owner 수명에 연결한다. 원 source image SHA/header가 성공/실패/반복 검사 후 바뀌지 않는다. corrupt/newer/skew/header 오류 및 hash-valid invalid JSON을 거절한다. cross-store run audit는 matched/different/unscoped/missing disposition을 보존하며 production quiesce·live WAL completeness·모든 reference/projection/replay 검증·SemanticArchive 승격을 주장하지 않는다.
+
+새 구현 전 missing API compile-red101, 잘못된 초기 nested fixture shape101, 실제 nested contract red1pass/2fail101을 구분 보존했다. task handoff/과거 reporter run/Message opaque metadata 정상 순서는 보존한다. 사용자 target 정리 경계에서 기존 handle27298의 object copy ENOENT exit101은 환경 실행 실패이며 통과 수량/기능 회귀 근거에 포함하지 않는다. 새 Clippy/default check 및 순차 OCR→Codex는 실제 종료 뒤 기록한다. Cargo/pnpm lock 변경 없음.
+
+T008 owned checkpoint strict Clippy `cargo clippy -p workbench-core --all-targets -- -D warnings` actual exit0(`aw-046-owned-clippy.log`/`.exit`), default production `cargo check -p workbench-core --lib` actual exit0(`aw-046-owned-default-check.log`/`.exit`)을 확인했다. test-hooks의 deserialize 기능은 production default에 추가하지 않았다.

@@ -88,6 +88,64 @@ pub fn inspect_ledger_fixture(
             | OpenFlags::SQLITE_OPEN_NO_MUTEX,
     )
     .map_err(invalid)?;
+    inspect_connection(db, declared_schema)
+}
+
+/// Non-failing exact reader over already-owned, bounded bytes. SQLite's safe
+/// deserializer owns the copy; only that copy's journal-mode header is changed.
+/// The original hashed image is never modified. This does not prove checkpoint
+/// provenance or that a live WAL's contents were captured.
+struct RollbackImageReader<'a> {
+    bytes: &'a [u8],
+    offset: usize,
+}
+impl std::io::Read for RollbackImageReader<'_> {
+    fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
+        let count = out.len().min(self.bytes.len() - self.offset);
+        out[..count].copy_from_slice(&self.bytes[self.offset..self.offset + count]);
+        for position in [18, 19] {
+            if (self.offset..self.offset + count).contains(&position) {
+                out[position - self.offset] = 1;
+            }
+        }
+        self.offset += count;
+        Ok(count)
+    }
+}
+pub(super) fn inspect_ledger_image(
+    bytes: &[u8],
+    declared_schema: u32,
+) -> Result<LedgerFixtureReport, FixtureFailure> {
+    if !(1..=3).contains(&declared_schema) {
+        return Err(FixtureFailure::UnsupportedSchema);
+    }
+    if bytes.len() > 16 * 1024 * 1024 {
+        return Err(FixtureFailure::QuotaExceeded);
+    }
+    if bytes.len() < 100
+        || &bytes[..16] != b"SQLite format 3\0"
+        || !matches!(&bytes[18..20], [1, 1] | [2, 2])
+    {
+        return Err(FixtureFailure::InvalidDatabase);
+    }
+    let mut db = Connection::open_in_memory().map_err(invalid)?;
+    db.execute_batch("PRAGMA temp_store=MEMORY;")
+        .map_err(invalid)?;
+    // sz equals the reader's exact immutable length, so read_exact cannot fail.
+    // No arbitrary caller reader or filesystem access is admitted here.
+    db.deserialize_read_exact(
+        rusqlite::MAIN_DB,
+        RollbackImageReader { bytes, offset: 0 },
+        bytes.len(),
+        true,
+    )
+    .map_err(invalid)?;
+    inspect_connection(db, declared_schema)
+}
+fn inspect_connection(
+    db: Connection,
+    declared_schema: u32,
+) -> Result<LedgerFixtureReport, FixtureFailure> {
     db.busy_timeout(Duration::from_millis(100))
         .map_err(invalid)?;
     db.execute_batch("PRAGMA query_only=ON; PRAGMA trusted_schema=OFF; PRAGMA cache_size=-2048;")
@@ -153,7 +211,7 @@ use serde::{
     de::{self, DeserializeOwned, DeserializeSeed, MapAccess, SeqAccess, Visitor},
     Deserialize,
 };
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 /// Original typed schema and selected in-store reference checks only. Native
 /// shapes are mirrored wire DTOs, not a dependency on a Tauri application.
@@ -299,7 +357,8 @@ fn orchestration_references(s: &OrchestrationSession) -> Result<(), FixtureFailu
     let nodes: HashSet<_> = s.nodes.iter().map(|n| n.id.as_str()).collect();
     let generations: HashSet<_> = s.generations.iter().map(|g| g.id.as_str()).collect();
     let tasks: HashSet<_> = s.tasks.iter().map(|t| t.id.as_str()).collect();
-    let reports: HashSet<_> = s.reports.iter().map(|r| r.id.as_str()).collect();
+    let report_by_id: HashMap<_, _> = s.reports.iter().map(|r| (r.id.as_str(), r)).collect();
+    let own_report = |id: &str, task: &str| report_by_id.get(id).is_some_and(|r| r.task_id == task);
     let valid = optional_exists(&s.active_coordinator_generation_id, &generations)
         && s.nodes
             .iter()
@@ -313,7 +372,19 @@ fn orchestration_references(s: &OrchestrationSession) -> Result<(), FixtureFailu
             generations.contains(t.coordinator_generation_id.as_str())
                 && optional_exists(&t.parent_task_id, &tasks)
                 && optional_exists(&t.assigned_node_id, &nodes)
-                && optional_exists(&t.latest_result_report_id, &reports)
+                && t.latest_result_report_id.as_deref().is_none_or(|id| {
+                    report_by_id.get(id).is_some_and(|r| {
+                        r.task_id == t.id
+                            && r.report_type
+                                == crate::domain::agent_orchestration::TaskReportType::Result
+                    })
+                })
+                && t.failure.as_ref().is_none_or(|failure| {
+                    failure
+                        .partial_result_report_ids
+                        .iter()
+                        .all(|id| own_report(id, &t.id))
+                })
                 && t.dependency_task_ids
                     .iter()
                     .all(|id| tasks.contains(id.as_str()))
@@ -324,11 +395,20 @@ fn orchestration_references(s: &OrchestrationSession) -> Result<(), FixtureFailu
         && s.commands.iter().all(|c| {
             tasks.contains(c.task_id.as_str())
                 && nodes.contains(c.node_id.as_str())
-                && optional_exists(&c.input_report_id, &reports)
+                && (c.kind != crate::domain::agent_orchestration::TaskCommandKind::InputResponse
+                    || c.input_report_id.as_deref().is_some_and(|id| {
+                        report_by_id.get(id).is_some_and(|r| {
+                            r.task_id == c.task_id
+                            && r.report_type
+                                == crate::domain::agent_orchestration::TaskReportType::InputRequest
+                        })
+                    }))
         })
         && s.coordinator_notifications.iter().all(|n| {
             tasks.contains(n.task_id.as_str())
-                && reports.contains(n.report_id.as_str())
+                && report_by_id
+                    .get(n.report_id.as_str())
+                    .is_some_and(|r| r.task_id == n.task_id && r.report_type == n.report_type)
                 && generations.contains(n.generation_id.as_str())
         });
     if valid {
@@ -451,4 +531,79 @@ pub fn inspect_json_fixture(
         records,
         font_size_step: None,
     })
+}
+
+/// Cross-store evidence classification, not semantic admission. ACP records can
+/// be absent for pre-launch or retained historical runs; manually adopted runs
+/// can carry an earlier workspace. These dispositions must not trigger recovery
+/// or silently promote an archive to RestorableBackup.
+#[derive(Debug, Default)]
+pub struct RunReferenceAudit {
+    matched_workspace: usize,
+    different_workspace: usize,
+    unscoped: usize,
+    missing_record: usize,
+}
+impl RunReferenceAudit {
+    pub fn matched_workspace(&self) -> usize {
+        self.matched_workspace
+    }
+    pub fn different_workspace(&self) -> usize {
+        self.different_workspace
+    }
+    pub fn unscoped(&self) -> usize {
+        self.unscoped
+    }
+    pub fn missing_record(&self) -> usize {
+        self.missing_record
+    }
+}
+pub(super) fn audit_run_references(
+    acp_bytes: Option<&[u8]>,
+    orchestration_bytes: Option<&[u8]>,
+) -> Result<RunReferenceAudit, FixtureFailure> {
+    // Both bodies must have passed the bounded original schema/reference checker.
+    let acp: Vec<AcpSessionRecord> = acp_bytes.map(typed).transpose()?.unwrap_or_default();
+    let sessions: Vec<OrchestrationSession> = orchestration_bytes
+        .map(typed)
+        .transpose()?
+        .unwrap_or_default();
+    let records: HashMap<_, _> = acp.iter().map(|r| (r.run_id.as_str(), r)).collect();
+    let mut result = RunReferenceAudit::default();
+    for session in &sessions {
+        let mut runs = HashSet::new();
+        runs.extend(
+            session
+                .nodes
+                .iter()
+                .filter_map(|n| n.current_run_id.as_deref()),
+        );
+        runs.extend(session.generations.iter().map(|g| g.run_id.as_str()));
+        runs.extend(session.reports.iter().map(|r| r.reporter_run_id.as_str()));
+        runs.extend(session.commands.iter().map(|c| c.run_id.as_str()));
+        runs.extend(
+            session
+                .coordinator_notifications
+                .iter()
+                .filter_map(|n| n.main_run_id.as_deref()),
+        );
+        runs.extend(
+            session
+                .dispatches
+                .iter()
+                .flat_map(|d| d.targets.iter())
+                .filter_map(|t| t.run_id.as_deref()),
+        );
+        for run in runs {
+            match records.get(run) {
+                Some(record) if record.workspace_id.as_deref() == Some(session.id.as_str()) => {
+                    result.matched_workspace += 1
+                }
+                Some(record) if record.workspace_id.is_some() => result.different_workspace += 1,
+                Some(_) => result.unscoped += 1,
+                _ => result.missing_record += 1,
+            }
+        }
+    }
+    Ok(result)
 }

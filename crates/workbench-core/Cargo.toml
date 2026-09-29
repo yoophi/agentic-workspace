@@ -6,7 +6,7 @@ description = "Workbench implementation for Agentic Workbench: operation registr
 
 [features]
 # integration test가 crash point·복구 지연을 주입할 때만 켠다. 운영 빌드에는 포함되지 않는다.
-test-hooks = []
+test-hooks = ["rusqlite/serialize"]
 
 [dependencies]
 workbench-protocol = { path = "../workbench-protocol" }
