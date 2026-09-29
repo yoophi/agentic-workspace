@@ -167,3 +167,7 @@ supervisor 실행 조정에 따라 작은 checkpoint 재리뷰 대신 T008의 �
 새 `common/backup_graph.rs`는 두 test target이 공유하는 original producer fixture이며 별도 test harness를 만들거나 같은 시험을 중복 등록하지 않는다. 다음 순차 OCR→Codex는 cohesive diff 전체와 경계값 오탐 판정 시험/문서를 함께 확인한다. marker count0으로 full admission을 가장하거나 T010/T016을 완화하지 않는다.
 
 Cohesive source strict Clippy(`CARGO_INCREMENTAL=0 cargo clippy -p workbench-core --all-targets -- -D warnings`) actual exit0: `/private/tmp/aw-046-graph-lifecycle-clippy.log`/`.exit`. 검사 중 코드 변경·중복 실행 없이 동일 handle의 완료 결과를 수집했다.
+
+### Cohesive OCR delegate (Codex 앞 순차 단계)
+
+base d4368db/head cb730c6, automatic total9/reviewable5 Rust/excluded4 Markdown(unsupported_ext). 원 서비스/command producer 및 replay 소비·bound report 구현을 함께 읽고 host가 Markdown4개를 포함한 전체9/9를 수동 검토했다. automatic5/5와 manual9/9 coverage를 분리한다. 발견0, verdict approve. preview/rules/host 결과는 `/private/tmp/aw-046-graph-lifecycle-ocr-{preview,rules,host-review}.json`. Git 직접 diff9개와 합집합 정확 일치·중복0을 확인했다. 기존 C-S1의 unchanged `<1` predicate와 complete-path5경계 회귀를 포함했고 source API 허용 empty request/handoff history 및 metadata-only 범위를 확인했다. 이어 동일 source에서 Codex --wait를 실행한다.
