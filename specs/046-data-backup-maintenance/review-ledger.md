@@ -119,3 +119,10 @@ nested referential fixture를 원 소비 코드와 대조했다. `service.rs`의
 사용자 요청으로 host가 target26GB를 정리했다. 보류 전에 시작한 handle27298은 object copy `No such file or directory`로 실제 exit101(`aw-046-owned-cross-compile.log`)이며 기능 시험을 실행하지 못했다. cargo/rustc가 남지 않은 것을 ps로 확인했다. 새 cargo/build/test는 정리 완료 통보까지 시작하지 않았고 이후 CARGO_INCREMENTAL=0 fresh compilation을 재개했다. 이 환경 실패와 이전 exact HEAD green을 별도로 보존한다.
 
 T008 owned checkpoint strict Clippy `cargo clippy -p workbench-core --all-targets -- -D warnings` actual exit0(`aw-046-owned-clippy.log`/`.exit`), default production `cargo check -p workbench-core --lib` actual exit0(`aw-046-owned-default-check.log`/`.exit`)을 확인했다. test-hooks의 deserialize 기능은 production default에 추가하지 않았다.
+
+
+### Owned/nested OCR delegate (공식 Codex 선행)
+
+base4454ee4/head a9d4c7f, automatic total9/reviewable5(4 Rust+Cargo)/excluded4 Markdown, host manual9/9/skipped0. `aw-046-owned-ocr-preview.json`/rules/host-review 보존, verdict approve/findings0. SQLite safe deserializer copy ownership/read-only flags/원본 hash 불변, exact bounded reader와 invalid image typed failure, report lifetime/digest, nested 정상 handoff와 원 소비 계약, 4문서의 partial/production gate 경계를 실제 검토했다. full semantic approval은 아니다.
+
+companion `adversarial-review --help`가 help가 아닌 기본 main-diff 리뷰를 시작한 잘못된 호출을 분리한다. thread01a0ebc1-7b90-7e90-bd60-6e46d1d98e01, observed job review-mum9r5sv-lomjjr, --help focus/main diff approve0. 이 결과는 지정 base/head의 T008 리뷰가 아니므로 순차 리뷰 coverage/승인으로 세지 않는다. cancel 요청은 이미 종료한 뒤 `No job found`였고 실제 handle54213 exit0/PID43807 없음/cargo·rustc 없음으로 종료를 확인했다. review가 실행한 CLI help/실패101도 host 검증으로 세지 않는다. 이것은 문서 변경 때문에 유효 리뷰를 취소한 것이 아니다. 공식 T008 Codex --wait는 이 OCR 기록 다음 실행한다.
