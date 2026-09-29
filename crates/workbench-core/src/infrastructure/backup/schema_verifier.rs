@@ -381,6 +381,7 @@ pub use super::settings_policy::SettingsFixtureAudit;
 /// immutable ownership/provenance and full archive promotion remain separate.
 #[derive(Debug)]
 pub struct JsonFixtureReport {
+    native_reader_adjustments: usize,
     ignored_member_values: usize,
     records: usize,
     font_size_step: Option<i8>,
@@ -388,6 +389,11 @@ pub struct JsonFixtureReport {
     settings_policy: Option<super::settings_policy::SettingsFixtureAudit>,
 }
 impl JsonFixtureReport {
+    /// Original native font normalization/window save no-op/layout normalization
+    /// differences only, not current display fit or installed restore parity.
+    pub fn native_reader_adjustments(&self) -> usize {
+        self.native_reader_adjustments
+    }
     /// Original reader discarded member values only. Names/contents are not
     /// retained here; nonzero counts require a compatible full admission policy.
     pub fn ignored_member_values(&self) -> usize {
@@ -823,6 +829,7 @@ pub fn inspect_json_fixture(
     }
     let Some(bytes) = bytes else {
         return Ok(JsonFixtureReport {
+            native_reader_adjustments: 0,
             unsupported_replay_records: 0,
             ignored_member_values: 0,
             settings_policy: (id == StoreId::AgentRunSettings).then(SettingsFixtureAudit::default),
@@ -835,6 +842,7 @@ pub fn inspect_json_fixture(
         });
     };
     inspect_json_shape(bytes)?;
+    let mut native_reader_adjustments = 0;
     let mut unsupported_replay_records = 0;
     let mut settings_policy = None;
     let mut ignored_member_values = 0;
@@ -895,6 +903,7 @@ pub fn inspect_json_fixture(
                 super::fixture_deserialization::parse(bytes, &mut ignored_member_values)
                     .map_err(|_| FixtureFailure::InvalidJson)?;
             return Ok(JsonFixtureReport {
+                native_reader_adjustments: usize::from(!(-2..=2).contains(&row.font_size_step)),
                 records: 1,
                 ignored_member_values,
                 unsupported_replay_records: 0,
@@ -912,7 +921,14 @@ pub fn inspect_json_fixture(
                     .map_err(|_| FixtureFailure::InvalidJson)?;
             unique(rows.iter().map(|r| r.working_directory.as_str()))?; // Type-check all original scalar fields without normalization or writes.
             for r in &rows {
-                let _ = (r.x, r.y, r.width, r.height);
+                // save_bounds trims the key and ignores zero-sized input; get/
+                // monitor-fit can still read old geometry. Preserve, don't drop.
+                native_reader_adjustments += usize::from(
+                    r.working_directory != r.working_directory.trim()
+                        || r.width == 0
+                        || r.height == 0,
+                );
+                let _ = (r.x, r.y);
             }
             rows.len()
         }
@@ -922,13 +938,21 @@ pub fn inspect_json_fixture(
                     .map_err(|_| FixtureFailure::InvalidJson)?;
             unique(rows.iter().map(|r| r.working_directory.as_str()))?;
             for r in &rows {
-                let _ = (&r.outer_panel_width_px, &r.panel_widths_px);
+                // Exact normalize_layout pure conditions; no merge/write/fit.
+                native_reader_adjustments += usize::from(
+                    r.working_directory != r.working_directory.trim()
+                        || r.outer_panel_width_px == Some(0)
+                        || r.panel_widths_px
+                            .iter()
+                            .any(|(k, w)| k.trim().is_empty() || *w == 0),
+                );
             }
             rows.len()
         }
         StoreId::Ledger => return Err(FixtureFailure::InvalidJson),
     };
     Ok(JsonFixtureReport {
+        native_reader_adjustments,
         unsupported_replay_records,
         ignored_member_values,
         settings_policy,

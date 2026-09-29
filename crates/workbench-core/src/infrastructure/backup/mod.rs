@@ -12,3 +12,9 @@ mod fixture_deserialization;
 
 mod declared_env;
 pub use declared_env::BoundDeclaredEnvFixtureReport;
+
+mod admission_policy;
+pub use admission_policy::{
+    BoundAdmissionFixtureReport, FixtureAdmissionRequirement, FixturePolicyDecision,
+    FixtureRequirementKind, LifecycleFixtureDisposition, ProductionPrerequisite,
+};

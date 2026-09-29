@@ -10,6 +10,10 @@ use std::collections::HashSet;
 #[derive(Debug, Default)]
 pub struct SettingsFixtureAudit {
     raw_environment_entries: usize,
+    selected_rows: usize,
+    unselected_rows: usize,
+    disabled_selected_profiles: usize,
+    ambiguous_selected_profiles: usize,
     normalization_changed_rows: usize,
     normalization_rejected_rows: usize,
     seeded_builtin_profiles: usize,
@@ -19,6 +23,18 @@ pub struct SettingsFixtureAudit {
     unknown_agent_types: usize,
 }
 impl SettingsFixtureAudit {
+    pub fn selected_rows(&self) -> usize {
+        self.selected_rows
+    }
+    pub fn unselected_rows(&self) -> usize {
+        self.unselected_rows
+    }
+    pub fn disabled_selected_profiles(&self) -> usize {
+        self.disabled_selected_profiles
+    }
+    pub fn ambiguous_selected_profiles(&self) -> usize {
+        self.ambiguous_selected_profiles
+    }
     /// Every original map entry, even blank keys/empty values or disabled profiles.
     pub fn raw_environment_entries(&self) -> usize {
         self.raw_environment_entries
@@ -54,7 +70,6 @@ pub(super) fn inspect(rows: &[AgentRunSettings]) -> SettingsFixtureAudit {
     // Same exact persisted app-global key used by original get_settings. Local
     // profile data is retained, but must not pretend to be the launch selector.
     let global = effective_profiles(app.map(|r| &r.command_overrides).unwrap_or(&defaults));
-    let available: HashSet<_> = global.iter().map(|p| p.id.as_str()).collect();
     for row in rows {
         result.raw_environment_entries += row.command_overrides.global_env.len()
             + row
@@ -84,13 +99,26 @@ pub(super) fn inspect(rows: &[AgentRunSettings]) -> SettingsFixtureAudit {
             .iter()
             .filter(|id| !ids.contains(**id))
             .count();
-        // This is profile-inventory presence, not proof that a live catalog
-        // lacks this agent or that a request can/cannot launch after restore.
-        if row.working_directory != APP_COMMAND_OVERRIDE_SETTINGS_KEY
-            && !row.agent_id.trim().is_empty()
-            && !available.contains(row.agent_id.trim())
-        {
-            result.missing_selected_profiles += 1;
+        // Original panel filters app-global profiles by enabled before selecting.
+        // Even a missing/disabled selection can reach legacy/catalog fallback:
+        // these are unresolved choices, never proof of launch failure/success.
+        if row.working_directory != APP_COMMAND_OVERRIDE_SETTINGS_KEY {
+            let selected = row.agent_id.trim();
+            if selected.is_empty() {
+                result.unselected_rows += 1;
+            } else {
+                result.selected_rows += 1;
+                let matching: Vec<_> = global.iter().filter(|p| p.id == selected).collect();
+                if matching.is_empty() {
+                    result.missing_selected_profiles += 1;
+                }
+                if !matching.is_empty() && matching.iter().all(|p| !p.enabled) {
+                    result.disabled_selected_profiles += 1;
+                }
+                if matching.len() > 1 {
+                    result.ambiguous_selected_profiles += 1;
+                }
+            }
         }
     }
     result

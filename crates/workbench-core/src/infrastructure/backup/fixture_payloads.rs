@@ -27,6 +27,13 @@ impl std::fmt::Debug for ImmutableFixturePayloads {
     }
 }
 impl ImmutableFixturePayloads {
+    /// Closed, same-owner unresolved admission requirements. Never a semantic,
+    /// restore, idle or launch approval; all production prerequisites remain.
+    pub fn assess_admission_requirements(
+        &self,
+    ) -> Result<super::BoundAdmissionFixtureReport<'_>, FixtureFailure> {
+        super::admission_policy::assess(self)
+    }
     /// Selected known env-map exclusion against declarations on this owner only.
     /// No source omission/projection/reconfiguration/replay/provenance proof.
     pub fn inspect_declared_env_exclusion(
