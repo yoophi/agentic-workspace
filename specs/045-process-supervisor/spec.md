@@ -111,7 +111,7 @@ agent나 helper가 stdout 또는 stderr를 빠르게 내보내거나 줄바꿈 �
 - **FR-011**: 취소·timeout·shutdown은 graceful tree terminate, 제한 시간, force tree kill, direct child wait 순서를 따라야 한다.
 - **FR-012**: 서로 경쟁하는 cancel, 자연 종료, force-stop, future 취소 중 정확히 하나의 종료 결과가 owner에 반영되고 나머지는 멱등이어야 한다.
 - **FR-013**: 서버의 정상 종료가 완료됐을 때 감독 중인 child와 회수되지 않은 direct child는 0개여야 한다.
-- **FR-014**: 서버 비정상 종료 뒤 각 지원 플랫폼에서 descendant가 남지 않게 하거나, 남을 수 있는 경우 다음 시작이 서버가 발급한 nonce와 시작 identity를 검증해 해당 tree만 정리해야 한다. leader 조기 종료, 새 process group/session, double-fork와 reparent 뒤에도 같은 보장을 유지해야 하며 PID만으로 종료해서는 안 된다.
+- **FR-014**: 서버 비정상 종료 뒤 각 지원 플랫폼에서 descendant가 남지 않게 하거나, 남을 수 있는 경우 다음 시작이 실제 macOS prerequisite에서 입증된 재사용 안전 OS identity와 recovery ownership으로 해당 tree만 정리해야 한다. nonce/start-time inventory만으로 env-clear descendant를 식별하거나 완료를 주장해서는 안 된다. 관측 gap 또는 안전한 전체 identity 재획득 실패는 fail-closed이며 readiness/성공을 반환하지 않는다. leader 조기 종료, 새 process group/session, double-fork와 reparent 뒤에도 같은 보장을 유지해야 하며 PID만으로 종료해서는 안 된다.
 - **FR-014a**: keeper가 죽고 서버가 계속 실행되는 경우 서버는 이를 즉시 감지해 cleanup ownership을 인계해야 하며, 서버와 keeper가 함께 죽은 경우 다음 시작은 readiness 전에 모든 durable containment anchor를 reconcile해야 한다.
 - **FR-015**: stdout과 stderr는 동시에 drain되어야 하고, 어느 한쪽의 backpressure가 다른 쪽과 child 종료를 막지 않아야 한다.
 - **FR-016**: 각 stream은 protocol transport와 사용자 표시 로그 중 어느 계약인지 명시해야 하며, 두 종류에 같은 truncation/drop 정책을 적용해서는 안 된다.
@@ -142,7 +142,7 @@ agent나 helper가 stdout 또는 stderr를 빠르게 내보내거나 줄바꿈 �
 - **Frontend layering**: 새 사용자 화면은 필수가 아니다. 기존 run/terminal 상태와 오류 표시는 현재 FSD 경계를 유지한다.
 - **Backend boundary**: lifecycle 규칙과 상태 전이는 application/domain, 실행·신호·pipe·운영체제 containment는 infrastructure, 호출자는 port를 통해 사용한다.
 - **Shared core vs UI**: 공유 UI는 없다. 공통 process lifecycle core와 platform adapter만 공유한다.
-- **Persistence and safety**: durable owner를 먼저 예약하고, process nonce/start identity로 PID 재사용을 방어한다. 환경 값·credential을 저장하거나 출력하지 않는다.
+- **Persistence and safety**: durable owner를 먼저 예약하고, 실제 macOS prerequisite에서 입증된 재사용 안전 OS identity로 PID 재사용을 방어한다. nonce/start identity 조회만으로 atomic signal/recovery를 보장하지 않는다. 환경 값·credential을 저장하거나 출력하지 않는다.
 - **Documentation and Storybook**: ProcessSupervisor 계약, inventory와 플랫폼별 보장을 문서화한다. 새 UI가 없으므로 Storybook 변경은 필요하지 않다.
 
 ## Success Criteria *(mandatory)*

@@ -17,6 +17,7 @@
 - keeper는 보조 group/pipe/wait 경로다. keeper death를 감시하고 adoption 전 death는 abort, publication 뒤 death는 containment-lost/takeover로 처리한다. observer/server/keeper가 모두 죽은 경우에도 next startup이 unfinished anchors를 reconcile한 뒤 readiness를 연다.
 - transient domain helper도 durable containment anchor에서 제외하지 않는다. publication winner와 resolver abort의 CAS, outbox 계약은 `process-lifecycle.md`를 따른다.
 - cleanup complete는 검증된 descendant live set 0과 identity 재획득/관측 gap 없음, direct child/keeper wait 완료를 모두 만족해야 한다. 빠른 leader exit나 group=0만으로 종료 판정을 내리지 않는다.
+- observer journal에는 재사용 안전 identity/lineage/sequence와 durable cursor를 요구하되 birth-before-commit crash나 observer 부재 중 birth를 자동 해결한다고 가정하지 않는다. T007은 그 gap의 안전한 OS ownership/complete-set 복구를 실제 입증한다. 불가능하면 ES 후보를 거절하고 T010을 PENDING으로 유지한다.
 - 위 ownership/recovery/signaling이 T010에서 실제 통과하기 전 T016/production launcher/consumer migration은 금지다.
 
 ## macOS 필수 실제 검증표

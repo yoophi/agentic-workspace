@@ -149,4 +149,15 @@ Codex 반영 targeted 검증은 publication integration 7/7, SQLite ledger unit 
 
 verdict는 **needs-attention, Medium 3**이다. O1 task/US3의 pure policy와 실제 process 시험 혼재, O2 research nonce acceptance/keeper-only recovery와 ES 후보 불일치, O3 상위 roadmap의 활성 3OS/AppImage 잔여 문구는 모두 유효하다. O1은 tasks/output-policy/plan의 in-memory byte·주입 clock/control 경계와 T037/T040/T041/T055 실제 보장 유지로, O2는 research/plan의 ES observer event-gap·안전 identity·hard-kill 재획득 미입증으로, O3는 상위 roadmap의 macOS required/후속 target 분리로 반영했다. actual containment, process pressure/2초 control/reap 증거는 여전히 미완료이며 foundation만으로 성공 조건을 축소하지 않는다.
 
-task행 정규식 `^- \[([ x])\] (T\d{3})(?:\s|$)` 기준 활성 53/완료 9/잔여 44, 후속 제외 4/과거 완료 1이다. Done When 요약 checkbox를 task로 중복 센 이전 58 집계는 폐기한다. exact `a5e51d6` validate 로그의 Rust workspace 합계는 1056 passed/0 failed/7 ignored, job `109215175243` conclusion success이며 현재 amendment의 실행 검증과 구분한다.
+task행 정규식 `^- \[([ x])\] (T\d{3})(?:\s|$)` 기준 활성 53/완료 9/잔여 44, 후속 제외 4/과거 완료 1이다. Done When 요약 checkbox를 task로 중복 센 이전 58 집계는 폐기한다. exact `a5e51d6` validate 로그의 Rust workspace 단계(로그 `Run cargo test --workspace --all-targets` 이후 101 harness summary) 합계는 1049 passed/0 failed/7 ignored, job `109215175243` conclusion success이며 현재 amendment의 실행 검증과 구분한다.
+
+### Scope amendment Codex adversarial 설계 리뷰
+
+OCR 반영 후 `e207d10..689354b` 고정 tree의 18파일 전체를 `--wait --model gpt-6-sol`로 검토했다. 로컬 설정은 reasoning medium이며 job `review-mum4folj-wdz0mu`, thread `01a0eb39-28c6-7323-8591-32021019f2a7`, result `/private/tmp/aw-045-macos-scope-codex-review.json`이다. 실행 종료 코드 0, review verdict **needs-attention, High 1 / Medium 1**이며 ship 승인이 아니다.
+
+| ID | 판정/반영 | 남은 증거 |
+|---|---|---|
+| C1 High | 유효. nonce+leader metadata로 escaped descendant ownership을 복구할 수 없다. data-model/containment/tasks에 identity/lineage/sequence/cursor와 birth-before-journal/observer-death gap을 명시하고 미승인 schema로 분리했다. 필드 추가만으로 보장이 성립하지 않는다 | entitlement-bearing T007에서 안전한 OS ownership 및 complete live-set 재구성 증거. 불가능하면 ES 후보 거절. T010 PENDING/T016 금지 유지 |
+| C2 Medium | 유효. spec FR-014와 persistence의 nonce recovery 강제를 제거하고 실제 입증된 안전 identity/recovery 및 관측 gap fail-closed 요구로 맞췄다 | normative 문구 수정; actual containment 미완료 유지 |
+
+리뷰는 **T036/T038/T039의 isolated in-memory byte policy와 주입 clock/control 작업만 독립 진행 허용**으로 판단했다. 실제 100 MiB/2초 control, ACP fatal request 실패, tree termination/reap는 T037/T040/T041/T055에 유지한다. 이 허용은 production readiness 또는 전체 045/서버 전환 완료 승인이 아니다. a5e51d6의 기존 validate 집계 1056은 frontend Rust harness 7을 섞은 값이었고 workspace 단계 한정 1049/0/7로 정정했다.
