@@ -254,3 +254,10 @@ Strict all-target Clippy actual0(`aw-046-legacy-disposition-clippy.log`/`.exit`)
 ### Ignored-member cohesive OCR delegate
 
 base9029b74/head e6e0441, automatic11total/7Rust reviewed7/7/4Markdown excluded unsupported_ext。 host manual11/11·skipped0·findings0·approve、Git union11/중복0 정확 일치. `/private/tmp/aw-046-legacy-disposition-ocr-{preview,rules,host-review}.json`. wrapper의 full Deserializer/Visitor/Seed/Map/Seq/Enum/Variant 위임·ownership, original default/skip/nested model·dynamic map/opaque Value 의미, unchanged preflight의 duplicate/quota 판정과 same-owner report·typed/unvalidated counter·문서 경계를 검토했다. exhaustive Content/flatten/미래 schema 보장으로 표현하지 않았다. 이어 동일 source에서 Codex --wait를 실행하며 current validator/wrapper 및 원 model/DTO 전체 관련 정의·함수 source를 직접 제공한다.
+
+
+### Ignored-member Codex --wait 결과
+
+job `review-mumd35qs-g2i5ic`, thread `01a0ec16-e77d-7103-a80f-7f181fd3f993`, base9029b74/head0b4b3a1(sourcee6e0441), `/private/tmp/aw-046-legacy-disposition-codex-review.md`/`.exit` actual0. supplied diff11/11 및 complete current validator/wrapper/model/DTO/fault/registry를 검토했다고 보고했다. literal context116362bytes/19sections는 focus에 직접 제공했고 `/private/tmp/aw-046-legacy-disposition-codex-{source-context.md,source-manifest.json,focus.txt}`에 exact HEAD·제공 범위를 보존한다. 초기124347byte focus는 안전 인수 한도 assertion으로 job 실행 전에 중지했다. 변경되지 않은 SQLite transaction/settings policy(직전 리뷰에 전체 제공)는 이번 reader-observation diff의 직접 context에서 제외하고 모든 남은 함수/정의는 중간 truncate 없이 전체를 제공했다.
+
+원 verdict **needs-attention**, High1은 기존 C-R1 credential projection/restored replay/capability admission prerequisite의 중복이다. reviewer는 이번 ignored-member 변경에 새 material defect가 없고 기존 gate이며 새 노출 경로가 아니라고 명시했다. 원 verdict를 승인으로 바꾸지 않으며 새 결함0/기존 prerequisite 중복1/미판정0으로 분리한다. T008 partial7/31 및045 T010/T016·T020/T022 실제 production gate를 유지한다. 같은 부분 구현 재리뷰를 추가 반복하지 않고 새 parser 경로의 전체 gate와 남은 fixture-only admission 정책을 이어간다.

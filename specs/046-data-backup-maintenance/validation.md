@@ -100,3 +100,10 @@ job `review-mumcrh7o-dbgaa4`, thread `01a0ec0e-969c-7241-b515-133cc0da1d3e`, bas
 `aw-046-legacy-fields-red.log`/`.exit` actual101은 새 report API 미구현 compile 실패(기능 assertion 아님). `aw-046-legacy-fields-green.log`/`.exit`4pass/0fail/0filtered actual0, 공유 original producer helper의 unused warning은 사용처가 다른 target에 있는 method로 확인하고 해당 test module에만 allow(dead_code)를 명시했다(시험 skip/threshold 변경 없음). 최종 `/private/tmp/aw-046-legacy-disposition-targeted.log`/`.exit`9harness62pass/0fail/0ignored/0filtered actual0: contract8/results4/legacy4/nested7/graph12/owned8/binding3/schema11/settings5. 기존57 통과와 새로운5 회귀를 구분한다. typed rows에도 unvalidated 결과 수량을 유지한다. core targeted 서로 다른84/기존 native3 합집합87은 전체 fresh gate 수량이 아니다.7/31·T008 partial·045 T010/T016 및 T020/T022 실제 projection/replay/production gate는 유지한다.
 
 Strict all-target Clippy actual0(`aw-046-legacy-disposition-clippy.log`/`.exit`) 및 default lib check actual0(`aw-046-legacy-disposition-default-check.log`/`.exit`). 체크 중 코드 변경·동일 시험 중복 실행 없이 동일 handle 결과를 수집했다. 이 cohesive 변경은 다음 순차 OCR→Codex로 검토한다.
+
+
+### Ignored-member Codex --wait 결과
+
+job `review-mumd35qs-g2i5ic`, thread `01a0ec16-e77d-7103-a80f-7f181fd3f993`, base9029b74/head0b4b3a1(sourcee6e0441), `/private/tmp/aw-046-legacy-disposition-codex-review.md`/`.exit` actual0. supplied diff11/11 및 complete current validator/wrapper/model/DTO/fault/registry를 검토했다고 보고했다. literal context116362bytes/19sections는 focus에 직접 제공했고 `/private/tmp/aw-046-legacy-disposition-codex-{source-context.md,source-manifest.json,focus.txt}`에 exact HEAD·제공 범위를 보존한다. 초기124347byte focus는 안전 인수 한도 assertion으로 job 실행 전에 중지했다. 변경되지 않은 SQLite transaction/settings policy(직전 리뷰에 전체 제공)는 이번 reader-observation diff의 직접 context에서 제외하고 모든 남은 함수/정의는 중간 truncate 없이 전체를 제공했다.
+
+원 verdict **needs-attention**, High1은 기존 C-R1 credential projection/restored replay/capability admission prerequisite의 중복이다. reviewer는 이번 ignored-member 변경에 새 material defect가 없고 기존 gate이며 새 노출 경로가 아니라고 명시했다. 원 verdict를 승인으로 바꾸지 않으며 새 결함0/기존 prerequisite 중복1/미판정0으로 분리한다. T008 partial7/31 및045 T010/T016·T020/T022 실제 production gate를 유지한다. 같은 부분 구현 재리뷰를 추가 반복하지 않고 새 parser 경로의 전체 gate와 남은 fixture-only admission 정책을 이어간다.
