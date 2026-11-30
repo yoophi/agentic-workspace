@@ -9,6 +9,7 @@ local coding projects, Git worktrees, and ACP agent sessions.
 | App | Purpose |
 | --- | --- |
 | `apps/agentic-workbench` | Main desktop workbench for managing projects, Git worktrees, and ACP agent runs. |
+| [`apps/aw-tui`](docs/workbench-tui.md) | Terminal browser for projects, benches, and run status on a running Workbench server. |
 | `apps/markdown-annotator` | Markdown annotation tool that exports structured prompts for coding agents. |
 | `apps/git-explorer` | Git repository exploration UI. |
 | `apps/hushline` | Local YouTube-to-Whisper transcription app; organizes transcripts and chats over them via ACP agent runs. |
