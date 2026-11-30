@@ -76,7 +76,10 @@ fn markdown_body(source: &str) -> &str {
 }
 
 fn finished(status: &str) -> bool {
-    matches!(status, "completed" | "failed" | "cancelled" | "canceled")
+    matches!(
+        status,
+        "completed" | "failed" | "cancelled" | "canceled" | "ended_without_result"
+    )
 }
 
 fn hint(count: usize, unit: &str) -> Line<'static> {
@@ -335,7 +338,10 @@ impl Transcript {
                     ]));
                     let output = entry.tool_output.as_deref().unwrap_or("");
                     let mut detail = output.lines().chain(content);
-                    if detail.clone().next().is_none() && finished(status) {
+                    if detail.clone().next().is_none()
+                        && finished(status)
+                        && status != "ended_without_result"
+                    {
                         lines.push(Line::styled(
                             "  └ (no output)",
                             Style::new().fg(Color::Gray),
@@ -566,6 +572,7 @@ mod tests {
         history.tool(Some("a".into()), "", "in_progress", &[], None);
         history.tool(Some("orphan".into()), "Third", "failed", &[], None);
         history.end_run();
+        history.tool(Some("b".into()), "", "pending", &[], None);
         assert_eq!(
             history.render(80, false).to_string(),
             "✓ Ran · First\n  └ (no output)\n– Ended without result · Second\n× Failed · Third\n  └ (no output)"

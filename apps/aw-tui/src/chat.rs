@@ -445,6 +445,7 @@ impl Chat {
                     self.speaker = None;
                 }
                 RunEventDto::Error { message } => {
+                    self.history.end_run();
                     self.output("Error", &message);
                     self.status = auth_recovery(&message, self.provider.as_deref())
                         .unwrap_or("Agent error")
