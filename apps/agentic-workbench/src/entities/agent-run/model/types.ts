@@ -215,6 +215,7 @@ export type TimelineItem = {
  * `sequence`는 live와 replay에서 같은 값이다.
  */
 export type DeliveredRunEvent = RunEventEnvelope & {
+  gapBefore?: boolean;
   sequence: number;
   epoch: string;
   streamId: string;

@@ -188,6 +188,28 @@ describe.each(["compat", "http"] as const)("AgentRunPanel user boundary [%s]", (
     ).toContain("High");
   });
 
+  it("renders submitted and remote prompts only from events and recalls both", async () => {
+    const panel = await renderAgentRunPanel({
+      panelId: "main-agent-run",
+      workingDirectory: "/tmp/prompt-journal",
+      externalPromptRequest: { id: "request", text: "local submission", delivery: "send" },
+    });
+    await waitForAgentRunPanel(() => invocationsFor("start_agent_run").length === 1);
+    const { request } = invocationsFor("start_agent_run")[0] as { request: { runId: string } };
+    const log = panel.container.querySelector('[role="log"]')!;
+    expect(log.textContent).not.toContain("local submission");
+    for (const text of ["local submission", "remote submission"]) {
+      await panel.emitRunEvent({ runId: request.runId, event: { type: "userMessage", text } });
+      await waitForAgentRunPanel(() => Boolean(log.textContent?.includes(text)));
+      expect(log.textContent!.split(text)).toHaveLength(2);
+    }
+    await panel.enterPrompt("draft");
+    await panel.pressPromptKey("ArrowUp", { selectionStart: 0, selectionEnd: 0 });
+    expect(panel.promptValue()).toBe("remote submission");
+    await panel.pressPromptKey("ArrowUp", { selectionStart: 0, selectionEnd: 0 });
+    expect(panel.promptValue()).toBe("local submission");
+  });
+
   it("shows compact Codex settings in the panel composer and sends selections", async () => {
     const panel = await renderAgentRunPanel({
       panelId: "main-agent-run",
@@ -1206,6 +1228,7 @@ describe("AgentRunPanel when a cancel is not known to have reached the server (C
     await act(async () => {
       await send.sent;
     });
+    await panel.emitRunEvent({ runId, event: { type: "userMessage", text: "Follow-up work" } });
     await panel.emitRunEvent({ runId, event: { type: "lifecycle", status: "promptSent", message: "sent" } });
     await panel.emitRunEvent({ runId, event: { type: "lifecycle", status: "promptCompleted", message: "done" } });
     await act(async () => {
@@ -1576,14 +1599,21 @@ it("opens the CLI run in its original bench and displays retained terminal outpu
   const fallback = invokeMock.getMockImplementation()!;
   invokeMock.mockImplementation(async (command, args) => {
     if (command === "window_worktree_benches") return [{ benchId: "cli", owner: "local:owner", runs: [{ runId: "r", agentId: "codex", state: "idle" }] }];
-    if (command === "window_cli_replay") return { events: [{ sequence: 7, event: { type: "terminal", operation: "output", message: "one\ntwo" } }], lastSequence: 7, gapDetected: true, terminal: false };
+    if (command === "window_cli_replay" && args?.afterSequence === 0) {
+      return { events: [{ sequence: 1, event: { type: "userMessage", text: "expired prefix" } }], lastSequence: 1, gapDetected: false, terminal: false };
+    }
+    if (command === "window_cli_replay") return { events: [{ sequence: 514, event: { type: "terminal", operation: "output", message: "one\ntwo" } }], lastSequence: 514, gapDetected: true, terminal: true };
     return fallback(command, args);
   });
   const panel = await renderAgentRunPanel({ panelId: "main-agent-run", workingDirectory: "/repo" });
   await panel.clickButton("CLI 세션 열기 · codex · r · idle");
+  await waitForAgentRunPanel(() => document.body.textContent?.includes("expired prefix") === true);
   await waitForAgentRunPanel(() => document.body.textContent?.includes("one\ntwo") === true);
+  expect(document.body.textContent).not.toContain("expired prefix");
   expect(document.body.textContent).toContain("terminal output");
-  expect(document.body.textContent).toContain("보관 기간이 지나");
+  const visible = document.body.textContent ?? "";
+  expect(visible.match(/앞부분 생략/g)).toHaveLength(1);
+  expect(visible.indexOf("앞부분 생략")).toBeLessThan(visible.indexOf("terminal output"));
   expect(invokeMock).toHaveBeenCalledWith("window_cli_replay", { benchId: "cli", runId: "r", afterSequence: 0 });
 });
 

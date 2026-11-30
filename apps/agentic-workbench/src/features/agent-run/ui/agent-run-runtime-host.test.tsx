@@ -31,7 +31,7 @@ describe("AgentRunRuntimeHost", () => {
   it("hydrates the shared controller with replay payload for background and panel views", async () => {
     const registry = new AgentRunControllerRegistry();
     await hydrateAgentRunController(registry, "child-1", "run-child");
-    expect(registry.get("run-child")?.snapshot.events).toEqual([
+    expect(registry.get("run-child")?.snapshot.events.map(record => record.event)).toEqual([
       { kind: "message", text: "before promotion" },
     ]);
     const background = registry.get("run-child");

@@ -386,6 +386,7 @@ dependencies = [
  "ratatui",
  "serde",
  "serde_json",
+ "tempfile",
  "tokio",
  "tui-markdown",
  "unicode-segmentation",

@@ -1,18 +1,16 @@
 import { describe, expect, it } from "vitest";
+import { toTimelineItem } from "@/entities/agent-run/model";
 
 import {
-  activateRunStartQueuedPrompt,
-  addUserMessage,
   applyRunEvent,
   appendQueuedPrompt,
   appendPendingSteer,
-  appendPromptHistory,
+  promptHistoryEntries,
   buildSteerPrompt,
   createSteerInput,
   createQueuedPrompt,
   createRunStartQueuedPrompt,
   dequeueRunStartQueuedPrompt,
-  hasUserMessage,
   initialPromptHistoryState,
   insertQueuedPrompt,
   isOverrideCommandFailure,
@@ -25,7 +23,6 @@ import {
   rejectPendingSteer,
   removeQueuedPrompt,
   retryRejectedSteer,
-  removeUserMessage,
   resolveRequestAgentLaunch,
   resolveSelectedProfileId,
   shouldAutoDispatchQueuedPromptWithSteers,
@@ -33,6 +30,11 @@ import {
   updateQueuedPrompt,
 } from "./run-panel-state";
 import type { RunEventState } from "./run-panel-state";
+
+function historyFor(...texts: string[]) {
+  const items = texts.map(text => toTimelineItem("r", { type: "userMessage", text }));
+  return { ...initialPromptHistoryState, entries: promptHistoryEntries(items) };
+}
 
 function runningState(overrides: Partial<RunEventState> = {}): RunEventState {
   return {
@@ -169,7 +171,7 @@ describe("run panel state", () => {
 
   it("keeps session info raw payloads out of the timeline for the active run", () => {
     const state = runningState({
-      items: addUserMessage([], "run-active", "before"),
+      items: [toTimelineItem("run-active", { type: "userMessage", text: "before" })],
     });
 
     const activeState = applyRunEvent(state, {
@@ -209,18 +211,9 @@ describe("run panel state", () => {
       },
     });
 
-    expect(activeState.items).toHaveLength(2);
-    expect(idleState.items).toHaveLength(2);
-    expect(metadataOnlyState.items).toHaveLength(2);
-    expect(metadataOnlyState.items[0].event).toMatchObject({
-      type: "userMessage",
-      text: "before",
-    });
-    expect(metadataOnlyState.items[1]).toMatchObject({
-      group: "lifecycle",
-      body: "sessionCreated: Agent session started.\nsessionIdle: Ready for the next prompt.",
-    });
-    expect(metadataOnlyState.items.map((item) => item.group)).not.toContain("raw");
+    expect(activeState.items).toBe(state.items);
+    expect(idleState.items).toBe(state.items);
+    expect(metadataOnlyState.items).toBe(state.items);
   });
 
   it("keeps available command updates out of the timeline and stores metadata", () => {
@@ -331,19 +324,13 @@ describe("run panel state", () => {
     );
 
     expect(activeState.agentThreadStatus).toEqual({ type: "active", activeFlags: [] });
-    expect(activeState.items[0]).toMatchObject({
-      group: "lifecycle",
-      body: "sessionCreated: Agent session started.",
-    });
+    expect(activeState.items).toEqual([]);
     expect(idleState.agentThreadStatus).toEqual({ type: "idle" });
     expect(idleState.isAwaitingPromptResponse).toBe(false);
-    expect(idleState.items[0]).toMatchObject({
-      group: "lifecycle",
-      body: "sessionIdle: Ready for the next prompt.",
-    });
+    expect(idleState.items).toEqual([]);
   });
 
-  it("turns typed active sessionInfo events into concise lifecycle status", () => {
+  it("uses typed active sessionInfo for status outside the conversation", () => {
     const nextState = applyRunEvent(runningState(), {
       runId: "run-active",
       event: {
@@ -354,48 +341,9 @@ describe("run panel state", () => {
       },
     });
 
-    expect(nextState.items).toHaveLength(1);
-    expect(nextState.items[0]).toMatchObject({
-      group: "lifecycle",
-      body: "sessionCreated: Agent session started.",
-    });
+    expect(nextState.items).toEqual([]);
     expect(nextState.agentThreadStatus).toEqual({ type: "active" });
     expect(nextState.sessionUpdatedAt).toBe("2026-07-02T11:11:12.255Z");
-  });
-
-  it("dedupes repeated lifecycle status messages and resets by run scope", () => {
-    const activeState = applyRunEvent(runningState(), {
-      runId: "run-active",
-      event: { type: "sessionInfo", threadStatus: { type: "active" } },
-    });
-    const repeatedActiveState = applyRunEvent(activeState, {
-      runId: "run-active",
-      event: { type: "sessionInfo", threadStatus: { type: "active" } },
-    });
-    const idleState = applyRunEvent(repeatedActiveState, {
-      runId: "run-active",
-      event: { type: "sessionInfo", threadStatus: { type: "idle" } },
-    });
-    const repeatedIdleState = applyRunEvent(idleState, {
-      runId: "run-active",
-      event: { type: "sessionInfo", threadStatus: { type: "idle" } },
-    });
-    const nextRunState = applyRunEvent(
-      runningState({ activeRunId: "run-next" }),
-      {
-        runId: "run-next",
-        event: { type: "sessionInfo", threadStatus: { type: "active" } },
-      },
-    );
-
-    expect(repeatedActiveState.items).toHaveLength(1);
-    expect(repeatedActiveState.items[0].body).toBe("sessionCreated: Agent session started.");
-    expect(repeatedIdleState.items).toHaveLength(1);
-    expect(repeatedIdleState.items[0].body).toBe(
-      "sessionCreated: Agent session started.\nsessionIdle: Ready for the next prompt.",
-    );
-    expect(nextRunState.items).toHaveLength(1);
-    expect(nextRunState.items[0].runId).toBe("run-next");
   });
 
   it("preserves agent thread status on metadata-only session info updates", () => {
@@ -442,7 +390,7 @@ describe("run panel state", () => {
   it("keeps status and timeline stable on title-only typed session info updates", () => {
     const nextState = applyRunEvent(
       runningState({
-        items: addUserMessage([], "run-active", "before"),
+        items: [toTimelineItem("run-active", { type: "userMessage", text: "before" })],
         agentThreadStatus: { type: "idle" },
       }),
       {
@@ -509,32 +457,17 @@ describe("run panel state", () => {
       dispatchAfterRunStart: true,
     });
 
-    const awaitingState = applyRunEvent(
-      runningState({
-        isAwaitingPromptResponse: false,
-        queuedPrompts: [firstPrompt!],
-      }),
-      {
-        runId: "run-active",
-        event: { type: "lifecycle", status: "promptSent", message: "sent" },
-      },
-    );
-    const duplicateState = applyRunEvent(awaitingState, {
+    const state = runningState({ queuedPrompts: [firstPrompt!] });
+    const afterUser = applyRunEvent(state, {
+      runId: "run-active",
+      event: { type: "userMessage", text: "first prompt" },
+    });
+    const awaiting = applyRunEvent(afterUser, {
       runId: "run-active",
       event: { type: "lifecycle", status: "promptSent", message: "sent" },
     });
-
-    expect(awaitingState.queuedPrompts).toEqual([]);
-    expect(awaitingState.items.map((item) => item.event.type)).toEqual([
-      "lifecycle",
-      "userMessage",
-    ]);
-    expect(hasUserMessage(awaitingState.items, "run-active", "first prompt")).toBe(true);
-    expect(
-      duplicateState.items.filter(
-        (item) => item.event.type === "userMessage" && item.event.text === "first prompt",
-      ),
-    ).toHaveLength(1);
+    expect(awaiting.queuedPrompts).toEqual([]);
+    expect(awaiting.items.map(item => item.event.type)).toEqual(["userMessage", "lifecycle"]);
   });
 
   it("keeps prompt output after queued first-run prompt activation", () => {
@@ -559,7 +492,6 @@ describe("run panel state", () => {
 
     expect(withOutput.items.map((item) => item.event.type)).toEqual([
       "lifecycle",
-      "userMessage",
       "agentMessage",
     ]);
   });
@@ -814,24 +746,6 @@ describe("run panel state", () => {
     });
   });
 
-  it("activates a run-start queued prompt without adding a duplicate user message", () => {
-    const firstPrompt = createRunStartQueuedPrompt({
-      id: "queued-first",
-      text: "first prompt",
-    });
-    const items = addUserMessage([], "run-active", "first prompt");
-
-    const result = activateRunStartQueuedPrompt({
-      queue: [firstPrompt!],
-      items,
-      runId: "run-active",
-    });
-
-    expect(result.queue).toEqual([]);
-    expect(result.queuedPrompt).toEqual(firstPrompt);
-    expect(result.items).toHaveLength(1);
-  });
-
   it("returns the same queue reference for invalid move requests", () => {
     const queue = [
       { id: "a", text: "first" },
@@ -881,31 +795,6 @@ describe("run panel state", () => {
     });
   });
 
-  it("can remove a synthetic user message when run start fails", () => {
-    const withUserMessage = addUserMessage([], "run-active", "start prompt");
-    const nextItems = removeUserMessage(withUserMessage, "run-active", "start prompt");
-
-    expect(withUserMessage).toHaveLength(1);
-    expect(nextItems).toEqual([]);
-  });
-
-  it("removes only the matching user message for the matching run", () => {
-    const items = [
-      ...addUserMessage([], "run-active", "start prompt"),
-      ...addUserMessage([], "run-other", "start prompt"),
-      ...addUserMessage([], "run-active", "different prompt"),
-    ];
-
-    const nextItems = removeUserMessage(items, "run-active", "start prompt");
-
-    expect(nextItems).toHaveLength(2);
-    expect(nextItems.map((item) => item.runId)).toEqual(["run-other", "run-active"]);
-    expect(nextItems.map((item) => item.event)).toEqual([
-      expect.objectContaining({ type: "userMessage", text: "start prompt" }),
-      expect.objectContaining({ type: "userMessage", text: "different prompt" }),
-    ]);
-  });
-
   it("builds a steer prompt with separate original and steering sections", () => {
     expect(buildSteerPrompt(" original task ", " new direction ")).toContain(
       "## Original prompt\noriginal task\n\n## Steering instruction\nnew direction",
@@ -922,33 +811,20 @@ describe("run panel state", () => {
     expect(second).not.toContain("## Steering instruction\nfirst steer");
   });
 
-  it("records trimmed prompt history while skipping blank prompts", () => {
-    const withFirst = appendPromptHistory(initialPromptHistoryState, " first prompt ");
-    const withBlank = appendPromptHistory(withFirst, " \n ");
-    const withSecond = appendPromptHistory(withBlank, "second prompt");
-
-    expect(withBlank).toBe(withFirst);
-    expect(withSecond.entries).toEqual([
-      { text: "first prompt", sequence: 1 },
-      { text: "second prompt", sequence: 2 },
-    ]);
-  });
-
-  it("records duplicate prompt history entries in submission order", () => {
-    const withFirst = appendPromptHistory(initialPromptHistoryState, "repeat");
-    const withSecond = appendPromptHistory(withFirst, "repeat");
-
-    expect(withSecond.entries).toEqual([
-      { text: "repeat", sequence: 1 },
-      { text: "repeat", sequence: 2 },
+  it("derives recall entries in order from journal user events, including repeated text", () => {
+    const items = [
+      toTimelineItem("run", { type: "userMessage", text: " remote " }),
+      toTimelineItem("run", { type: "agentMessage", text: "answer" }),
+      toTimelineItem("run", { type: "userMessage", text: " remote " }),
+    ];
+    expect(promptHistoryEntries(items)).toEqual([
+      { text: " remote ", sequence: 1 },
+      { text: " remote ", sequence: 2 },
     ]);
   });
 
   it("loads the newest prompt history entry when navigating previous from idle", () => {
-    const state = ["first", "second", "third"].reduce(
-      (current, prompt) => appendPromptHistory(current, prompt),
-      initialPromptHistoryState,
-    );
+    const state = historyFor("first", "second", "third");
 
     const result = navigatePromptHistory({
       state,
@@ -969,10 +845,7 @@ describe("run panel state", () => {
   });
 
   it("moves backward and forward through prompt history entries", () => {
-    const state = ["first", "second", "third"].reduce(
-      (current, prompt) => appendPromptHistory(current, prompt),
-      initialPromptHistoryState,
-    );
+    const state = historyFor("first", "second", "third");
 
     const third = navigatePromptHistory({
       state,
@@ -1004,10 +877,7 @@ describe("run panel state", () => {
   });
 
   it("keeps oldest history entry on extra previous and restores draft past newest", () => {
-    const state = ["first", "second"].reduce(
-      (current, prompt) => appendPromptHistory(current, prompt),
-      initialPromptHistoryState,
-    );
+    const state = historyFor("first", "second");
 
     const second = navigatePromptHistory({
       state,
@@ -1051,7 +921,7 @@ describe("run panel state", () => {
   });
 
   it("preserves draft when history navigation starts and restores it on exit", () => {
-    const state = appendPromptHistory(initialPromptHistoryState, "previous prompt");
+    const state = historyFor("previous prompt");
 
     const previous = navigatePromptHistory({
       state,
@@ -1074,10 +944,7 @@ describe("run panel state", () => {
   });
 
   it("treats edited history text as the next draft when navigation restarts", () => {
-    const state = ["first", "second"].reduce(
-      (current, prompt) => appendPromptHistory(current, prompt),
-      initialPromptHistoryState,
-    );
+    const state = historyFor("first", "second");
 
     const second = navigatePromptHistory({
       state,
@@ -1144,7 +1011,7 @@ describe("run panel state", () => {
   });
 
   it("does not handle prompt history navigation with modifier keys or non-boundaries", () => {
-    const state = appendPromptHistory(initialPromptHistoryState, "previous prompt");
+    const state = historyFor("previous prompt");
 
     expect(
       navigatePromptHistory({

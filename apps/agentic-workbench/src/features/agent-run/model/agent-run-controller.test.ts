@@ -20,7 +20,7 @@ describe("agent run controller", () => {
       gapDetected: true,
     });
     expect(state.lastSequence).toBe(4);
-    expect(state.events).toEqual([{ kind: "message" }]);
+    expect(state.events.map(record => record.event)).toEqual([{ kind: "message" }]);
     expect(state.hydrationStatus).toBe("gap");
   });
 
@@ -47,7 +47,7 @@ describe("agent run controller", () => {
       event: { text: "three" },
       terminal: false,
     });
-    expect(next.events).toEqual([
+    expect(next.events.map(record => record.event)).toEqual([
       { text: "one" },
       { text: "two" },
       { text: "three" },
@@ -82,7 +82,7 @@ describe("agent run controller", () => {
       return controller;
     };
     const numbers = (controller: AgentRunController) =>
-      controller.snapshot.events.map((event) => (event as { n: number }).n);
+      controller.snapshot.events.map((event) => (event.event as { n: number }).n);
 
     it("keeps live events that arrive before the replay snapshot", () => {
       const controller = loading();
@@ -125,6 +125,22 @@ describe("agent run controller", () => {
       controller.applySnapshot(snapshot(10));
       controller.applyLive(live(12));
       expect(controller.snapshot.lastSequence).toBe(12);
+      expect(controller.snapshot.hydrationStatus).toBe("gap");
+    });
+
+    it("discards the disconnected prefix on a retention gap and keeps the marker across rehydration", () => {
+      const controller = loading();
+      controller.applySnapshot(snapshot(2));
+      controller.applySnapshot({ ...snapshot(0), lastSequence: 514, gapDetected: true, events: [live(514)] });
+      controller.applyLive(live(515));
+      controller.markLoading();
+      controller.applySnapshot({ ...snapshot(0), lastSequence: 515 });
+      expect(numbers(controller)).toEqual([514, 515]);
+      expect(controller.snapshot.historyFrom).toBe(514);
+      expect(controller.snapshot.hydrationStatus).toBe("gap");
+      controller.applySnapshot({ ...snapshot(0), gapDetected: true, terminal: true });
+      expect(numbers(controller)).toEqual([]);
+      expect(controller.snapshot.terminal).toBe(true);
       expect(controller.snapshot.hydrationStatus).toBe("gap");
     });
 

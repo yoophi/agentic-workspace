@@ -27,6 +27,8 @@ use workbench_protocol::{
 
 use crate::view::display;
 
+const SENDING: &str = "Sending…";
+
 type Result<T> = std::result::Result<T, ClientError>;
 
 enum Update {
@@ -379,8 +381,17 @@ impl Chat {
         {
             return;
         }
-        if replay.gap_detected {
-            self.line("[Earlier events unavailable]");
+        if replay.gap_detected
+            && replay
+                .events
+                .first()
+                .is_none_or(|row| row.sequence > self.sequence)
+        {
+            self.history.reset_at_gap();
+            self.reading_history = None;
+            self.speaker = None;
+            self.permissions.clear();
+            self.choosing = false;
             self.ready = true;
         }
         for item in replay.events {
@@ -395,13 +406,9 @@ impl Chat {
                 RunEventDto::AgentMessage { text } => {
                     self.chunk("Agent", &text);
                 }
-                RunEventDto::Raw { method, payload } if method == "user_message_chunk" => {
-                    if let Some(text) = payload
-                        .pointer("/content/text")
-                        .and_then(|value| value.as_str())
-                    {
-                        self.chunk("You", text);
-                    }
+                RunEventDto::UserMessage { text } => {
+                    self.history.chunk("You", &text, false);
+                    self.speaker = None;
                 }
                 RunEventDto::Error { message } => {
                     self.output("Error", &message);
@@ -640,14 +647,10 @@ impl Chat {
                 let text = self.draft.take();
                 let key = match &self.last_submission {
                     Some((previous, key)) if previous == &text => key.clone(),
-                    _ => {
-                        self.history.chunk("You", &text, false);
-                        self.speaker = None;
-                        IdempotencyKey::random()
-                    }
+                    _ => IdempotencyKey::random(),
                 };
                 self.last_submission = Some((text.clone(), key.clone()));
-                self.status = "Sending…".into();
+                self.status = SENDING.into();
                 self.reading_history = None;
                 self.offset = 0;
                 self.writing = true;
@@ -750,7 +753,13 @@ impl Chat {
                 input,
             );
         } else {
-            crate::prompt::draw(frame, input, &self.draft, !self.terminal);
+            crate::prompt::draw(
+                frame,
+                input,
+                &self.draft,
+                !self.terminal,
+                self.status == SENDING,
+            );
         }
         frame.render_widget(
             Paragraph::new(format!(
@@ -855,6 +864,84 @@ fn draw_tail(frame: &mut Frame, area: Rect, text: ratatui::text::Text<'_>, offse
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    pub(super) fn test_chat() -> Chat {
+        use std::{fs, os::unix::fs::PermissionsExt, sync::Arc};
+        use workbench_client::{
+            application::admission::CallerProfile, infrastructure::locator::read_descriptor,
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let parent = dir.path().canonicalize().unwrap();
+        fs::set_permissions(&parent, fs::Permissions::from_mode(0o700)).unwrap();
+        let path = parent.join("server.json");
+        fs::write(
+            &path,
+            serde_json::json!({
+                "formatVersion": 1, "mode": "server", "instanceId": "test", "serverEpoch": "e",
+                "baseUrl": "http://127.0.0.1:1", "protocolVersions": [1], "storageSchemaVersion": 2,
+                "ownerToken": "test"
+            })
+            .to_string(),
+        )
+        .unwrap();
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o600)).unwrap();
+        let client = SessionClient::new(Arc::new(
+            read_descriptor(&path, CallerProfile::Owner).unwrap(),
+        ));
+        Chat::attach(
+            client,
+            RunAddress {
+                bench_id: "bench".into(),
+                run_id: "run".into(),
+            },
+        )
+    }
+
+    #[tokio::test]
+    async fn local_and_remote_prompts_only_appear_when_replayed() {
+        use serde_json::json;
+        let mut chat = test_chat();
+        chat.ready = true;
+        chat.paste("again");
+        chat.key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
+        assert!(!chat.history.render(80, true).to_string().contains("again"));
+        assert_eq!(chat.status, SENDING);
+        // One submission from this TUI and a second, identical one from the desktop.
+        let replay: RunReplayDto = serde_json::from_value(json!({
+            "runId":"run", "lastSequence":2, "terminal":false, "gapDetected":false,
+            "events":[
+                {"runId":"run","sequence":1,"terminal":false,"event":{"type":"userMessage","text":"again"}},
+                {"runId":"run","sequence":2,"terminal":false,"event":{"type":"userMessage","text":"again"}}
+            ]
+        })).unwrap();
+        chat.apply(replay.clone());
+        chat.apply(replay);
+        assert_eq!(
+            chat.history.render(80, true).to_string(),
+            "You: again\nYou: again"
+        );
+    }
+
+    #[tokio::test]
+    async fn replay_gap_replaces_the_old_prefix_once_at_the_retained_boundary() {
+        let mut chat = test_chat();
+        let replay = |sequence: u64, gap: bool, text: &str| {
+            serde_json::from_value(serde_json::json!({
+                "runId": "run", "lastSequence": sequence, "terminal": false, "gapDetected": gap,
+                "events": [{"runId":"run","sequence":sequence,"terminal":false,
+                            "event":{"type":"userMessage","text":text}}]
+            }))
+            .unwrap()
+        };
+        chat.apply(replay(1, false, "expired"));
+        chat.apply(replay(514, true, "first retained"));
+        chat.apply(replay(514, true, "first retained"));
+        chat.apply(replay(515, false, "next"));
+        assert_eq!(
+            chat.history.render(40, true).to_string(),
+            "앞부분 생략\nYou: first retained\nYou: next"
+        );
+    }
 
     #[test]
     fn paints_complete_prompt_rows_and_renders_reply_at_left_edge() {

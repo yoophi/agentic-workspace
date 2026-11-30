@@ -56,6 +56,7 @@ export function AgentRunRuntimeHost({
         runId: envelope.runId,
         // 039: 서버가 부여한 순번(live·replay 동일). 더 이상 추정하지 않는다.
         sequence: envelope.sequence,
+        eventId: envelope.eventId,
         event: envelope.event,
         terminal:
           event.type === "error" ||

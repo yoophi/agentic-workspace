@@ -17,3 +17,6 @@ workbench-client = { path = "../../crates/workbench-client" }
 workbench-protocol = { path = "../../crates/workbench-protocol" }
 unicode-segmentation = "1"
 unicode-width = "0.2"
+
+[dev-dependencies]
+tempfile = "3"
