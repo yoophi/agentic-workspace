@@ -180,14 +180,6 @@ export type SessionInfoUpdateMetadata = {
   updatedAt: string | null;
 };
 
-export type SessionLifecycleStatusMessage = {
-  status: "sessionCreated" | "sessionIdle";
-  label: string;
-  description: string;
-  tone: "info";
-  dedupeKey: string;
-};
-
 export type EventGroup =
   | "user/message"
   | "assistant/message"
@@ -203,6 +195,7 @@ export type TimelineItem = {
   id: string;
   runId: string;
   group: EventGroup;
+  chunkClosed?: boolean;
   title: string;
   body: string;
   tone?: "info" | "success" | "warning" | "danger";
@@ -216,6 +209,7 @@ export type TimelineItem = {
  */
 export type DeliveredRunEvent = RunEventEnvelope & {
   gapBefore?: boolean;
+  firstRetainedSequence?: number | null;
   sequence: number;
   epoch: string;
   streamId: string;

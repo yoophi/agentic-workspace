@@ -2510,6 +2510,8 @@ export interface components {
         EventClass: "state" | "notification";
         /** @description 공통 이벤트 봉투. `sequence`는 스트림 안에서 1부터 1씩 증가한다. */
         EventEnvelope: {
+            /** Format: int64 */
+            firstRetainedSequence?: number | null;
             eventId: string;
             streamId: string;
             epoch: string;
@@ -3204,6 +3206,8 @@ export interface components {
         };
         /** @description core `RunReplay`의 미러(오늘 `RuntimeEventSnapshot`과 같은 JSON). */
         RunReplayDto: {
+            /** Format: int64 */
+            firstRetainedSequence?: number | null;
             runId: string;
             events: components["schemas"]["RunReplayEventDto"][];
             /** Format: int64 */

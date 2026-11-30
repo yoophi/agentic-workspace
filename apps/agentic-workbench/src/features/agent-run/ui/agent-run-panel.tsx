@@ -71,6 +71,7 @@ import {
   projectTimelineToMinimapEntries,
   toTimelineItem,
 } from "@/entities/agent-run/model";
+import { RetainedRunRecords } from "@/features/agent-run/model/run-panel-state";
 import type { SequencedRuntimeEvent } from "@/features/agent-run/model/agent-run-controller";
 import type { TimelineRunEvent } from "@/entities/agent-run/model";
 import type {
@@ -470,6 +471,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
   } | null>(null);
   const hiddenMinimapRatioRef = useRef<number | null>(null);
   const replayedEventCursorRef = useRef({ runId: "", sequence: 0, from: 0 });
+  const liveRecords = useRef(new RetainedRunRecords());
   const liveCursor = useRef({ runId: "", sequence: 0 });
 
   // 세션 재진입 시 불필요한 refetch를 막는 신선도 정책(specs/007 research R7)은
@@ -761,19 +763,23 @@ export const AgentRunPanel = memo(function AgentRunPanel({
       return;
     }
     const unlisten = listenRunEvents((envelope) => {
-      if (envelope.runId !== activeRunIdRef.current) {
-        return;
-      }
+      const active = envelope.runId === activeRunIdRef.current;
+      // Prompt or startup failures release the composer before the provider finishes emitting its journal.
+      if (!active && envelope.runId !== liveCursor.current.runId) return;
 
-      if (envelope.gapBefore) {
-        setItems([]);
-        setLiveHistoryIncomplete(true);
-      }
+      let rebuilt = false;
       if (envelope.sequence !== undefined) {
         if (liveCursor.current.runId === envelope.runId && envelope.sequence <= liveCursor.current.sequence) return;
         liveCursor.current = { runId: envelope.runId, sequence: envelope.sequence };
+        const projection = liveRecords.current.apply(envelope.runId, [envelope], envelope.firstRetainedSequence, envelope.gapBefore);
+        if (projection.reset) {
+          setItems(appendReplayRecords([], envelope.runId, projection.records));
+          setLiveHistoryIncomplete(true);
+          rebuilt = true;
+        }
       }
       if (envelope.event.type === "usage") {
+        if (!active) return;
         setUsageContext({ used: envelope.event.used, size: envelope.event.size });
         usageContextRef.current = { used: envelope.event.used, size: envelope.event.size };
         return;
@@ -781,6 +787,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
 
       const timelineEvent: TimelineRunEvent = envelope.event;
       if (isSessionInfoUpdateEvent(timelineEvent)) {
+        if (!active) return;
         const metadata = readSessionInfoUpdateMetadata(timelineEvent);
         const nextThreadStatus = readAgentThreadStatus(timelineEvent);
         if (metadata?.title) {
@@ -812,16 +819,18 @@ export const AgentRunPanel = memo(function AgentRunPanel({
           },
         );
         if (isAvailableCommandsSessionUpdate(timelineEvent.payload)) {
+          if (!active) return;
           setAvailableCommandMetadata(nextAvailableCommandMetadata);
           setAvailableCommandCandidates(nextCandidates);
           return;
         }
       }
 
-      setItems((currentItems) =>
+      if (!rebuilt) setItems((currentItems) =>
         addRunEventItem(currentItems, envelope.runId, timelineEvent, envelope.eventId ?? (envelope.sequence == null ? undefined : `${envelope.runId}:${envelope.sequence}`)),
       );
 
+      if (!active) return;
       if (timelineEvent.type === "error") {
         if (unsettledDirectPromptRef.current?.runId === envelope.runId) {
           unsettledDirectPromptRef.current = null;
@@ -911,6 +920,17 @@ export const AgentRunPanel = memo(function AgentRunPanel({
           }
         }
       }
+    }, (runId) => {
+      if (runId !== liveCursor.current.runId) return;
+      liveRecords.current.apply(runId, [], undefined, true);
+      setItems([]);
+      setLiveHistoryIncomplete(true);
+      if (runId !== activeRunIdRef.current) return;
+      setAwaitingFromLifecycle(false);
+      setIsRunning(false);
+      activeRunIdRef.current = null;
+      setActiveRunId(null);
+      onRunSettled?.();
     });
 
     return () => {
@@ -1388,6 +1408,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
     usageContextRef.current = null;
     setDirectPrompt(null);
     activePromptSentRef.current = false;
+    liveCursor.current = { runId, sequence: 0 };
     activeRunIdRef.current = runId;
     setActiveRunId(runId);
     setIsRunning(true);
@@ -2996,6 +3017,7 @@ function useTimelinePromptHistory(items: TimelineItem[], setPrompt: (text: strin
 function CliConversation({ run, onClose }: { run: CliRun; onClose: () => void }) {
   const scroll = useRef<HTMLDivElement>(null);
   const cursor = useRef(0);
+  const retained = useRef(new RetainedRunRecords());
   const [items, setItems] = useState<TimelineItem[]>([]);
   const [gap, setGap] = useState(false);
   const [terminal, setTerminal] = useState(false);
@@ -3013,12 +3035,13 @@ function CliConversation({ run, onClose }: { run: CliRun; onClose: () => void })
       try {
         const replay = await replayCliRun(run, cursor.current);
         if (closed) return;
-        if (replay.gapDetected && (!replay.events.length || replay.events[0].sequence > cursor.current)) {
-          setItems([]);
-          setGap(true);
-        }
+        const gapDetected = replay.gapDetected && (!replay.events.length || replay.events[0].sequence > cursor.current);
         const fresh = replay.events.filter(event => event.sequence > cursor.current);
-        if (fresh.length) setItems(previous => appendReplayRecords(previous, run.runId, fresh));
+        const projection = retained.current.apply(run.runId, fresh, replay.firstRetainedSequence, gapDetected);
+        if (projection.reset) setGap(true);
+        if (projection.reset || fresh.length) {
+          setItems(previous => appendReplayRecords(projection.reset ? [] : previous, run.runId, projection.records));
+        }
         cursor.current = replay.lastSequence;
         setReady(true);
         setReadError("");
@@ -3743,7 +3766,7 @@ function agentThreadStatusLabel(status: AgentThreadStatus) {
 
 function LifecycleStep({ item }: { item: TimelineItem }) {
   const status = item.event.type === "lifecycle" ? item.event.status : "started";
-  const lines = item.body.split("\n").filter(Boolean);
+
 
   return (
     <Steps className="rounded-lg border bg-background px-3 py-2" defaultOpen={false}>
@@ -3756,19 +3779,9 @@ function LifecycleStep({ item }: { item: TimelineItem }) {
         </span>
       </StepsTrigger>
       <StepsContent>
-        {lines.map((line, index) => {
-          const [lineStatus, ...messageParts] = line.split(": ");
-          const message = messageParts.join(": ");
-          return (
-            <StepsItem
-              key={`${line}-${index}`}
-              className={cn(index === lines.length - 1 && isLifecycleTerminal(lineStatus) && "text-foreground")}
-            >
-              <span className="font-medium text-foreground">{lifecycleStatusLabel(lineStatus)}</span>
-              {message && <span className="ml-2 break-words">{message}</span>}
-            </StepsItem>
-          );
-        })}
+        <StepsItem className={cn("whitespace-pre-wrap break-words", isLifecycleTerminal(status) && "text-foreground")}>
+          {item.body}
+        </StepsItem>
       </StepsContent>
     </Steps>
   );
@@ -3778,9 +3791,8 @@ function ToolStep({ item }: { item: TimelineItem }) {
   const tool = item.event.type === "tool" ? item.event : null;
   const status = tool?.status || (item.tone === "success" ? "completed" : item.tone === "danger" ? "failed" : "running");
   const locations = uniqueToolPaths(tool?.locations ?? []);
-  const toolCallId = tool?.toolCallId;
   const fileChanges = tool?.fileChanges ?? [];
-  const shouldShowLocationRows = fileChanges.length === 0;
+  const paths = locations.filter((path) => !fileChanges.some((change) => change.path === path));
   const defaultOpen = shouldOpenToolStepByDefault(item.title, fileChanges);
 
   return (
@@ -3789,11 +3801,11 @@ function ToolStep({ item }: { item: TimelineItem }) {
         <StepsTrigger leftIcon={<ToolStatusIcon status={status} />} swapIconOnHover={false}>
           <span className="flex min-w-0 w-full flex-wrap items-start gap-x-2 gap-y-1 text-left">
             <span className="min-w-0 break-words text-left">{item.title || "tool"}</span>
+            {status === "ended_without_result" && <span className="text-muted-foreground">{toolStatusLabel(status)}</span>}
           </span>
         </StepsTrigger>
         <StepsContent>
-          {shouldShowLocationRows &&
-            locations.slice(0, 3).map((path) => (
+          {paths.slice(0, 3).map((path) => (
               <StepsItem key={path}>
                 <span className="font-medium text-foreground">path</span>{" "}
                 <code className="inline-block max-w-full rounded bg-background px-1.5 py-0.5 align-bottom font-mono text-xs">
@@ -3805,8 +3817,9 @@ function ToolStep({ item }: { item: TimelineItem }) {
                 </code>
               </StepsItem>
             ))}
-          {shouldShowLocationRows && locations.length > 3 && <StepsItem>외 {locations.length - 3}개</StepsItem>}
-          {!toolCallId && locations.length === 0 && item.body && (
+          {paths.length > 3 && <StepsItem>외 {paths.length - 3}개</StepsItem>}
+          {tool?.output && <StepsItem className="whitespace-pre-wrap break-words font-mono text-xs">{tool.output}</StepsItem>}
+          {!tool && item.body && (
             <StepsItem className="whitespace-pre-wrap break-words font-mono text-xs">{item.body}</StepsItem>
           )}
           {fileChanges.length > 0 && (
@@ -3955,7 +3968,7 @@ function ToolStatusIcon({ status }: { status: string }) {
     );
   }
 
-  if (status === "in_progress" || status === "running") {
+  if (status === "in_progress" || status === "inProgress" || status === "running") {
     return (
       <span className="inline-flex size-5 items-center justify-center text-primary" role="img" aria-label={label} title={label}>
         <Loader2Icon className={cn(className, "animate-spin")} aria-hidden />
@@ -4028,7 +4041,8 @@ function isSteerUnsupportedError(error: unknown) {
 function toolStatusLabel(status: string) {
   if (status === "completed") return "Completed";
   if (status === "failed") return "Failed";
-  if (status === "in_progress") return "In progress";
+  if (status === "ended_without_result") return "Ended without result";
+  if (status === "in_progress" || status === "inProgress") return "In progress";
   if (status === "pending") return "In progress";
   if (status === "running") return "Running";
   return status || "Tool";

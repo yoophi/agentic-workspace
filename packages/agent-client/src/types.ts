@@ -121,6 +121,7 @@ export type RunEvent =
       status: string;
       title: string;
       locations: string[];
+      output?: string | null;
       fileChanges?: ToolFileChange[];
     }
   | { type: "usage"; used: number; size: number }

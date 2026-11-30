@@ -1,4 +1,9 @@
-"""Run from the workspace root after building aw-tui, aw-cli and agentic-workbench-server."""
+"""Run from the workspace root after building aw-tui, aw-cli and agentic-workbench-server.
+
+For native desktop parity, share an empty AW_PARITY_DIR with session-parity.mjs.
+Set AW_PARITY_DATA_DIR to a fresh app support directory for that isolated Tauri identifier.
+"""
+import http.client
 import json
 import os
 from pathlib import Path
@@ -7,6 +12,8 @@ import subprocess
 import sys
 import tempfile
 import time
+from urllib.parse import urlsplit
+import uuid
 
 
 def exercise(root):
@@ -254,7 +261,158 @@ def exercise(root):
             server.terminate()
 
 
+def shared_run(root, report):
+    """Drive the TUI against the same server as a desktop smoke driver using milestone files."""
+    report.mkdir(parents=True, exist_ok=True)
+    binaries = Path.cwd() / "target/debug"
+    directory = root / "project"
+    subprocess.run(["git", "init", "-q", directory], check=True)
+    home = root / "home"
+    sessions = home / ".claude/projects/example"
+    sessions.mkdir(parents=True)
+    record = dict(type="user", sessionId="fake-session", cwd=str(directory),
+                  timestamp="2026-11-01T00:00:00Z", message={"content": "Shared conversation"})
+    (sessions / "saved.jsonl").write_text(json.dumps(record) + "\n")
+    agent = Path("crates/workbench-core/tests/support/agents/fake_acp_permission_agent.py").resolve()
+    command = shlex.join([sys.executable, str(agent), "--echo", "--load-session", "fake-session",
+                          "--history-file", str(root / "history"), "--log", str(report / "agent.log")])
+    catalog = root / "catalog.json"
+    catalog.write_text(json.dumps([dict(id="claude-code", label="Test agent", command=command)]))
+    env = {**os.environ, "HOME": str(home), "CLAUDE_CONFIG_DIR": str(home / ".claude"),
+           "ACP_AGENT_CATALOG_PATH": str(catalog)}
+    data_dir = root
+    if os.environ.get("AW_PARITY_DATA_DIR"):
+        data_dir = Path(os.environ["AW_PARITY_DATA_DIR"])
+        data_dir.mkdir(mode=0o700, exist_ok=False)
+    descriptor = data_dir / "workbench/server/server.json"
+    tmux = ["tmux", "-L", f"aw-parity-{os.getpid()}"]
+    target = "fresh"
+
+    def publish(name, data):
+        tmp = report / f"{name}.tmp"
+        tmp.write_text(json.dumps(data, indent=2))
+        tmp.replace(report / f"{name}.json")
+
+    def wait_for(name):
+        deadline = time.monotonic() + 240
+        while time.monotonic() < deadline:
+            if (report / "error.json").exists():
+                raise AssertionError((report / "error.json").read_text())
+            if (report / f"{name}.json").exists():
+                return json.loads((report / f"{name}.json").read_text())
+            time.sleep(0.1)
+        raise AssertionError(f"Timed out waiting for desktop milestone {name}")
+
+    def capture():
+        return subprocess.check_output([*tmux, "capture-pane", "-p", "-t", target], text=True)
+
+    def expect(text, absent=None):
+        deadline = time.monotonic() + 25
+        while time.monotonic() < deadline:
+            screen = capture()
+            if text in screen and (not absent or absent not in screen):
+                return screen
+            time.sleep(0.1)
+        raise AssertionError(f"Missing {text!r} or unexpected {absent!r}\n{screen}")
+
+    def keys(*args):
+        subprocess.run([*tmux, "send-keys", "-t", target, *args], check=True)
+
+    def query(operation, params):
+        return json.loads(subprocess.check_output(
+            [binaries / "aw", "call", operation, "--descriptor", descriptor, "--input", "-"],
+            input=json.dumps(params), text=True))["data"]
+
+    def start(flag):
+        call = shlex.join([str(binaries / "aw"), "--acp", "claude-code", flag, "--descriptor",
+                           str(descriptor), str(directory)])
+        subprocess.run([*tmux, "new-session", "-d", "-s", target, "-x", "110", "-y", "55",
+                        call + "; echo TUI_EXIT=$?; sleep 10"], check=True)
+        expect("Ready")
+        bench, = [b for b in query("bench.list", {}) if b["runs"]]
+        run, = bench["runs"]
+        project, = query("project.list", {})
+        return dict(runId=run["runId"], benchId=bench["benchId"], projectId=project["id"],
+                    cwd=str(directory), descriptorPath=str(descriptor))
+
+    def verify_rows(screen, prompts):
+        offset = -1
+        for prompt in prompts:
+            for row in [f"You: {prompt}", f"echo:{prompt}"]:
+                assert screen.count(row) == 1 and screen.index(row) > offset, screen
+                offset = screen.index(row)
+
+    def journal(meta, label):
+        endpoint = json.loads(descriptor.read_text())
+        address = urlsplit(endpoint["baseUrl"])
+        assert address.hostname in ("localhost", "127.0.0.1", "::1")
+        connection = http.client.HTTPConnection(address.hostname, address.port, timeout=5)
+        try:
+            body = dict(protocolVersion=1, operation="run.replay", requestId=f"req_{uuid.uuid4().hex}",
+                        input=dict(benchId=meta["benchId"], runId=meta["runId"], afterSequence=0))
+            connection.request("POST", "/v1/calls", json.dumps(body), {
+                "Authorization": "Bearer " + endpoint["ownerToken"], "Content-Type": "application/json",
+            })
+            response = connection.getresponse()
+            assert response.status == 200
+            publish(label, json.loads(response.read())["output"])
+        finally:
+            connection.close()
+
+    with (report / "server.log").open("w") as server_log, subprocess.Popen(
+        [binaries / "agentic-workbench-server", "serve", "--data-dir", data_dir],
+        env=env, stdout=server_log, stderr=subprocess.STDOUT,
+    ) as server:
+        try:
+            for _ in range(200):
+                if descriptor.exists():
+                    break
+                time.sleep(0.05)
+            meta = start("--new")
+            publish("client-ready", meta)
+            keys("-l", "from tui")
+            keys("Enter")
+            screen = expect("F2 to choose")
+            verify_rows(screen, ["from tui"])
+            (report / "tui-first.txt").write_text(screen)
+            publish("tui-sent", {"text": "from tui"})
+            wait_for("desktop-first-resolved")
+            expect("Ready", absent="F2 to choose")
+            publish("tui-first-resolved", {})
+            desktop_prompt = wait_for("desktop-sent")["text"]
+            screen = expect("F2 to choose")
+            verify_rows(screen, ["from tui", desktop_prompt])
+            (report / "tui-second.txt").write_text(screen)
+            keys("F2", "1")
+            expect("Ready", absent="F2 to choose")
+            journal(meta, "fresh-journal")
+            publish("tui-second-resolved", {})
+            wait_for("desktop-verified")
+            keys("C-c")
+            expect("TUI_EXIT=0")
+            target = "resumed"
+            resumed = start("--resume")
+            screen = expect(f"echo:{desktop_prompt}")
+            verify_rows(screen, ["from tui", desktop_prompt])
+            (report / "tui-resumed.txt").write_text(screen)
+            journal(resumed, "resumed-journal")
+            publish("resume-ready", resumed)
+            wait_for("resume-confirmed")
+            keys("C-c")
+            expect("TUI_EXIT=0")
+        except Exception as error:
+            publish("tui-error", {"error": str(error)})
+            raise
+        finally:
+            subprocess.run([*tmux, "kill-server"], stderr=subprocess.DEVNULL)
+            server.terminate()
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(dir=Path(tempfile.gettempdir()).resolve()) as temporary:
-        exercise(Path(temporary))
-    print("Passed agent selection, fresh session creation, resume, prompt, permission, replay and reattach")
+        if os.environ.get("AW_PARITY_DIR"):
+            shared_run(Path(temporary), Path(os.environ["AW_PARITY_DIR"]))
+            print("Passed native desktop/TUI bidirectional prompts, replay, resume and cross-client permissions")
+        else:
+            exercise(Path(temporary))
+            print("Passed agent selection, fresh session creation, resume, prompt, permission, replay and reattach")

@@ -50,6 +50,7 @@ pub fn delivered_payload(run_id: &str, envelope: &EventEnvelope) -> Value {
         "runId": run_id,
         "event": envelope.body,
         "sequence": envelope.sequence,
+        "firstRetainedSequence": envelope.first_retained_sequence,
         "epoch": envelope.epoch,
         "streamId": envelope.stream_id,
         "eventId": envelope.event_id,

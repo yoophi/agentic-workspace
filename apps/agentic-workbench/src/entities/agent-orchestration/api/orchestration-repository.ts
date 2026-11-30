@@ -188,11 +188,13 @@ export function handoffOrchestrationCoordinator(input: {
 }
 
 export type RuntimeEventSnapshot = {
+  firstRetainedSequence?: number | null;
   runId: string;
   events: Array<{
     runId: string;
     sequence: number;
     eventId?: string | null;
+    firstRetainedSequence?: number | null;
     event: unknown;
     terminal: boolean;
   }>;

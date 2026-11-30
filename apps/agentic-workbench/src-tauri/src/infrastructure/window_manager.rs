@@ -179,6 +179,12 @@ fn build_window(
             SESSION_WINDOW_MINIMUM_WIDTH as f64,
             SESSION_WINDOW_MINIMUM_HEIGHT as f64,
         );
+    // A locked macOS test host otherwise suspends the hidden WebView during native smoke tests.
+    #[cfg(all(debug_assertions, target_os = "macos"))]
+    if std::env::var_os("AW_PARITY_DIR").is_some() {
+        builder = builder
+            .background_throttling(tauri::utils::config::BackgroundThrottlingPolicy::Disabled);
+    }
     if let Some(bounds) = restored {
         builder = builder.position(bounds.x as f64, bounds.y as f64);
     }

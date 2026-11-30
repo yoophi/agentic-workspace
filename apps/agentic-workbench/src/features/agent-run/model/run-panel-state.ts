@@ -852,3 +852,22 @@ function finishRun(state: RunEventState): RunEventState {
     suppressQueueAutosend: false,
   };
 }
+
+export type JournalRecord = { sequence: number; eventId?: string | null; event: unknown };
+
+/** Keep raw records so losing the start of a merged item can be projected exactly as on late attach. */
+export class RetainedRunRecords {
+  private records: JournalRecord[] = [];
+  private runId = "";
+
+  apply(runId: string, fresh: JournalRecord[], floor?: number | null, gap = false) {
+    if (this.runId !== runId || gap) {
+      this.records = [];
+      this.runId = runId;
+    }
+    const expired = floor != null && this.records.length > 0 && this.records[0].sequence < floor;
+    if (expired) this.records = this.records.filter(record => record.sequence >= floor);
+    if (floor != null) this.records.push(...fresh.filter(record => record.sequence >= floor));
+    return { reset: gap || expired, records: expired ? [...this.records] : fresh };
+  }
+}

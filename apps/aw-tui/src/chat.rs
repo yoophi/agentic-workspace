@@ -20,7 +20,7 @@ use workbench_protocol::{
     events::run::{LifecycleStatusDto, PermissionOptionDto, RunEventDto},
     operations::{
         agent::{AgentDescriptorDto, ProviderSessionDto},
-        run::RunReplayDto,
+        run::{RunReplayDto, RunReplayEventDto},
     },
     IdempotencyKey,
 };
@@ -75,6 +75,7 @@ pub struct Chat {
     writing: bool,
     reading: bool,
     sequence: u64,
+    retained: VecDeque<RunReplayEventDto>,
     next_read: Instant,
     history: crate::transcript::Transcript,
     speaker: Option<&'static str>,
@@ -108,6 +109,7 @@ impl Chat {
             writing: false,
             reading: false,
             sequence: 0,
+            retained: VecDeque::new(),
             next_read: Instant::now(),
             history: Default::default(),
             speaker: None,
@@ -353,11 +355,6 @@ impl Chat {
         }
     }
 
-    fn line(&mut self, line: &str) {
-        self.history.line(line);
-        self.speaker = None;
-    }
-
     fn chunk(&mut self, speaker: &'static str, text: &str) {
         self.history
             .chunk(speaker, text, self.speaker == Some(speaker));
@@ -381,20 +378,56 @@ impl Chat {
         {
             return;
         }
-        if replay.gap_detected
-            && replay
-                .events
+        let mut events = replay.events;
+        let gap = replay.gap_detected
+            && events
                 .first()
-                .is_none_or(|row| row.sequence > self.sequence)
-        {
+                .is_none_or(|row| row.sequence > self.sequence);
+        if gap {
+            self.retained.clear();
+        }
+        let mut rebuild = gap;
+        if let Some(floor) = replay.first_retained_sequence {
+            // Reproject complete records when expiry cuts through a merged message or tool.
+            if self
+                .retained
+                .front()
+                .is_some_and(|row| row.sequence < floor)
+            {
+                self.retained.retain(|row| row.sequence >= floor);
+                rebuild = true;
+            }
+            self.retained.extend(
+                events
+                    .iter()
+                    .filter(|row| {
+                        row.run_id == replay.run_id
+                            && row.sequence > self.sequence
+                            && row.sequence >= floor
+                    })
+                    .cloned(),
+            );
+            if rebuild {
+                events = self.retained.iter().cloned().collect();
+            }
+        }
+        let selected_permission = if rebuild && self.choosing {
+            self.permissions.front().map(|request| request.id.clone())
+        } else {
+            None
+        };
+        if rebuild {
             self.history.reset_at_gap();
-            self.reading_history = None;
+            if gap {
+                self.reading_history = None;
+            }
+            self.sequence = 0;
             self.speaker = None;
             self.permissions.clear();
             self.choosing = false;
             self.ready = true;
         }
-        for item in replay.events {
+        for item in events {
             if item.sequence <= self.sequence || item.run_id != replay.run_id {
                 continue;
             }
@@ -406,18 +439,21 @@ impl Chat {
                 RunEventDto::AgentMessage { text } => {
                     self.chunk("Agent", &text);
                 }
+                RunEventDto::Thought { text } => self.chunk("Thought", &text),
                 RunEventDto::UserMessage { text } => {
                     self.history.chunk("You", &text, false);
                     self.speaker = None;
                 }
                 RunEventDto::Error { message } => {
+                    self.history.end_run();
                     self.output("Error", &message);
-                    if let Some(hint) = auth_recovery(&message, self.provider.as_deref()) {
-                        self.line(hint);
-                    }
-                    self.status = "Agent error".into();
+                    self.status = auth_recovery(&message, self.provider.as_deref())
+                        .unwrap_or("Agent error")
+                        .into();
                 }
-                RunEventDto::Lifecycle { status, .. } => {
+                RunEventDto::Lifecycle { status, message } => {
+                    self.speaker = None;
+                    self.history.lifecycle(status, &message);
                     use LifecycleStatusDto::*;
                     match status {
                         SessionCreated | PromptCompleted => {
@@ -434,12 +470,26 @@ impl Chat {
                     }
                 }
                 RunEventDto::Permission {
-                    permission_id: Some(id),
+                    permission_id,
                     title,
                     options,
                     requires_response,
-                    ..
+                    selected,
+                    input,
                 } => {
+                    self.speaker = None;
+                    if !self.history.permission(
+                        permission_id.clone(),
+                        &title,
+                        requires_response,
+                        selected,
+                        input,
+                    ) {
+                        continue;
+                    }
+                    let Some(id) = permission_id else {
+                        continue;
+                    };
                     self.permissions.retain(|p| p.id != id);
                     if requires_response {
                         self.permissions
@@ -467,23 +517,72 @@ impl Chat {
                         .tool(tool_call_id, &title, &status, &paths, output);
                 }
                 RunEventDto::Terminal {
-                    operation, message, ..
+                    operation,
+                    terminal_id,
+                    message,
                 } => {
-                    self.output(&format!("Terminal · {}", display(&operation)), &message);
+                    let body = [terminal_id.as_deref(), Some(message.as_str())]
+                        .into_iter()
+                        .flatten()
+                        .filter(|line| !line.is_empty())
+                        .collect::<Vec<_>>()
+                        .join("\n");
+                    self.output(&format!("Terminal · {}", display(&operation)), &body);
                 }
                 RunEventDto::Diagnostic { message } => self.output("ACP diagnostic", &message),
-                RunEventDto::Plan { entries } if !entries.is_empty() => {
+                RunEventDto::Plan { entries } => {
                     let steps = entries
                         .iter()
-                        .map(|step| {
-                            format!("[{}] {}", display(&step.status), display(&step.content))
-                        })
+                        .map(|step| format!("{}: {}", step.status, step.content))
                         .collect::<Vec<_>>()
                         .join("\n");
                     self.output("Plan", &steps);
                 }
-                _ => {}
+                RunEventDto::FileSystem { operation, path } => {
+                    self.output(&format!("fs.{operation}"), &path);
+                }
+                RunEventDto::Raw { method, payload } => {
+                    let metadata = ["", "/update", "/params/update", "/message/params/update"]
+                        .iter()
+                        .filter_map(|pointer| payload.pointer(pointer))
+                        .any(|value| {
+                            matches!(
+                                value.get("sessionUpdate").and_then(|v| v.as_str()),
+                                Some("session_info_update" | "available_commands_update")
+                            )
+                        });
+                    if !metadata {
+                        self.output(
+                            &method,
+                            &serde_json::to_string_pretty(&payload).unwrap_or_default(),
+                        );
+                    }
+                }
+                RunEventDto::RalphLoop {
+                    iteration,
+                    max_iterations,
+                    status,
+                } => {
+                    use workbench_protocol::events::run::RalphLoopStatusDto::*;
+                    let state = match status {
+                        Started => "started",
+                        Completed => "completed",
+                        Failed => "failed",
+                        Stopped => "stopped at max iterations",
+                    };
+                    self.output(
+                        "Ralph loop",
+                        &format!("iteration {iteration}/{max_iterations}: {state}"),
+                    );
+                }
+                RunEventDto::Usage { .. } | RunEventDto::SessionInfo { .. } => {}
             }
+        }
+        if let Some(id) = selected_permission {
+            self.choosing = self
+                .permissions
+                .front()
+                .is_some_and(|request| request.id == id);
         }
         self.sequence = self.sequence.max(replay.last_sequence);
         self.terminal = replay.terminal;
@@ -862,7 +961,7 @@ fn draw_tail(frame: &mut Frame, area: Rect, text: ratatui::text::Text<'_>, offse
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     pub(super) fn test_chat() -> Chat {
@@ -897,6 +996,24 @@ mod tests {
         )
     }
 
+    pub(crate) fn replay_history(
+        events: Vec<workbench_protocol::operations::run::RunReplayEventDto>,
+    ) -> crate::transcript::Transcript {
+        let run_id = events.first().unwrap().run_id.clone();
+        let last = events.last().unwrap();
+        let mut chat = test_chat();
+        chat.run.as_mut().unwrap().run_id.clone_from(&run_id);
+        chat.apply(RunReplayDto {
+            run_id,
+            last_sequence: last.sequence,
+            terminal: last.terminal,
+            first_retained_sequence: Some(events[0].sequence),
+            gap_detected: false,
+            events,
+        });
+        chat.history
+    }
+
     #[tokio::test]
     async fn local_and_remote_prompts_only_appear_when_replayed() {
         use serde_json::json;
@@ -920,6 +1037,35 @@ mod tests {
             chat.history.render(80, true).to_string(),
             "You: again\nYou: again"
         );
+    }
+
+    #[tokio::test]
+    async fn continuous_reader_and_late_reader_share_the_retained_suffix() {
+        let mut continuous = test_chat();
+        let mut late = test_chat();
+        let snapshot = |start, end: u64, gap| {
+            let events = (start..=end)
+                .map(|sequence| {
+                    serde_json::json!({
+                        "runId":"run", "sequence":sequence,"terminal":false,
+                        "event":{"type":"agentMessage","text":format!("[{sequence}]")}
+                    })
+                })
+                .collect::<Vec<_>>();
+            serde_json::from_value(serde_json::json!({
+                "runId":"run","lastSequence":end,"firstRetainedSequence":end.saturating_sub(512)+1,
+                "terminal":false,"gapDetected":gap,"events":events
+            }))
+            .unwrap()
+        };
+        continuous.apply(snapshot(1, 512, false));
+        continuous.apply(snapshot(513, 515, false));
+        late.apply(snapshot(4, 515, true));
+        let text = continuous.history.render(80, true).to_string();
+        assert_eq!(text, late.history.render(80, true).to_string());
+        assert!(text.starts_with("앞부분 생략"));
+        assert!(!text.contains("[3]"));
+        assert!(text.contains("[4]"));
     }
 
     #[tokio::test]

@@ -32,6 +32,7 @@ if "--pid-file" in sys.argv:
         handle.write(str(os.getpid()))
 # 043 앱 스모크: `--echo`면 받은 prompt 본문을 `echo:<본문>` agent 메시지로 먼저 돌려보낸다(앱이 그 출력을 받는지 확인).
 ECHO = "--echo" in sys.argv
+HISTORY = sys.argv[sys.argv.index("--history-file") + 1] if "--history-file" in sys.argv else None
 LOAD_SESSION = sys.argv[sys.argv.index("--load-session") + 1] if "--load-session" in sys.argv else None
 END_TURN_GATE = sys.argv[sys.argv.index("--end-turn-gate") + 1] if "--end-turn-gate" in sys.argv else None
 AFTER_GATE_CHUNK = "--after-gate-chunk" in sys.argv
@@ -91,6 +92,9 @@ def finish(prompt_id, stop_reason, reason=None):
     log(f"{stop_reason}:{prompt_id}" if reason is None else f"cancelled:{prompt_id}:{reason}")
     if RESPOND_GATE and RESPOND_GATE_TEXT and RESPOND_GATE_TEXT in prompt_texts.get(prompt_id, ""):
         wait_for_gate(RESPOND_GATE)
+    if HISTORY and stop_reason == "end_turn":
+        with open(HISTORY, "a") as handle:
+            handle.write(json.dumps(prompt_texts[prompt_id]) + "\n")
     respond(prompt_id, {"stopReason": "end_turn" if stop_reason == "end_turn" else "cancelled"})
     if pending_prompt == prompt_id:
         pending_prompt = None
@@ -139,6 +143,16 @@ for line in sys.stdin:
     elif method == "session/load" and LOAD_SESSION:
         if message["params"]["sessionId"] == LOAD_SESSION:
             log(f"loaded {LOAD_SESSION}")
+            if HISTORY and os.path.exists(HISTORY):
+                with open(HISTORY) as handle:
+                    for record in handle:
+                        text = json.loads(record)
+                        for kind, content in [("user_message_chunk", text), ("agent_message_chunk", f"echo:{text}")]:
+                            send({"jsonrpc": "2.0", "method": "session/update", "params": {
+                                "sessionId": LOAD_SESSION, "update": {
+                                    "sessionUpdate": kind, "content": {"type": "text", "text": content},
+                                },
+                            }})
             respond(message["id"], {})
         else:
             send({"jsonrpc": "2.0", "id": message["id"], "error": {"code": -32002, "message": "Unknown session"}})

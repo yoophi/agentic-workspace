@@ -41,6 +41,8 @@ pub struct Subscription {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct EventEnvelope {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub first_retained_sequence: Option<u64>,
     pub event_id: String,
     pub stream_id: String,
     pub epoch: String,

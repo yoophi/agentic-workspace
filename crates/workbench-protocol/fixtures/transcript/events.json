@@ -1,0 +1,185 @@
+[
+  {
+    "sequence": 1,
+    "eventId": "journal-1",
+    "runId": "shared",
+    "event": {
+      "type": "userMessage",
+      "text": "같은 질문"
+    },
+    "terminal": false
+  },
+  {
+    "sequence": 2,
+    "eventId": "journal-2",
+    "runId": "shared",
+    "event": {
+      "type": "agentMessage",
+      "text": "답"
+    },
+    "terminal": false
+  },
+  {
+    "sequence": 3,
+    "eventId": "journal-3",
+    "runId": "shared",
+    "event": {
+      "type": "agentMessage",
+      "text": "변"
+    },
+    "terminal": false
+  },
+  {
+    "sequence": 4,
+    "eventId": "journal-4",
+    "runId": "shared",
+    "event": {
+      "type": "thought",
+      "text": "확인"
+    },
+    "terminal": false
+  },
+  {
+    "sequence": 5,
+    "eventId": "journal-5",
+    "runId": "shared",
+    "event": {
+      "type": "thought",
+      "text": " 중"
+    },
+    "terminal": false
+  },
+  {
+    "sequence": 6,
+    "eventId": "journal-6",
+    "runId": "shared",
+    "event": {
+      "type": "tool",
+      "toolCallId": "a",
+      "title": "Read",
+      "status": "pending",
+      "locations": []
+    },
+    "terminal": false
+  },
+  {
+    "sequence": 7,
+    "eventId": "journal-7",
+    "runId": "shared",
+    "event": {
+      "type": "agentMessage",
+      "text": "앞"
+    },
+    "terminal": false
+  },
+  {
+    "sequence": 8,
+    "eventId": "journal-8",
+    "runId": "shared",
+    "event": {
+      "type": "tool",
+      "toolCallId": "a",
+      "title": "id=a",
+      "status": "in_progress",
+      "locations": []
+    },
+    "terminal": false
+  },
+  {
+    "sequence": 9,
+    "eventId": "journal-9",
+    "runId": "shared",
+    "event": {
+      "type": "agentMessage",
+      "text": "뒤"
+    },
+    "terminal": false
+  },
+  {
+    "sequence": 10,
+    "eventId": "journal-10",
+    "runId": "shared",
+    "event": {
+      "type": "tool",
+      "toolCallId": "a",
+      "title": "id=a",
+      "status": "completed",
+      "locations": []
+    },
+    "terminal": false
+  },
+  {
+    "sequence": 11,
+    "eventId": "journal-11",
+    "runId": "shared",
+    "event": {
+      "type": "permission",
+      "permissionId": "permit",
+      "title": "파일 읽기",
+      "options": [
+        {
+          "name": "Allow",
+          "kind": "allow_once",
+          "optionId": "allow"
+        }
+      ],
+      "requiresResponse": true,
+      "selected": null
+    },
+    "terminal": false
+  },
+  {
+    "sequence": 12,
+    "eventId": "journal-12",
+    "runId": "shared",
+    "event": {
+      "type": "permission",
+      "permissionId": "permit",
+      "title": "파일 읽기",
+      "options": [
+        {
+          "name": "Allow",
+          "kind": "allow_once",
+          "optionId": "allow"
+        }
+      ],
+      "requiresResponse": false,
+      "selected": "allow"
+    },
+    "terminal": false
+  },
+  {
+    "sequence": 13,
+    "eventId": "journal-13",
+    "runId": "shared",
+    "event": {
+      "type": "userMessage",
+      "text": "같은 질문"
+    },
+    "terminal": false
+  },
+  {
+    "sequence": 14,
+    "eventId": "journal-14",
+    "runId": "shared",
+    "event": {
+      "type": "tool",
+      "toolCallId": "b",
+      "title": "Build",
+      "status": "in_progress",
+      "locations": []
+    },
+    "terminal": false
+  },
+  {
+    "sequence": 15,
+    "eventId": "journal-15",
+    "runId": "shared",
+    "event": {
+      "type": "lifecycle",
+      "status": "completed",
+      "message": "done"
+    },
+    "terminal": true
+  }
+]

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { toTimelineItem } from "@/entities/agent-run/model";
 
 import {
+  RetainedRunRecords,
   applyRunEvent,
   appendQueuedPrompt,
   appendPendingSteer,
@@ -54,6 +55,17 @@ function runningState(overrides: Partial<RunEventState> = {}): RunEventState {
 }
 
 describe("run panel state", () => {
+  it("reprojects the same journal records for continuous polling and late attach", () => {
+    const records = Array.from({ length: 515 }, (_, index) => ({ sequence: index + 1, event: String(index + 1) }));
+    const live = new RetainedRunRecords();
+    expect(live.apply("r", records.slice(0, 512), 1).reset).toBe(false);
+    const roll = live.apply("r", records.slice(512), 4);
+    const late = new RetainedRunRecords().apply("r", records.slice(3), 4, true);
+    expect(roll).toEqual(late);
+    expect(roll.records).toHaveLength(512);
+    expect(roll.records[0].sequence).toBe(4);
+  });
+
   it("injects only overridden commands and merged env into run requests", () => {
     const agents = [{ id: "codex", label: "Codex", command: "codex-default" }];
 
