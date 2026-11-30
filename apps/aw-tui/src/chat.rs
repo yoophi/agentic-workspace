@@ -1,0 +1,688 @@
+use std::{
+    collections::{HashMap, VecDeque},
+    time::{Duration, Instant},
+};
+
+use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use ratatui::{
+    layout::{Constraint, Layout, Rect},
+    style::{Modifier, Style},
+    widgets::{Block, List, ListItem, ListState, Paragraph, Wrap},
+    Frame,
+};
+use tokio::task::JoinSet;
+pub use workbench_client::infrastructure::session::RunAddress;
+use workbench_client::{
+    infrastructure::session::{SessionClient, SessionStart},
+    ports::ClientError,
+};
+use workbench_protocol::{
+    events::run::{LifecycleStatusDto, PermissionOptionDto, RunEventDto},
+    operations::{
+        agent::{AgentDescriptorDto, ProviderSessionDto},
+        run::RunReplayDto,
+    },
+    IdempotencyKey,
+};
+
+use crate::view::display;
+
+type Result<T> = std::result::Result<T, ClientError>;
+
+enum Update {
+    Sessions(&'static str, Result<Vec<ProviderSessionDto>>),
+    Agents(Result<Vec<AgentDescriptorDto>>),
+    Started(Result<RunAddress>),
+    Replay(Result<RunReplayDto>),
+    Sent(String, Result<()>),
+    Answered(Result<()>),
+}
+
+struct Picker {
+    cwd: String,
+    bench: Option<String>,
+    bench_key: IdempotencyKey,
+    start_keys: HashMap<(String, Option<String>), IdempotencyKey>,
+    sessions: Vec<ProviderSessionDto>,
+    agents: Option<Vec<AgentDescriptorDto>>,
+    pending: usize,
+    errors: Vec<String>,
+    state: ListState,
+}
+
+struct Permission {
+    id: String,
+    title: String,
+    options: Vec<PermissionOptionDto>,
+}
+
+pub struct Chat {
+    client: SessionClient,
+    jobs: JoinSet<Update>,
+    picker: Option<Picker>,
+    run: Option<RunAddress>,
+    provider: Option<String>,
+    ready: bool,
+    terminal: bool,
+    writing: bool,
+    reading: bool,
+    sequence: u64,
+    next_read: Instant,
+    history: String,
+    speaker: Option<&'static str>,
+    draft: String,
+    last_submission: Option<(String, IdempotencyKey)>,
+    offset: usize,
+    status: String,
+    read_error: Option<String>,
+    permissions: VecDeque<Permission>,
+    choosing: bool,
+}
+
+fn message(error: ClientError) -> String {
+    match error {
+        ClientError::Fault(fault) => display(&fault.message),
+        other => other.to_string(),
+    }
+}
+
+impl Chat {
+    fn new(client: SessionClient) -> Self {
+        Self {
+            client,
+            jobs: JoinSet::new(),
+            picker: None,
+            run: None,
+            provider: None,
+            ready: false,
+            terminal: false,
+            writing: false,
+            reading: false,
+            sequence: 0,
+            next_read: Instant::now(),
+            history: String::new(),
+            speaker: None,
+            draft: String::new(),
+            last_submission: None,
+            offset: 0,
+            status: String::new(),
+            read_error: None,
+            permissions: VecDeque::new(),
+            choosing: false,
+        }
+    }
+
+    pub fn attach(client: SessionClient, run: RunAddress) -> Self {
+        let mut chat = Self::new(client);
+        chat.run = Some(run);
+        chat.status = "Loading conversation…".into();
+        chat
+    }
+
+    fn with_picker(
+        client: SessionClient,
+        cwd: String,
+        bench: Option<String>,
+        agents: Option<Vec<AgentDescriptorDto>>,
+        pending: usize,
+    ) -> Self {
+        let mut chat = Self::new(client);
+        chat.picker = Some(Picker {
+            cwd,
+            bench,
+            agents,
+            pending,
+            bench_key: IdempotencyKey::random(),
+            start_keys: HashMap::new(),
+            sessions: vec![],
+            errors: vec![],
+            state: ListState::default(),
+        });
+        chat
+    }
+
+    pub fn fresh(client: SessionClient, cwd: String, bench: Option<String>) -> Self {
+        let mut chat = Self::with_picker(client.clone(), cwd, bench, Some(vec![]), 1);
+        chat.status = "Loading agents…".into();
+        chat.jobs
+            .spawn(async move { Update::Agents(client.agents().await) });
+        chat
+    }
+
+    pub fn saved(client: SessionClient, cwd: String, bench: Option<String>) -> Self {
+        let providers = ["codex", "claude-code", "kiro-cli", "pi-coding-agent"];
+        let mut chat = Self::with_picker(client, cwd.clone(), bench, None, providers.len());
+        chat.status = "Loading saved sessions…".into();
+        for provider in providers {
+            let client = chat.client.clone();
+            let cwd = cwd.clone();
+            chat.jobs.spawn(async move {
+                Update::Sessions(provider, client.saved(provider, &cwd).await)
+            });
+        }
+        chat
+    }
+
+    pub fn tick(&mut self) {
+        while let Some(done) = self.jobs.try_join_next() {
+            let update = match done {
+                Ok(update) => update,
+                Err(_) => {
+                    self.status = "Session task stopped".into();
+                    self.writing = false;
+                    self.reading = false;
+                    continue;
+                }
+            };
+            match update {
+                Update::Sessions(provider, result) => {
+                    if let Some(picker) = &mut self.picker {
+                        picker.pending -= 1;
+                        match result {
+                            Ok(rows) => {
+                                let selected = picker
+                                    .state
+                                    .selected()
+                                    .and_then(|i| picker.sessions.get(i))
+                                    .map(|s| (s.agent_id.clone(), s.id.clone()));
+                                picker.sessions.extend(rows);
+                                picker.sessions.sort_by(|a, b| {
+                                    b.updated_at
+                                        .cmp(&a.updated_at)
+                                        .then_with(|| a.agent_id.cmp(&b.agent_id))
+                                        .then_with(|| a.id.cmp(&b.id))
+                                });
+                                let index = selected
+                                    .and_then(|(provider, id)| {
+                                        picker
+                                            .sessions
+                                            .iter()
+                                            .position(|s| s.agent_id == provider && s.id == id)
+                                    })
+                                    .unwrap_or(0);
+                                picker
+                                    .state
+                                    .select((!picker.sessions.is_empty()).then_some(index));
+                            }
+                            Err(e) => picker.errors.push(format!("{provider}: {}", message(e))),
+                        }
+                        if picker.pending == 0 && !self.writing {
+                            self.status = if !picker.errors.is_empty() {
+                                picker.errors.join(" · ")
+                            } else if picker.sessions.is_empty() {
+                                "No saved sessions in this directory".into()
+                            } else {
+                                "Select a session to resume".into()
+                            };
+                        }
+                    }
+                }
+                Update::Agents(result) => {
+                    if let Some(picker) = &mut self.picker {
+                        self.status = match result {
+                            Ok(agents) if agents.is_empty() => {
+                                "No agents configured on this server".into()
+                            }
+                            Ok(agents) => {
+                                picker.agents = Some(agents);
+                                picker.state.select(Some(0));
+                                "Select an agent for the new session".into()
+                            }
+                            Err(error) => message(error),
+                        };
+                    }
+                }
+                Update::Started(result) => {
+                    self.writing = false;
+                    match result {
+                        Ok(run) => {
+                            self.picker = None;
+                            self.run = Some(run);
+                            self.status = "Waiting for session…".into();
+                        }
+                        Err(e) => self.status = message(e),
+                    }
+                }
+                Update::Replay(result) => {
+                    self.reading = false;
+                    self.next_read = Instant::now()
+                        + Duration::from_millis(if result.is_ok() { 500 } else { 2000 });
+                    match result {
+                        Ok(replay) => {
+                            self.read_error = None;
+                            self.apply(replay);
+                        }
+                        Err(e) => self.read_error = Some(message(e)),
+                    }
+                }
+                Update::Sent(text, result) => {
+                    self.writing = false;
+                    if let Err(error) = result {
+                        if matches!(&error, ClientError::Fault(f) if f.outcome==workbench_protocol::Outcome::NotApplied)
+                        {
+                            self.last_submission = None;
+                        }
+                        if self.draft.is_empty() {
+                            self.draft = text;
+                        }
+                        self.status = format!(
+                            "Send: {} · check transcript before resending",
+                            message(error)
+                        );
+                    } else {
+                        self.last_submission = None;
+                    }
+                    self.next_read = Instant::now();
+                }
+                Update::Answered(result) => {
+                    self.writing = false;
+                    self.status = match result {
+                        Ok(()) => "Permission response sent".into(),
+                        Err(e) => message(e),
+                    };
+                    self.next_read = Instant::now();
+                }
+            }
+        }
+        if let Some(run) = self.run.clone() {
+            if !self.terminal && !self.reading && self.next_read <= Instant::now() {
+                self.reading = true;
+                let client = self.client.clone();
+                let after = self.sequence;
+                self.jobs
+                    .spawn(async move { Update::Replay(client.replay(&run, after).await) });
+            }
+        }
+    }
+
+    fn line(&mut self, line: &str) {
+        self.history.push('\n');
+        self.history.push_str(line);
+        self.speaker = None;
+    }
+
+    fn chunk(&mut self, speaker: &'static str, text: &str) {
+        if self.speaker != Some(speaker) {
+            self.line(&format!("{speaker}: "));
+            self.speaker = Some(speaker);
+        }
+        self.history.extend(
+            text.chars()
+                .filter(|c| !c.is_control() || *c == '\n' || *c == '\t'),
+        );
+    }
+
+    fn apply(&mut self, replay: RunReplayDto) {
+        if self
+            .run
+            .as_ref()
+            .is_none_or(|run| run.run_id != replay.run_id)
+        {
+            return;
+        }
+        if replay.gap_detected {
+            self.line("[Earlier events unavailable]");
+            self.ready = true;
+        }
+        for item in replay.events {
+            if item.sequence <= self.sequence || item.run_id != replay.run_id {
+                continue;
+            }
+            self.sequence = item.sequence;
+            let Ok(event) = serde_json::from_value::<RunEventDto>(item.event) else {
+                continue;
+            };
+            match event {
+                RunEventDto::AgentMessage { text } => {
+                    self.chunk("Agent", &text);
+                }
+                RunEventDto::Raw { method, payload } if method == "user_message_chunk" => {
+                    if let Some(text) = payload
+                        .pointer("/content/text")
+                        .and_then(|value| value.as_str())
+                    {
+                        self.chunk("You", text);
+                    }
+                }
+                RunEventDto::Error { message } => {
+                    self.line(&format!("Error: {}", display(&message)));
+                    if let Some(hint) = auth_recovery(&message, self.provider.as_deref()) {
+                        self.line(hint);
+                    }
+                    self.status = "Agent error".into();
+                }
+                RunEventDto::Lifecycle { status, .. } => {
+                    use LifecycleStatusDto::*;
+                    match status {
+                        SessionCreated | PromptCompleted => {
+                            self.ready = true;
+                            self.status = "Ready".into();
+                            self.speaker = None;
+                        }
+                        PromptSent => {
+                            self.ready = true;
+                            self.status = "Agent responding…".into();
+                            self.speaker = None;
+                        }
+                        _ => {}
+                    }
+                }
+                RunEventDto::Permission {
+                    permission_id: Some(id),
+                    title,
+                    options,
+                    requires_response,
+                    ..
+                } => {
+                    self.permissions.retain(|p| p.id != id);
+                    if requires_response {
+                        self.permissions
+                            .push_back(Permission { id, title, options });
+                    } else {
+                        self.choosing = false;
+                    }
+                }
+                RunEventDto::Tool { title, status, .. } => {
+                    self.line(&format!("Tool: {} ({})", display(&title), display(&status)))
+                }
+                _ => {}
+            }
+        }
+        self.sequence = self.sequence.max(replay.last_sequence);
+        self.terminal = replay.terminal;
+        if self.terminal {
+            self.status = "Session ended".into();
+            self.permissions.clear();
+            self.choosing = false;
+        }
+        if self.history.len() > 128 * 1024 {
+            let mut keep = self.history.len() - 96 * 1024;
+            while !self.history.is_char_boundary(keep) {
+                keep += 1;
+            }
+            self.history
+                .replace_range(..keep, "[Older output trimmed]\n");
+        }
+    }
+
+    pub fn paste(&mut self, text: &str) {
+        if self.run.is_some()
+            && !self.choosing
+            && !self.terminal
+            && self.draft.len().saturating_add(text.len()) <= 64 * 1024
+        {
+            self.draft
+                .extend(text.chars().filter(|c| !c.is_control() || *c == '\n'));
+        }
+    }
+
+    /// Returns true when Escape closes the screen.
+    pub fn key(&mut self, key: KeyEvent) -> bool {
+        if key.code == KeyCode::Esc {
+            if self.choosing {
+                self.choosing = false;
+                return false;
+            }
+            return true;
+        }
+        if let Some(picker) = &mut self.picker {
+            if let Some(index) = picker.state.selected() {
+                match key.code {
+                    KeyCode::Up | KeyCode::Char('k') => {
+                        picker.state.select(Some(index.saturating_sub(1)))
+                    }
+                    KeyCode::Down | KeyCode::Char('j') => picker.state.select(Some(
+                        (index + 1).min(
+                            picker
+                                .agents
+                                .as_ref()
+                                .map_or(picker.sessions.len(), Vec::len)
+                                - 1,
+                        ),
+                    )),
+                    KeyCode::Enter if !self.writing => {
+                        let (agent, session) = match &picker.agents {
+                            Some(agents) => (agents[index].id.clone(), None),
+                            None => {
+                                let saved = &picker.sessions[index];
+                                (saved.agent_id.clone(), Some(saved.clone()))
+                            }
+                        };
+                        self.provider = Some(agent.clone());
+                        let client = self.client.clone();
+                        let cwd = picker.cwd.clone();
+                        let bench = picker.bench.clone();
+                        let bench_key = picker.bench_key.clone();
+                        let start_key = picker
+                            .start_keys
+                            .entry((agent.clone(), session.as_ref().map(|s| s.id.clone())))
+                            .or_insert_with(IdempotencyKey::random)
+                            .clone();
+                        self.writing = true;
+                        self.status = if session.is_some() {
+                            "Resuming…"
+                        } else {
+                            "Creating session…"
+                        }
+                        .into();
+                        self.jobs.spawn(async move {
+                            let start = session
+                                .as_ref()
+                                .map_or(SessionStart::Fresh(&agent), SessionStart::Resume);
+                            Update::Started(
+                                client.start(&cwd, bench, start, bench_key, start_key).await,
+                            )
+                        });
+                    }
+                    _ => {}
+                }
+            }
+            return false;
+        }
+        let Some(run) = self.run.clone() else {
+            return false;
+        };
+        if self.choosing {
+            if let KeyCode::Char(c) = key.code {
+                if let Some((permission, option)) =
+                    c.to_digit(10).and_then(|n| n.checked_sub(1)).and_then(|i| {
+                        let p = self.permissions.front()?;
+                        Some((p.id.clone(), p.options.get(i as usize)?.option_id.clone()))
+                    })
+                {
+                    let client = self.client.clone();
+                    self.writing = true;
+                    self.choosing = false;
+                    self.jobs.spawn(async move {
+                        Update::Answered(client.respond(&run, &permission, &option).await)
+                    });
+                }
+            }
+            return false;
+        }
+        match key.code {
+            KeyCode::F(2) if !self.permissions.is_empty() && !self.writing => self.choosing = true,
+            KeyCode::PageUp => self.offset = self.offset.saturating_add(8),
+            KeyCode::PageDown => self.offset = self.offset.saturating_sub(8),
+            KeyCode::Backspace => {
+                self.draft.pop();
+            }
+            KeyCode::Enter
+                if !self.writing
+                    && self.ready
+                    && !self.terminal
+                    && self.read_error.is_none()
+                    && self.permissions.is_empty()
+                    && !self.draft.trim().is_empty() =>
+            {
+                let text = std::mem::take(&mut self.draft);
+                let key = match &self.last_submission {
+                    Some((previous, key)) if previous == &text => key.clone(),
+                    _ => {
+                        self.line(&format!("You: {text}"));
+                        IdempotencyKey::random()
+                    }
+                };
+                self.last_submission = Some((text.clone(), key.clone()));
+                self.status = "Sending…".into();
+                self.offset = 0;
+                self.writing = true;
+                let client = self.client.clone();
+                self.jobs.spawn(async move {
+                    let result = client.prompt(&run, &text, key).await;
+                    Update::Sent(text, result)
+                });
+            }
+            KeyCode::Char(c)
+                if !key
+                    .modifiers
+                    .intersects(KeyModifiers::CONTROL | KeyModifiers::ALT) =>
+            {
+                self.paste(c.encode_utf8(&mut [0; 4]))
+            }
+            _ => {}
+        }
+        false
+    }
+
+    pub fn draw(&mut self, frame: &mut Frame) {
+        let [body, footer] =
+            Layout::vertical([Constraint::Min(1), Constraint::Length(2)]).areas(frame.area());
+        if let Some(picker) = &mut self.picker {
+            let (title, action, items): (_, _, Vec<ListItem>) = if let Some(agents) = &picker.agents
+            {
+                (
+                    " New session · select agent ",
+                    "Enter create",
+                    agents
+                        .iter()
+                        .map(|a| {
+                            ListItem::new(format!("{} · {}", display(&a.label), display(&a.id)))
+                        })
+                        .collect(),
+                )
+            } else {
+                (
+                    " Saved sessions ",
+                    "Enter resume",
+                    picker
+                        .sessions
+                        .iter()
+                        .map(|s| {
+                            ListItem::new(format!(
+                                "{} · {} · {}",
+                                display(&s.agent_id),
+                                display(s.title.as_deref().unwrap_or(&s.id)),
+                                display(s.updated_at.as_deref().unwrap_or(""))
+                            ))
+                        })
+                        .collect(),
+                )
+            };
+            frame.render_stateful_widget(
+                List::new(items)
+                    .block(Block::bordered().title(title))
+                    .highlight_symbol("› ")
+                    .highlight_style(Style::default().add_modifier(Modifier::BOLD)),
+                body,
+                &mut picker.state,
+            );
+            frame.render_widget(
+                Paragraph::new(format!("{}\n↑/↓ select   {action}   Esc back", self.status)),
+                footer,
+            );
+            return;
+        }
+        let [transcript, input] =
+            Layout::vertical([Constraint::Min(1), Constraint::Length(5)]).areas(body);
+        let title = self
+            .run
+            .as_ref()
+            .map(|r| display(&r.run_id))
+            .unwrap_or_default();
+        self.offset = draw_tail(
+            frame,
+            transcript,
+            format!(" Session {title} "),
+            &self.history,
+            self.offset,
+        );
+        if let Some(permission) = self.permissions.front() {
+            let options = permission
+                .options
+                .iter()
+                .enumerate()
+                .map(|(i, opt)| format!("{} {}", i + 1, display(&opt.name)))
+                .collect::<Vec<_>>()
+                .join("   ");
+            frame.render_widget(
+                Paragraph::new(format!("{}\n{}", display(&permission.title), options))
+                    .wrap(Wrap { trim: false })
+                    .block(Block::bordered().title(if self.choosing {
+                        " Permission · press option number "
+                    } else {
+                        " Permission · F2 to choose "
+                    })),
+                input,
+            );
+        } else {
+            draw_tail(frame, input, " Prompt ".into(), &self.draft, 0);
+        }
+        frame.render_widget(
+            Paragraph::new(format!(
+                "{}\nEnter send   PgUp/PgDn scroll   Esc back",
+                self.read_error.as_deref().unwrap_or(&self.status)
+            )),
+            footer,
+        );
+    }
+}
+
+fn auth_recovery(message: &str, provider: Option<&str>) -> Option<&'static str> {
+    let lower = message.to_ascii_lowercase();
+    if !lower.contains("authentication_failed") && !lower.contains("oauth session expired") {
+        return None;
+    }
+    Some(match provider {
+        Some("claude-code") => "Run claude auth login as the AW server user, then resume the saved session and resend your prompt.",
+        Some("codex") => "Run codex login as the AW server user, then resume the saved session and resend your prompt.",
+        _ => "Sign in to the session's provider as the AW server user, then resume the saved session and resend your prompt.",
+    })
+}
+
+fn draw_tail(frame: &mut Frame, area: Rect, title: String, text: &str, offset: usize) -> usize {
+    let block = Block::bordered().title(title);
+    let inner = block.inner(area);
+    let paragraph = Paragraph::new(text).wrap(Wrap { trim: false });
+    let bottom = paragraph
+        .line_count(inner.width)
+        .saturating_sub(inner.height as usize);
+    let offset = offset.min(bottom);
+    frame.render_widget(
+        paragraph
+            .scroll(((bottom - offset).min(u16::MAX as usize) as u16, 0))
+            .block(block),
+        area,
+    );
+    offset
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn expired_session_shows_provider_recovery() {
+        let error = r#"JSON-RPC error -32603: Failed to authenticate: OAuth session expired and could not be refreshed ({"errorKind":"authentication_failed"})"#;
+        assert!(auth_recovery(error, Some("claude-code"))
+            .unwrap()
+            .contains("claude auth login"));
+        assert!(auth_recovery(error, None)
+            .unwrap()
+            .contains("session's provider"));
+        assert_eq!(
+            auth_recovery("JSON-RPC error -32603: Internal error", Some("claude-code")),
+            None
+        );
+    }
+}

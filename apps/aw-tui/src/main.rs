@@ -1,3 +1,4 @@
+mod chat;
 mod data;
 mod project;
 mod view;
@@ -35,11 +36,16 @@ async fn main() -> io::Result<()> {
         Ok(mut terminal) => run(&mut terminal, &descriptor).await,
         Err(error) => Err(error),
     };
+    let paste_restored = crossterm::execute!(io::stdout(), crossterm::event::DisableBracketedPaste);
     let restored = ratatui::try_restore();
-    result.and(restored)
+    result.and(paste_restored).and(restored)
 }
 
 async fn run(terminal: &mut DefaultTerminal, descriptor: &Path) -> io::Result<()> {
+    crossterm::execute!(io::stdout(), crossterm::event::EnableBracketedPaste)?;
+    let mut chat: Option<chat::Chat> = None;
+    let mut tick = interval(Duration::from_millis(100));
+    tick.set_missed_tick_behavior(MissedTickBehavior::Skip);
     let mut view = View::default();
     let mut input = EventStream::new();
     let mut refresh = interval(Duration::from_secs(5));
@@ -55,8 +61,16 @@ async fn run(terminal: &mut DefaultTerminal, descriptor: &Path) -> io::Result<()
     let shutdown = std::future::pending::<()>();
     tokio::pin!(shutdown);
     loop {
-        terminal.draw(|frame| view.draw(frame, pending.is_some()))?;
+        terminal.draw(|frame| match &mut chat {
+            Some(screen) => screen.draw(frame),
+            None => view.draw(frame, pending.is_some()),
+        })?;
         tokio::select! {
+            _ = tick.tick(), if chat.is_some() => {
+                if let Some(screen) = &mut chat {
+                    screen.tick();
+                }
+            }
             _ = &mut shutdown => break,
             result = &mut interrupt => { result?; break; }
             _ = refresh.tick(), if pending.is_none() => pending = Some(Box::pin(data::load(descriptor))),
@@ -67,11 +81,26 @@ async fn run(terminal: &mut DefaultTerminal, descriptor: &Path) -> io::Result<()
             }
             event = input.next() => match event.transpose()? {
                 None => break,
+                Some(Event::Key(key)) if key.kind == KeyEventKind::Press
+                    && key.code == KeyCode::Char('c') && key.modifiers.contains(KeyModifiers::CONTROL) => break,
+                Some(Event::Paste(text)) => {
+                    if let Some(screen) = &mut chat { screen.paste(&text); }
+                }
+                Some(Event::Key(key)) if key.kind == KeyEventKind::Press && chat.is_some() => {
+                    if chat.as_mut().is_some_and(|screen| screen.key(key)) {
+                        chat = None;
+                        refresh.reset_immediately();
+                    }
+                },
                 Some(Event::Key(key)) if key.kind == KeyEventKind::Press => match key.code {
                     KeyCode::Esc if view.back() => {},
                     KeyCode::Char('q') | KeyCode::Esc => break,
-                    KeyCode::Enter | KeyCode::Char('o') => view.open_project(),
-                    KeyCode::Char('c') if key.modifiers.contains(KeyModifiers::CONTROL) => break,
+                    KeyCode::Enter | KeyCode::Char('o') => {
+                        chat = view.selected_chat().or_else(|| view.session_picker(chat::Chat::saved));
+                        if chat.is_none() { view.open_project(); }
+                    }
+                    KeyCode::Char('n') => chat = view.session_picker(chat::Chat::fresh),
+                    KeyCode::Char('s') => chat = view.session_picker(chat::Chat::saved),
                     KeyCode::Tab => view.switch(1),
                     KeyCode::BackTab => view.switch(-1),
                     KeyCode::Down | KeyCode::Char('j') => view.move_by(1),

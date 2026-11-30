@@ -14,7 +14,7 @@ pub struct ProjectScreen {
     name: String,
     info: String,
     state: ListState,
-    entries: Vec<(String, String)>,
+    entries: Vec<(String, String, Option<String>)>,
 }
 
 impl ProjectScreen {
@@ -34,11 +34,13 @@ impl ProjectScreen {
             entries.push((
                 bench.bench_id.clone(),
                 format!("{} · {} runs", display(&bench.bench_id), bench.runs.len()),
+                None,
             ));
             for run in &bench.runs {
                 entries.push((
                     run.run_id.clone(),
                     format!("  [{}] {}", display(&run.state), display(&run.run_id)),
+                    Some(bench.bench_id.clone()),
                 ));
             }
         }
@@ -46,10 +48,22 @@ impl ProjectScreen {
             .state
             .selected()
             .and_then(|idx| self.entries.get(idx))
-            .and_then(|(id, _)| entries.iter().position(|entry| &entry.0 == id));
+            .and_then(|(id, _, bench)| {
+                entries
+                    .iter()
+                    .position(|entry| &entry.0 == id && &entry.2 == bench)
+            });
         self.state
             .select((!entries.is_empty()).then_some(selected.unwrap_or(0)));
         self.entries = entries;
+    }
+
+    pub fn selected_run(&self) -> Option<super::chat::RunAddress> {
+        let (id, _, bench) = self.entries.get(self.state.selected()?)?;
+        Some(super::chat::RunAddress {
+            bench_id: bench.clone()?,
+            run_id: id.clone(),
+        })
     }
 
     pub fn move_by(&mut self, delta: isize) {
@@ -80,7 +94,7 @@ impl ProjectScreen {
             let rows = self
                 .entries
                 .iter()
-                .map(|(_, label)| ListItem::new(label.as_str()));
+                .map(|(_, label, _)| ListItem::new(label.as_str()));
             frame.render_stateful_widget(
                 List::new(rows)
                     .block(border)
