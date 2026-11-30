@@ -26,7 +26,10 @@ def exercise(root):
     command = shlex.join([sys.executable, str(agent), "--echo", "--log", str(log),
                           "--log-session", "--load-session", session_id])
     fresh_log = root / "codex.log"
-    fresh_command = shlex.join([sys.executable, str(agent), "--echo", "--log", str(fresh_log), "--log-session", "--test-model"])
+    gate = root / "stream-gate"
+    gate.write_text("initial")
+    fresh_command = shlex.join([sys.executable, str(agent), "--echo", "--log", str(fresh_log), "--log-session", "--test-model",
+                                "--end-turn-gate", str(gate), "--after-gate-chunk"])
     catalog.write_text(json.dumps([dict(id="claude-code", label="Test agent", command=command),
                                    dict(id="codex", label="Test Codex", command=fresh_command)]))
     env = {**os.environ, "HOME": str(home), "ACP_AGENT_CATALOG_PATH": str(catalog),
@@ -45,7 +48,7 @@ def exercise(root):
         while time.monotonic() < deadline:
             screen = subprocess.check_output([*tmux, "capture-pane", "-p", "-t", target], text=True)
             if text in screen:
-                return
+                return screen
             time.sleep(0.1)
         raise AssertionError(f"Missing {text!r}\n{screen}")
 
@@ -212,6 +215,24 @@ def exercise(root):
             applied = fresh_log.read_text().splitlines()
             assert "config:model=gpt-6.2-sol" in applied and "config:reasoning_effort=medium" in applied
             assert sum(b["workingDirectory"] == str(linked) for b in query("bench.list")) == 1
+            gate.unlink()
+            keys("-l", "ac")
+            keys("Left")
+            keys("-l", "b")
+            keys("End", "M-Enter")
+            keys("-l", " ".join(f"word{i:04}" for i in range(400)))
+            keys("Enter")
+            expect("F2 to choose")
+            sent = next(l for l in reversed(fresh_log.read_text().splitlines()) if l.startswith("prompt-text:"))
+            assert json.loads(sent.split(":", 2)[2]).startswith("abc\nword0000")
+            keys("F2", "1")
+            keys("PageUp")
+            before = expect("reading history").splitlines()[1:16]
+            gate.write_text("new-output-during-scroll")
+            after = expect("Ready").splitlines()[1:16]
+            assert before == after
+            keys("C-End")
+            expect("after-gate:new-output-during-scroll")
             keys("C-c")
             expect("TUI_EXIT=0")
         finally:

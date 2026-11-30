@@ -70,7 +70,8 @@ pub struct Chat {
     next_read: Instant,
     history: crate::transcript::Transcript,
     speaker: Option<&'static str>,
-    draft: String,
+    draft: crate::prompt::Draft,
+    reading_history: Option<crate::transcript::Transcript>,
     last_submission: Option<(String, IdempotencyKey)>,
     offset: usize,
     status: String,
@@ -102,7 +103,8 @@ impl Chat {
             next_read: Instant::now(),
             history: Default::default(),
             speaker: None,
-            draft: String::new(),
+            draft: Default::default(),
+            reading_history: None,
             last_submission: None,
             offset: 0,
             status: String::new(),
@@ -310,8 +312,8 @@ impl Chat {
                         {
                             self.last_submission = None;
                         }
-                        if self.draft.is_empty() {
-                            self.draft = text;
+                        if self.draft.text().is_empty() {
+                            self.draft.insert(&text);
                         }
                         self.status = format!(
                             "Send: {} · check transcript before resending",
@@ -478,13 +480,8 @@ impl Chat {
     }
 
     pub fn paste(&mut self, text: &str) {
-        if self.run.is_some()
-            && !self.choosing
-            && !self.terminal
-            && self.draft.len().saturating_add(text.len()) <= 64 * 1024
-        {
-            self.draft
-                .extend(text.chars().filter(|c| !c.is_control() || *c == '\n'));
+        if self.run.is_some() && self.permissions.is_empty() && !self.terminal {
+            self.draft.insert(text);
         }
     }
 
@@ -586,20 +583,41 @@ impl Chat {
         }
         match key.code {
             KeyCode::F(2) if !self.permissions.is_empty() && !self.writing => self.choosing = true,
-            KeyCode::PageUp => self.offset = self.offset.saturating_add(8),
-            KeyCode::PageDown => self.offset = self.offset.saturating_sub(8),
-            KeyCode::Backspace => {
-                self.draft.pop();
+            KeyCode::PageUp => {
+                self.reading_history
+                    .get_or_insert_with(|| self.history.clone());
+                self.offset = self.offset.saturating_add(8);
             }
+            KeyCode::PageDown => {
+                self.offset = self.offset.saturating_sub(8);
+                if self.offset == 0 {
+                    self.reading_history = None;
+                }
+            }
+            KeyCode::End if key.modifiers.contains(KeyModifiers::CONTROL) => {
+                self.reading_history = None;
+                self.offset = 0;
+            }
+            KeyCode::Left
+            | KeyCode::Right
+            | KeyCode::Home
+            | KeyCode::End
+            | KeyCode::Backspace
+            | KeyCode::Delete
+                if self.permissions.is_empty() && !self.terminal =>
+            {
+                self.draft.edit(key.code)
+            }
+            KeyCode::Enter if key.modifiers.contains(KeyModifiers::ALT) => self.paste("\n"),
             KeyCode::Enter
                 if !self.writing
                     && self.ready
                     && !self.terminal
                     && self.read_error.is_none()
                     && self.permissions.is_empty()
-                    && !self.draft.trim().is_empty() =>
+                    && !self.draft.text().trim().is_empty() =>
             {
-                let text = std::mem::take(&mut self.draft);
+                let text = self.draft.take();
                 let key = match &self.last_submission {
                     Some((previous, key)) if previous == &text => key.clone(),
                     _ => {
@@ -609,6 +627,7 @@ impl Chat {
                 };
                 self.last_submission = Some((text.clone(), key.clone()));
                 self.status = "Sending…".into();
+                self.reading_history = None;
                 self.offset = 0;
                 self.writing = true;
                 let client = self.client.clone();
@@ -686,13 +705,22 @@ impl Chat {
             .as_ref()
             .map(|r| display(&r.run_id))
             .unwrap_or_default();
+        let browsing = self.reading_history.is_some();
+        let history = self.reading_history.as_mut().unwrap_or(&mut self.history);
         self.offset = draw_tail(
             frame,
             transcript,
-            format!(" Session {title} "),
-            self.history.render(transcript.width.saturating_sub(2)),
+            if browsing {
+                format!(" Session {title} · reading history (Ctrl+End for latest) ")
+            } else {
+                format!(" Session {title} ")
+            },
+            history.render(transcript.width.saturating_sub(2)),
             self.offset,
         );
+        if self.offset == 0 {
+            self.reading_history = None;
+        }
         if let Some(permission) = self.permissions.front() {
             let options = permission
                 .options
@@ -716,7 +744,7 @@ impl Chat {
         }
         frame.render_widget(
             Paragraph::new(format!(
-                "{}\nEnter send   PgUp/PgDn scroll   Esc back",
+                "{}\nEnter send   Alt+Enter newline   PgUp/PgDn scroll   Esc back",
                 self.read_error.as_deref().unwrap_or(&self.status)
             )),
             footer,

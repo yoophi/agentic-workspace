@@ -3,13 +3,14 @@ use std::collections::VecDeque;
 use ratatui::style::{Color, Style};
 use ratatui::text::{Line, Span, Text};
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Transcript {
     entries: VecDeque<Entry>,
     bytes: usize,
     trimmed: bool,
 }
 
+#[derive(Clone)]
 struct Entry {
     speaker: Option<&'static str>,
     source: String,

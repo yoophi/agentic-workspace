@@ -6,9 +6,10 @@ AW에서는 **프롬프트 기록 복원과 권한 요청 상세 보기**를 다
 
 | Codex의 방식 | AW에서 적용한 범위 |
 | --- | --- |
-| 입력 영역의 배경과 커서 위치를 별도로 관리한다. [ChatComposer](https://github.com/openai/codex/blob/39e7013b3fe7639f6f64e5dd3c0f9ed16729dc4c/codex-rs/tui/src/bottom_pane/chat_composer.rs) | 프롬프트 영역을 색으로 구분한다. 한글과 결합 문자를 터미널 열 너비로 계산해, 줄이 넘어가거나 여러 줄을 붙여넣어도 입력 끝에 커서를 표시한다. |
+| 입력 영역의 배경과 커서 위치를 별도로 관리한다. [ChatComposer](https://github.com/openai/codex/blob/39e7013b3fe7639f6f64e5dd3c0f9ed16729dc4c/codex-rs/tui/src/bottom_pane/chat_composer.rs) | 프롬프트 영역을 색으로 구분한다. 한글과 결합 문자를 터미널 열 너비로 계산해, 줄이 넘어가거나 여러 줄을 붙여넣어도 현재 편집 위치에 커서를 표시한다. 방향키와 Home·End로 이동하고 Alt+Enter로 여러 줄을 편집한다. |
 | 실행 중인 명령의 상태와 출력 미리보기를 한 항목에서 갱신한다. [ExecCell](https://github.com/openai/codex/blob/39e7013b3fe7639f6f64e5dd3c0f9ed16729dc4c/codex-rs/tui/src/exec_cell/render.rs) | ACP 도구 호출 ID가 같으면 기존 항목의 상태를 갱신한다. 경로는 최대 세 개와 나머지 개수로 표시하고, ID가 없는 호출은 각각 기록한다. |
 | 대화 기록에 메시지, 실행 활동, 경고 등 유형별 표현을 사용한다. [HistoryCell](https://github.com/openai/codex/tree/39e7013b3fe7639f6f64e5dd3c0f9ed16729dc4c/codex-rs/tui/src/history_cell) | 에이전트 답변은 Markdown으로, ACP 터미널 이벤트·진단·오류·계획은 별도 제목과 여러 줄 본문으로 표시한다. 터미널 이벤트에는 서버가 전달한 메시지를 사용한다. |
+| 이전 기록을 살펴보는 위치와 최신 출력 추적 상태를 따로 관리한다. [Codex 기록 북마크](https://github.com/openai/codex/blob/39e7013b3fe7639f6f64e5dd3c0f9ed16729dc4c/codex-rs/tui/src/transcript_view/bookmark.rs) | Page Up으로 현재 대화 기록을 고정한다. 새 이벤트는 계속 수신하고 Ctrl+End로 최신 출력에 복귀한다. |
 
 ## 다음 이식 후보
 
