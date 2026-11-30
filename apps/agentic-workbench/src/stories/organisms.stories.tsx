@@ -936,15 +936,6 @@ export const AgentRunStreamingMermaidOutput: Story = {
   ),
 };
 
-export const AgentRunRalphLoop: Story = {
-  render: () => (
-    <AgentRunPanel
-      workingDirectory="/Users/yoophi/project/agentic-workbench"
-      initialInputMode="ralphLoop"
-    />
-  ),
-};
-
 function SavedPromptToolbarStory({ disabled = false }: { disabled?: boolean }) {
   const [sentPrompt, setSentPrompt] = useState<string | null>(null);
 

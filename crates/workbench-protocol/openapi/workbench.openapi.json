@@ -805,16 +805,6 @@
                 "$ref": "#/components/schemas/ResumePolicyDto"
               }
             ]
-          },
-          "ralphLoop": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/RalphLoopRequestDto"
-              }
-            ]
           }
         }
       },
@@ -11128,40 +11118,6 @@
               "string",
               "null"
             ]
-          }
-        }
-      },
-      "RalphLoopRequestDto": {
-        "type": "object",
-        "required": [
-          "enabled",
-          "maxIterations",
-          "promptTemplate",
-          "stopOnError",
-          "stopOnPermission",
-          "delayMs"
-        ],
-        "properties": {
-          "enabled": {
-            "type": "boolean"
-          },
-          "maxIterations": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "promptTemplate": {
-            "type": "string"
-          },
-          "stopOnError": {
-            "type": "boolean"
-          },
-          "stopOnPermission": {
-            "type": "boolean"
-          },
-          "delayMs": {
-            "type": "integer",
-            "format": "int64",
-            "minimum": 0
           }
         }
       },

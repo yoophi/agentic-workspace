@@ -219,7 +219,6 @@ export async function invoke<T>(command: string, args?: Record<string, unknown>)
             runId?: string;
             goal?: string;
             agentId?: string;
-            ralphLoop?: { enabled?: boolean; maxIterations?: number };
           }
         | undefined;
       const runId = String(request?.runId ?? "run-storybook");
@@ -243,17 +242,6 @@ export async function invoke<T>(command: string, args?: Record<string, unknown>)
             text: "Storybook mock response is streaming so the panel can be inspected without launching an ACP process.",
           },
         });
-        if (request?.ralphLoop?.enabled) {
-          const maxIterations = request.ralphLoop.maxIterations ?? 3;
-          emitMockEvent(AGENT_RUN_EVENT, {
-            runId,
-            event: { type: "ralphLoop", iteration: 1, maxIterations, status: "started" },
-          });
-          emitMockEvent(AGENT_RUN_EVENT, {
-            runId,
-            event: { type: "ralphLoop", iteration: 1, maxIterations, status: "completed" },
-          });
-        }
       });
       return {
         id: runId,

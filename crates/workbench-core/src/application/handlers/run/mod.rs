@@ -47,19 +47,6 @@ impl OperationHandler for StartHandler {
     ) -> Result<CallReply, WorkbenchFault> {
         let typed: RunStartInput = decode_input(&ctx.request_id, &input)?;
         let idle = self.operation == OperationId::RunCreateSession;
-        if idle
-            && typed
-                .request
-                .ralph_loop
-                .as_ref()
-                .is_some_and(|settings| settings.enabled)
-        {
-            return Err(WorkbenchFault::invalid_argument(
-                ctx.request_id.clone(),
-                "run.createSession does not accept an enabled Ralph loop.",
-                Some("/input/request/ralphLoop"),
-            ));
-        }
         // 작업대 아래 run을 등록하므로 입장권을 잡는다(닫기와 직렬화, research R1). 입장권은 `apply` closure가
         // 소유한다: apply는 blocking task에서 돌아 호출자 future가 취소돼도 끝까지 가므로, 호출자 쪽에 두면 엔진이
         // run을 등록하는 도중 닫기가 입장 경계를 지나 닫힌 작업대에 살아 있는 run이 남을 수 있다.

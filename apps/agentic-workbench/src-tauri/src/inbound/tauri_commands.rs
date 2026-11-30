@@ -1729,7 +1729,6 @@ mod tests {
             model_id: None,
             effort_id: None,
             context_size: None,
-            ralph_loop: None,
         }
     }
 

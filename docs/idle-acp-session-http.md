@@ -8,7 +8,7 @@ box.md gh-3의 서브 task gh-22에서 `run.createSession`을 추가했다. 기�
 
 성공 응답의 `AgentRunDto.id`는 예약된 run id다. 이 응답은 비동기 초기화 완료를 의미하지 않는다. 화면은 run stream을 구독하고 `sessionCreated` lifecycle 이후 입력을 허용한다. idle 경로는 ACP initialize·session/new 또는 resume·권한/모델 설정·세션 저장·registry attach가 모두 끝난 뒤 이 이벤트를 발행한다. 따라서 ready 이벤트를 받은 직후 `run.sendPrompt`를 호출할 수 있다.
 
-첫 사용자 메시지는 `run.sendPrompt`로 전달한다. 권한 요청에는 같은 bench/run의 `run.respondPermission`을 사용한다. 활성화된 Ralph loop는 `run.createSession`에서 `invalidArgument`로 거절한다. 초기 프롬프트 없이 자동 반복할 의미가 없기 때문이다.
+첫 사용자 메시지는 `run.sendPrompt`로 전달한다. 권한 요청에는 같은 bench/run의 `run.respondPermission`을 사용한다. 이전 클라이언트가 보낸 `ralphLoop` 설정은 무시한다.
 
 ## 소유권, 복구와 종료
 

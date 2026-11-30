@@ -9,7 +9,7 @@ use acp_agent_core::domain::{
         AgentToolCandidateResponse, AgentToolCandidateScope, AgentToolCandidateSource,
         AgentToolCandidateStatus,
     },
-    run::{AgentRunRequest, PermissionMode, RalphLoopRequest},
+    run::{AgentRunRequest, PermissionMode},
 };
 use workbench_protocol::{
     AuthenticatedPrincipal, FaultCode, IdempotencyKey, Outcome, RequestId, WorkbenchFault,
@@ -59,14 +59,13 @@ pub fn engine_fault(request_id: &RequestId, error: RunEngineError) -> WorkbenchF
     WorkbenchFault::new(code, request_id.clone(), error.message)
 }
 
-/// 오늘 `start_agent_run`의 정규화: run id 비우기(서버가 예약 단계에서 정함), 작업 영역 식별자 제거, Ralph loop 정리.
+/// 오늘 `start_agent_run`의 정규화: run id 비우기(서버가 예약 단계에서 정함), 작업 영역 식별자 제거.
 pub fn normalize_run_request(mut request: AgentRunRequest) -> AgentRunRequest {
     if request.run_id.as_deref().is_some_and(str::is_empty) {
         request.run_id = None;
     }
     request.workspace_id = None;
     request.checkout_id = None;
-    request.ralph_loop = request.ralph_loop.map(RalphLoopRequest::sanitized);
     request
 }
 
@@ -423,9 +422,7 @@ pub async fn respond_permission(
 
 #[cfg(test)]
 mod tests {
-    use acp_agent_core::domain::run::{
-        AgentRunRequest, RalphLoopRequest, ResumePolicy, MAX_RALPH_DELAY_MS, MAX_RALPH_ITERATIONS,
-    };
+    use acp_agent_core::domain::run::{AgentRunRequest, ResumePolicy};
 
     use super::normalize_run_request;
 
@@ -464,22 +461,5 @@ mod tests {
         let mut request = sample_request();
         request.run_id = Some(String::new());
         assert!(normalize_run_request(request).run_id.is_none());
-    }
-
-    #[test]
-    fn normalize_sanitizes_ralph_loop_into_safe_range() {
-        let mut request = sample_request();
-        request.ralph_loop = Some(RalphLoopRequest {
-            enabled: true,
-            max_iterations: 10_000,
-            prompt_template: "  continue  ".into(),
-            stop_on_error: true,
-            stop_on_permission: false,
-            delay_ms: u64::MAX,
-        });
-        let settings = normalize_run_request(request).ralph_loop.unwrap();
-        assert_eq!(settings.max_iterations, MAX_RALPH_ITERATIONS);
-        assert_eq!(settings.delay_ms, MAX_RALPH_DELAY_MS);
-        assert_eq!(settings.prompt_template, "continue");
     }
 }

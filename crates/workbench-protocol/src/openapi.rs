@@ -122,7 +122,6 @@ pub const EVENT_BY_SCHEMA: &str = "EventBySchema";
         crate::operations::bench::BenchRequestTitleInput,
         crate::operations::bench::TitleChangeResultDto,
         crate::operations::run::ResumePolicyDto,
-        crate::operations::run::RalphLoopRequestDto,
         crate::operations::run::AgentMcpHttpHeaderDto,
         crate::operations::run::AgentMcpServerConfigDto,
         crate::operations::run::AgentRunRequestDto,

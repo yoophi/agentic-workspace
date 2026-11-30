@@ -91,7 +91,7 @@ async fn an_idle_session_is_ready_before_the_first_user_prompt_and_retries_do_no
         &uuid_key(),
         json!({"benchId": bench, "request": {
             "goal":"metadata-not-prompt", "agentId":"fake-acp", "agentCommand":agent_command(&log),
-            "cwd":work,"runId":"idle-1","permissionMode":"default"
+            "cwd":work,"runId":"idle-1","permissionMode":"default","ralphLoop": {"enabled":true,"maxIterations":1,"promptTemplate":"continue","stopOnError":true,"stopOnPermission":true,"delayMs":0}
         }}),
     );
     let first = h.call(Some(TOKEN_DESKTOP), &request).await.unwrap();
@@ -217,13 +217,9 @@ async fn startup_failure_never_reports_ready_and_run_start_still_submits_its_goa
     .await;
     assert_eq!(status_count(&failed, "sessionCreated"), 0);
     assert_eq!(status_count(&failed, "promptSent"), 0);
-    let invalid = h.call(Some(TOKEN_DESKTOP), &command_request(OperationId::RunCreateSession, &uuid_key(), json!({"benchId": bench, "request": {
-        "goal":"idle", "agentId":"fake-acp", "ralphLoop": {"enabled":true,"maxIterations":1,"promptTemplate":"continue","stopOnError":true,"stopOnPermission":true,"delayMs":0}
-    }}))).await.unwrap_err();
-    assert_eq!(invalid.code, workbench_protocol::FaultCode::InvalidArgument);
     let log = rt.dir.path().join("old-start.log");
     command(&h, OperationId::RunStart, json!({"benchId": bench, "request": {
-        "goal":"legacy-initial-goal", "agentId":"fake-acp", "agentCommand":agent_command(&log), "cwd":work,"runId":"legacy-start","autoAllow":true
+        "goal":"legacy-initial-goal", "agentId":"fake-acp", "agentCommand":agent_command(&log), "cwd":work,"runId":"legacy-start","autoAllow":true,"ralphLoop": {"enabled":true,"maxIterations":1,"promptTemplate":"continue","stopOnError":true,"stopOnPermission":true,"delayMs":0}
     }})).await;
     until(&h, &bench, "legacy-start", |s| {
         status_count(s, "promptCompleted") == 1

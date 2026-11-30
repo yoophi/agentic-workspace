@@ -64,7 +64,7 @@ export interface AgentChatSnapshot {
 }
 export type SessionOptions = Omit<
   AgentRunRequest,
-  "goal" | "cwd" | "workspaceId" | "checkoutId" | "ralphLoop" | "runId"
+  "goal" | "cwd" | "workspaceId" | "checkoutId" | "runId"
 > & {
   label?: string;
   runId?: string;

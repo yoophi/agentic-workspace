@@ -296,7 +296,7 @@ impl ServerControl {
                 derived.pending_notifications += undelivered;
                 // 준비 task는 coordinator agent만 배정한다(`assignChildTask`는 coordinator 역할의 agent 도구 —
                 // 소유자·데스크톱·CLI는 부를 수 없다). coordinator는 turn 안에서만 배정하고, turn은 바쁜 실행(엔진
-                // 대기열·Ralph 포함)이나 미전달 알림으로만 생긴다(비우는 중 사용자 prompt는 N). 둘 다 없으면 아무도
+                // 대기열 포함)이나 미전달 알림으로만 생긴다(비우는 중 사용자 prompt는 N). 둘 다 없으면 아무도
                 // 배정하지 않으므로 활동으로 세지 않고 `deferred_tasks`로 보고한다 — task는 저장돼 있어 복구할 수 있다.
                 let coordinator_busy = coordinator_run
                     .as_deref()

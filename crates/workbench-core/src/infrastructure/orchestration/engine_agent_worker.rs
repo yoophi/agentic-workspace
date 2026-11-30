@@ -137,7 +137,6 @@ pub fn build_worker_request(assignment: &WorkerAssignment, goal: String) -> Agen
         run_id: Some(assignment.planned_run_id.clone()),
         resume_session_id: None,
         resume_policy: Some(ResumePolicy::Fresh),
-        ralph_loop: None,
     }
 }
 

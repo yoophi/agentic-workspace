@@ -33,7 +33,7 @@ replay와 live는 같은 순번 reducer를 사용한다. 중복·이전 순번�
 
 ## AW와 box.md의 조립 위치
 
-AW의 기존 worktree/orchestration 화면은 이미 공유 workbench-client로 HTTP 명령과 WS 이벤트를 사용한다. 해당 화면은 목표 실행·Ralph 반복·child task·panel 소유를 함께 관리한다. 새 agent facade는 단순 채팅의 상태를 공유하는 추가 Module이며 box.md가 이를 소비한다. 두 앱은 같은 HTTP transport와 Rust desktop 연결 수명·ACP server runtime을 공유한다. AW shell의 Rust 연결 Adapter는 gh-21에서 공유 Interface로 전환했다. AW의 고급 orchestration 상태를 단순 채팅 상태로 교체하는 변경은 수행하지 않는다.
+AW의 기존 worktree/orchestration 화면은 이미 공유 workbench-client로 HTTP 명령과 WS 이벤트를 사용한다. 해당 화면은 목표 실행·child task·panel 소유를 함께 관리한다. 새 agent facade는 단순 채팅의 상태를 공유하는 추가 Module이며 box.md가 이를 소비한다. 두 앱은 같은 HTTP transport와 Rust desktop 연결 수명·ACP server runtime을 공유한다. AW shell의 Rust 연결 Adapter는 gh-21에서 공유 Interface로 전환했다. AW의 고급 orchestration 상태를 단순 채팅 상태로 교체하는 변경은 수행하지 않는다.
 
 ## 검증
 
