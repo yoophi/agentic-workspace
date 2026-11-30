@@ -11,9 +11,11 @@ export type AgentRunControllerState = {
   nodeId: string;
   runId: string;
   lastSequence: number;
+  /** First retained sequence after a gap, or 0 for a complete prefix. */
+  historyFrom: number;
   terminal: boolean;
   hydrationStatus: RuntimeHydrationStatus;
-  events: unknown[];
+  events: SequencedRuntimeEvent[];
   /**
    * 재수화 전·중(`idle`·`loading`)에 도착한 live 이벤트. snapshot을 적용한 뒤 순번 순으로 비운다(039 research R7):
    * replay 응답보다 먼저 온 live가 `lastSequence`를 올려 snapshot 전체를 버리게 되는 경합을 막는다.
@@ -34,6 +36,7 @@ export function createAgentRunControllerState(
     nodeId,
     runId,
     lastSequence: 0,
+    historyFrom: 0,
     terminal: false,
     hydrationStatus: "idle",
     events: [],
@@ -61,9 +64,10 @@ function applyOne(
   return {
     ...state,
     lastSequence: event.sequence,
+    historyFrom: skipped ? event.sequence : state.historyFrom,
     terminal: event.terminal,
     hydrationStatus,
-    events: [...state.events, event.event],
+    events: [...(skipped ? [] : state.events), event],
   };
 }
 
@@ -81,6 +85,17 @@ export function applyRuntimeSnapshot(
 ): AgentRunControllerState {
   if (snapshot.runId !== state.runId) return state;
   let next: AgentRunControllerState = state;
+  if (snapshot.gapDetected && snapshot.events.length === 0) {
+    return {
+      ...state,
+      historyFrom: state.lastSequence + 1,
+      hydrationStatus: "gap",
+      lastSequence: snapshot.lastSequence,
+      terminal: snapshot.terminal,
+      events: [],
+      pendingLive: [],
+    };
+  }
   if (snapshot.lastSequence >= state.lastSequence) {
     const events = snapshot.events
       .filter((event) => event.sequence > state.lastSequence)
@@ -89,8 +104,9 @@ export function applyRuntimeSnapshot(
       ...state,
       lastSequence: Math.max(state.lastSequence, snapshot.lastSequence),
       terminal: snapshot.terminal,
-      hydrationStatus: snapshot.gapDetected || state.hydrationStatus === "gap" ? "gap" : "ready",
-      events: [...state.events, ...events.map((event) => event.event)],
+      historyFrom: snapshot.gapDetected ? events[0]?.sequence ?? state.historyFrom : state.historyFrom,
+      hydrationStatus: snapshot.gapDetected || state.historyFrom > 0 ? "gap" : "ready",
+      events: [...(snapshot.gapDetected && events.length ? [] : state.events), ...events],
     };
   } else if (isHydrating(state)) {
     next = { ...state, hydrationStatus: "ready" };

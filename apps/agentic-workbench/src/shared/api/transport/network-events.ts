@@ -120,10 +120,15 @@ export function createNetworkEvents({ events, client }: NetworkEventsOptions) {
           {
             onEvent: (event) => callback(runPayload(runId, event)),
             onReset: async (data, { delivered, markApplied }) => {
-              const replay = data as { events?: Array<{ sequence: number; event: unknown }>; epoch?: string };
+              const replay = data as { events?: Array<{ sequence: number; eventId?: string; event: unknown }>; gapDetected?: boolean };
+              const first = replay.events?.[0]?.sequence;
               for (const item of replay.events ?? []) {
                 if (item.sequence > delivered) {
-                  await callback({ runId, event: item.event, sequence: item.sequence, streamId });
+                  await callback({
+                    runId, event: item.event, sequence: item.sequence, streamId,
+                    eventId: item.eventId ?? `${runId}:${item.sequence}`,
+                    ...(replay.gapDetected && item.sequence === first && first > delivered + 1 ? { gapBefore: true } : {}),
+                  });
                   markApplied(item.sequence); // 중간에 실패해도 재시도가 이미 보인 출력을 반복하지 않는다
                 }
               }

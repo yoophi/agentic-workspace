@@ -8,8 +8,7 @@ use ratatui::text::{Line, Span, Text};
 #[derive(Clone, Default)]
 pub struct Transcript {
     entries: VecDeque<Entry>,
-    bytes: usize,
-    trimmed: bool,
+    history_incomplete: bool,
 }
 
 #[derive(Clone)]
@@ -118,8 +117,6 @@ impl Transcript {
             {
                 last.source.push_str(&text);
                 last.rendered = None;
-                self.bytes += text.len();
-                self.trim();
                 return;
             }
         }
@@ -174,23 +171,17 @@ impl Transcript {
         }
         .to_owned();
         if let Some(i) = previous {
-            self.bytes = self.bytes - self.entries[i].source.len() + source.len();
             if let Some(output) = output {
-                let previous = self.entries[i].tool_output.replace(output);
-                self.bytes += self.entries[i].tool_output.as_deref().unwrap_or("").len();
-                self.bytes -= previous.as_deref().unwrap_or("").len();
+                self.entries[i].tool_output = Some(output);
             }
             self.entries[i].source = source;
             self.entries[i].tool = Some((id, status));
-            self.trim();
         } else {
             self.push(None, source);
             if let Some(last) = self.entries.back_mut() {
                 last.tool = Some((id, status));
-                self.bytes += output.as_deref().unwrap_or("").len();
                 last.tool_output = output;
             }
-            self.trim();
         }
     }
 
@@ -205,7 +196,6 @@ impl Transcript {
     }
 
     fn push(&mut self, speaker: Option<&'static str>, source: String) {
-        self.bytes += source.len() + 1;
         self.entries.push_back(Entry {
             speaker,
             source,
@@ -214,37 +204,19 @@ impl Transcript {
             tool: None,
             rendered: None,
         });
-        self.trim();
     }
 
-    fn trim(&mut self) {
-        if self.bytes <= 128 * 1024 {
-            return;
-        }
-        self.trimmed = true;
-        while self.bytes > 96 * 1024 {
-            let excess = self.bytes - 96 * 1024;
-            let first = self.entries.front_mut().expect("nonempty transcript");
-            if excess > first.source.len() || first.tool_output.is_some() {
-                self.bytes -=
-                    first.source.len() + first.tool_output.as_deref().unwrap_or("").len() + 1;
-                self.entries.pop_front();
-            } else {
-                let mut cut = excess;
-                while !first.source.is_char_boundary(cut) {
-                    cut += 1;
-                }
-                first.source.drain(..cut);
-                first.rendered = None;
-                self.bytes -= cut;
-            }
-        }
+    /// The replay starts at a new retained boundary. Discard the disconnected prefix
+    /// so the marker is attached to exactly the same first event as on a late join.
+    pub fn reset_at_gap(&mut self) {
+        self.entries.clear();
+        self.history_incomplete = true;
     }
 
     pub fn render(&mut self, width: u16, expanded: bool) -> Text<'_> {
         let mut lines = Vec::new();
-        if self.trimmed {
-            lines.push(Line::from("[Older output trimmed]"));
+        if self.history_incomplete {
+            lines.push(Line::from("앞부분 생략"));
         }
         for group in self
             .entries
@@ -377,6 +349,26 @@ impl Transcript {
 mod tests {
     use super::*;
     use ratatui::style::Modifier;
+
+    #[test]
+    fn gap_keeps_one_marker_above_only_the_retained_suffix() {
+        let mut history = Transcript::default();
+        history.chunk("Agent", "old", false);
+        history.reset_at_gap();
+        history.chunk("Agent", "also expired", false);
+        history.reset_at_gap();
+        history.chunk("You", "first retained", false);
+        assert_eq!(
+            history.render(40, false).to_string(),
+            "앞부분 생략\nYou: first retained"
+        );
+        let long_message = "a".repeat(140 * 1024);
+        history.chunk("You", &long_message, false);
+        assert!(history
+            .render(40, false)
+            .to_string()
+            .starts_with("앞부분 생략\nYou: first retained\nYou: "));
+    }
 
     #[test]
     fn tracks_interleaved_tool_updates_and_preserves_acp_output_lines() {

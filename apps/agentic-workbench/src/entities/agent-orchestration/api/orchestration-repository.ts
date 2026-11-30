@@ -192,6 +192,7 @@ export type RuntimeEventSnapshot = {
   events: Array<{
     runId: string;
     sequence: number;
+    eventId?: string | null;
     event: unknown;
     terminal: boolean;
   }>;

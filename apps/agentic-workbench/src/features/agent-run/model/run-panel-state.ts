@@ -1,8 +1,5 @@
 import {
   appendOneTimelineItem,
-  appendSessionLifecycleStatusMessage,
-  createSessionIdleLifecycleStatusMessage,
-  createSessionStartLifecycleStatusMessage,
   readAgentThreadStatus,
   isSessionInfoUpdateEvent,
   normalizeSessionUpdatedAt,
@@ -83,6 +80,7 @@ export type UsageContext = {
 
 const RUN_EVENT_TYPES = new Set<RunEvent["type"]>([
   "lifecycle",
+  "userMessage",
   "agentMessage",
   "thought",
   "plan",
@@ -231,27 +229,14 @@ export const initialPromptHistoryState: PromptHistoryState = {
   preservedDraft: null,
 };
 
-export function appendPromptHistory(
-  state: PromptHistoryState,
-  text: string,
-): PromptHistoryState {
-  const normalizedText = text.trim();
-  if (!normalizedText) {
-    return state;
+export function promptHistoryEntries(items: TimelineItem[]): PromptHistoryEntry[] {
+  const entries: PromptHistoryEntry[] = [];
+  for (const item of items) {
+    if (item.event.type === "userMessage" && item.event.text.trim()) {
+      entries.push({ text: item.event.text, sequence: entries.length + 1 });
+    }
   }
-
-  const previousEntry = state.entries[state.entries.length - 1];
-  return {
-    entries: [
-      ...state.entries,
-      {
-        text: normalizedText,
-        sequence: previousEntry ? previousEntry.sequence + 1 : 1,
-      },
-    ],
-    cursor: { status: "idle" },
-    preservedDraft: null,
-  };
+  return entries;
 }
 
 export function resetPromptHistoryCursor(
@@ -386,24 +371,8 @@ export function applyRunEvent(
     const sessionUpdatedAt = normalizeSessionUpdatedAt(
       readSessionInfoUpdateMetadata(envelope.event)?.updatedAt,
     );
-    const statusMessages =
-      agentThreadStatus?.type === "active"
-        ? [createSessionStartLifecycleStatusMessage(envelope.runId)]
-        : [
-            createSessionIdleLifecycleStatusMessage({
-              runId: envelope.runId,
-              previousStatus: state.agentThreadStatus,
-              nextStatus: agentThreadStatus,
-            }),
-          ];
-    const items = statusMessages.reduce(
-      (currentItems, message) =>
-        appendSessionLifecycleStatusMessage(currentItems, envelope.runId, message),
-      state.items,
-    );
     return {
       ...state,
-      items,
       ...(agentThreadStatus ? { agentThreadStatus } : {}),
       ...(sessionUpdatedAt ? { sessionUpdatedAt } : {}),
       ...(agentThreadStatus?.type === "idle" ? { isAwaitingPromptResponse: false } : {}),
@@ -439,15 +408,9 @@ export function applyRunEvent(
   }
 
   if (envelope.event.status === "promptSent") {
-    const activated = activateRunStartQueuedPrompt({
-      queue: nextState.queuedPrompts,
-      items: nextState.items,
-      runId: envelope.runId,
-    });
     return {
       ...nextState,
-      items: activated.items,
-      queuedPrompts: activated.queue,
+      queuedPrompts: dequeueRunStartQueuedPrompt(nextState.queuedPrompts).queue,
       isAwaitingPromptResponse: true,
     };
   }
@@ -486,47 +449,6 @@ export function applyRunEvent(
   }
 
   return nextState;
-}
-
-export function addUserMessage(
-  items: TimelineItem[],
-  runId: string,
-  text: string,
-) {
-  return appendOneTimelineItem(
-    items,
-    toTimelineItem(runId, { type: "userMessage", text }),
-  );
-}
-
-export function hasUserMessage(
-  items: TimelineItem[],
-  runId: string,
-  text: string,
-) {
-  return items.some(
-    (item) =>
-      item.runId === runId &&
-      item.event.type === "userMessage" &&
-      item.event.text === text,
-  );
-}
-
-export function removeUserMessage(
-  items: TimelineItem[],
-  runId: string,
-  text: string,
-) {
-  const index = items.findIndex(
-    (item) =>
-      item.runId === runId &&
-      item.event.type === "userMessage" &&
-      item.event.text === text,
-  );
-  if (index < 0) {
-    return items;
-  }
-  return [...items.slice(0, index), ...items.slice(index + 1)];
 }
 
 export function createQueuedPrompt({
@@ -617,29 +539,6 @@ export function dequeueRunStartQueuedPrompt(queue: QueuedPrompt[]) {
   }
 
   return { queue: remainingQueue, queuedPrompt: firstPrompt };
-}
-
-export function activateRunStartQueuedPrompt({
-  queue,
-  items,
-  runId,
-}: {
-  queue: QueuedPrompt[];
-  items: TimelineItem[];
-  runId: string;
-}) {
-  const result = dequeueRunStartQueuedPrompt(queue);
-  if (!result.queuedPrompt) {
-    return { queue, items, queuedPrompt: null };
-  }
-
-  return {
-    queue: result.queue,
-    items: hasUserMessage(items, runId, result.queuedPrompt.text)
-      ? items
-      : addUserMessage(items, runId, result.queuedPrompt.text),
-    queuedPrompt: result.queuedPrompt,
-  };
 }
 
 export function moveQueuedPrompt(

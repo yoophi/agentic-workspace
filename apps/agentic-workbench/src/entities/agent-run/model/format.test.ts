@@ -652,3 +652,10 @@ it("keeps identical tool IDs in separate runs and records each anonymous call", 
   for (let i = 0; i < 2; i++) items = appendOneTimelineItem(items, toTimelineItem("second", { ...event, toolCallId: undefined }));
   expect(items).toHaveLength(4);
 });
+
+it("keeps the journal event identity when a later chunk extends a message", () => {
+  const first = toTimelineItem("r", { type: "agentMessage", text: "one" }, "event-one");
+  const second = toTimelineItem("r", { type: "agentMessage", text: " two" }, "event-two");
+  const items = appendOneTimelineItem([first], second);
+  expect(items.map(({ id, body }) => [id, body])).toEqual([["event-one", "one two"]]);
+});

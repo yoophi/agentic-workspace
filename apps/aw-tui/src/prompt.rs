@@ -133,9 +133,11 @@ pub(crate) fn user_style() -> Style {
     Style::new().bg(Color::Indexed(236)).fg(Color::White)
 }
 
-pub fn draw(frame: &mut Frame, area: Rect, draft: &Draft, editable: bool) {
+pub fn draw(frame: &mut Frame, area: Rect, draft: &Draft, editable: bool, sending: bool) {
     let block = Block::bordered()
-        .title(if editable && draft.exit_completion().is_some() {
+        .title(if sending {
+            " Prompt · Sending… "
+        } else if editable && draft.exit_completion().is_some() {
             " Prompt · Tab → /exit "
         } else {
             " Prompt "
@@ -192,7 +194,7 @@ mod tests {
         let mut draft = Draft::default();
         draft.insert("가나다라\nabc");
         terminal
-            .draw(|frame| draw(frame, frame.area(), &draft, true))
+            .draw(|frame| draw(frame, frame.area(), &draft, true, false))
             .unwrap();
         let pos = terminal.backend_mut().get_cursor_position().unwrap();
         assert_eq!((pos.x, pos.y), (4, 2));

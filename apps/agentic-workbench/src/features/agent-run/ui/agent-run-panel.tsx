@@ -54,11 +54,8 @@ import {
 } from "@/entities/agent-run/api/query-options";
 import {
   appendOneTimelineItem,
-  appendSessionLifecycleStatusMessage,
   availableCommandCandidatesFromSessionUpdate,
   clampHighlightedIndex,
-  createSessionIdleLifecycleStatusMessage,
-  createSessionStartLifecycleStatusMessage,
   eventGroups,
   filterPromptAutocompleteCandidates,
   findPromptAutocompleteTrigger,
@@ -74,6 +71,7 @@ import {
   projectTimelineToMinimapEntries,
   toTimelineItem,
 } from "@/entities/agent-run/model";
+import type { SequencedRuntimeEvent } from "@/features/agent-run/model/agent-run-controller";
 import type { TimelineRunEvent } from "@/entities/agent-run/model";
 import type {
   ContextSizePreset,
@@ -105,11 +103,10 @@ import type {
   AgentRunPanelKind,
 } from "@/features/agent-run/model/agent-run-panel-slots";
 import {
-  activateRunStartQueuedPrompt,
-  addUserMessage,
+  dequeueRunStartQueuedPrompt,
   appendQueuedPrompt,
   appendPendingSteer,
-  appendPromptHistory,
+  promptHistoryEntries,
   buildSteerPrompt,
   createSteerInput,
   createQueuedPrompt,
@@ -125,11 +122,9 @@ import {
   prepareQueuedPromptSteer,
   rejectPendingSteer,
   removeRejectedSteer,
-  removeUserMessage,
   retryRejectedSteer,
   resolveRequestAgentLaunch,
   resolveSelectedProfileId,
-  resetPromptHistoryCursor,
   shouldAutoDispatchQueuedPromptWithSteers,
   updateQueuedPrompt,
 } from "@/features/agent-run/model/run-panel-state";
@@ -214,7 +209,8 @@ type AgentRunPanelProps = {
   initialTimelineItems?: TimelineItem[];
   timelineItems?: TimelineItem[];
   historyIncomplete?: boolean;
-  replayedEvents?: unknown[];
+  replayFrom?: number;
+  replayedEvents?: SequencedRuntimeEvent[];
   initialMinimapVisible?: boolean;
   worktreeRunConfiguration?: WorktreeRunConfiguration | null;
   onWorktreeRunConfigurationChange?: (configuration: WorktreeRunConfiguration) => void;
@@ -367,6 +363,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
   timelineItems,
   replayedEvents = [],
   historyIncomplete = false,
+  replayFrom = 0,
   initialMinimapVisible = true,
   worktreeRunConfiguration = null,
   onWorktreeRunConfigurationChange,
@@ -399,11 +396,11 @@ export const AgentRunPanel = memo(function AgentRunPanel({
     cursorStart: number;
     cursorEnd: number;
   } | null>(null);
-  const [promptHistory, setPromptHistory] = useState(initialPromptHistoryState);
   const [activeRunId, setActiveRunId] = useState<string | null>(
     existingRunId ?? null,
   );
   const [isRunning, setIsRunning] = useState(existingIsRunning);
+  const [liveHistoryIncomplete, setLiveHistoryIncomplete] = useState(false);
   const [isAwaitingPromptResponse, setIsAwaitingPromptResponse] = useState(false);
   /** 답을 기다리는 취소 호출 수(Codex r10). turn 응답 대기(`isAwaitingPromptResponse`, run lifecycle이 정한다)와 다른 상태다:
    *  취소 중인 run에는 대기열을 보내지 않지만, 취소가 끝나지 않았다고 응답 대기 값을 호출 전으로 되돌리지 않는다. */
@@ -431,6 +428,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
   const [rejectedSteers, setRejectedSteers] = useState<SteerInput[]>([]);
   const [filter, setFilter] = useState<EventGroup | "all">("all");
   const [items, setItems] = useState<TimelineItem[]>(initialTimelineItems);
+  const history = useTimelinePromptHistory(items, setPrompt);
   const [isMinimapVisible, setIsMinimapVisible] = useState(initialMinimapVisible);
   const [timelineLayout, setTimelineLayout] = useState<TimelineLayoutSnapshot>(
     EMPTY_TIMELINE_LAYOUT_SNAPSHOT,
@@ -441,7 +439,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
   const [editingPromptText, setEditingPromptText] = useState("");
   const [usageContext, setUsageContext] = useState<UsageContext | null>(null);
   const activeRunIdRef = useRef<string | null>(null);
-  const agentThreadStatusRef = useRef<AgentThreadStatus>({ type: "unknown" });
   const onRunStateChangeRef = useRef(onRunStateChange);
   const activePromptSentRef = useRef(false);
   const queuedPromptsRef = useRef<QueuedPrompt[]>([]);
@@ -472,7 +469,8 @@ export const AgentRunPanel = memo(function AgentRunPanel({
     requestedRevision: number;
   } | null>(null);
   const hiddenMinimapRatioRef = useRef<number | null>(null);
-  const replayedEventCursorRef = useRef({ runId: "", count: 0 });
+  const replayedEventCursorRef = useRef({ runId: "", sequence: 0, from: 0 });
+  const liveCursor = useRef({ runId: "", sequence: 0 });
 
   // 세션 재진입 시 불필요한 refetch를 막는 신선도 정책(specs/007 research R7)은
   // entities/agent-run/api/query-options에서 key 단위로 정의된다.
@@ -504,29 +502,22 @@ export const AgentRunPanel = memo(function AgentRunPanel({
 
   useEffect(() => {
     if (!existingRunId) return;
-    if (replayedEventCursorRef.current.runId !== existingRunId) {
-      replayedEventCursorRef.current = { runId: existingRunId, count: 0 };
+    const previous = replayedEventCursorRef.current;
+    const reset = previous.runId !== existingRunId || previous.from !== replayFrom;
+    const fresh = reset ? replayedEvents : replayedEvents.filter(record => record.sequence > previous.sequence);
+    if (!reset && !fresh.length) return;
+    const { usageContext } = partitionReplayedRunEvents(fresh.map(record => record.event));
+    if (usageContext || reset) {
+      setUsageContext(usageContext);
+      usageContextRef.current = usageContext;
     }
-    const nextEvents = replayedEvents.slice(
-      replayedEventCursorRef.current.count,
-    );
-    if (nextEvents.length === 0) return;
-    const replay = partitionReplayedRunEvents(nextEvents);
-    if (replay.usageContext) {
-      setUsageContext(replay.usageContext);
-      usageContextRef.current = replay.usageContext;
-    }
-    if (replay.timelineEvents.length > 0) {
-      setItems((currentItems) =>
-        replay.timelineEvents.reduce(
-          (nextItems, event) =>
-            addRunEventItem(nextItems, existingRunId, event),
-          currentItems,
-        ),
-      );
-    }
-    replayedEventCursorRef.current.count = replayedEvents.length;
-  }, [existingRunId, replayedEvents]);
+    setItems(items => appendReplayRecords(reset ? [] : items, existingRunId, fresh));
+    replayedEventCursorRef.current = {
+      runId: existingRunId,
+      sequence: fresh[fresh.length - 1]?.sequence ?? 0,
+      from: replayFrom,
+    };
+  }, [existingRunId, replayFrom, replayedEvents]);
   // 세션 시작 선택지 = enabled 프로필(specs/008 FR-011). selectedAgentId에는
   // profile id를 저장하고, provider 흐름(세션 조회 등)에는 agentType을 쓴다.
   const enabledProfiles = useMemo(
@@ -728,10 +719,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
   }, [existingIsRunning, existingRunId]);
 
   useEffect(() => {
-    agentThreadStatusRef.current = agentThreadStatus;
-  }, [agentThreadStatus]);
-
-  useEffect(() => {
     onRunStateChangeRef.current = onRunStateChange;
   }, [onRunStateChange]);
 
@@ -778,6 +765,14 @@ export const AgentRunPanel = memo(function AgentRunPanel({
         return;
       }
 
+      if (envelope.gapBefore) {
+        setItems([]);
+        setLiveHistoryIncomplete(true);
+      }
+      if (envelope.sequence !== undefined) {
+        if (liveCursor.current.runId === envelope.runId && envelope.sequence <= liveCursor.current.sequence) return;
+        liveCursor.current = { runId: envelope.runId, sequence: envelope.sequence };
+      }
       if (envelope.event.type === "usage") {
         setUsageContext({ used: envelope.event.used, size: envelope.event.size });
         usageContextRef.current = { used: envelope.event.used, size: envelope.event.size };
@@ -795,25 +790,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
         if (nextSessionUpdatedAt) {
           setSessionUpdatedAt(nextSessionUpdatedAt);
         }
-        const statusMessages =
-          nextThreadStatus?.type === "active"
-            ? [createSessionStartLifecycleStatusMessage(envelope.runId)]
-            : [
-                createSessionIdleLifecycleStatusMessage({
-                  runId: envelope.runId,
-                  previousStatus: agentThreadStatusRef.current,
-                  nextStatus: nextThreadStatus,
-                }),
-              ];
-        setItems((currentItems) =>
-          statusMessages.reduce(
-            (nextItems, message) =>
-              appendSessionLifecycleStatusMessage(nextItems, envelope.runId, message),
-            currentItems,
-          ),
-        );
         if (nextThreadStatus) {
-          agentThreadStatusRef.current = nextThreadStatus;
           setAgentThreadStatus(nextThreadStatus);
         }
         if (nextThreadStatus?.type === "idle") {
@@ -842,7 +819,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
       }
 
       setItems((currentItems) =>
-        addRunEventItem(currentItems, envelope.runId, timelineEvent),
+        addRunEventItem(currentItems, envelope.runId, timelineEvent, envelope.eventId ?? (envelope.sequence == null ? undefined : `${envelope.runId}:${envelope.sequence}`)),
       );
 
       if (timelineEvent.type === "error") {
@@ -872,22 +849,11 @@ export const AgentRunPanel = memo(function AgentRunPanel({
               restartIntentRef.current = null;
             }
           }
-          const activated = activateRunStartQueuedPrompt({
-            queue: queuedPromptsRef.current,
-            items,
-            runId: envelope.runId,
-          });
+          const activated = dequeueRunStartQueuedPrompt(queuedPromptsRef.current);
           if (activated.queuedPrompt) {
             queuedPromptsRef.current = activated.queue;
             setQueuedPrompts(activated.queue);
             setDirectPrompt(activated.queuedPrompt.text);
-            setItems((currentItems) =>
-              activateRunStartQueuedPrompt({
-                queue: [activated.queuedPrompt!],
-                items: currentItems,
-                runId: envelope.runId,
-              }).items,
-            );
           }
           setAwaitingFromLifecycle(true);
         }
@@ -982,9 +948,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
     setIsAwaitingPromptResponse(true);
     setQueuedPrompts((current) => current.slice(1));
     setDirectPrompt(nextPrompt.text);
-    setItems((currentItems) =>
-      addUserMessage(currentItems, activeRunId, nextPrompt.text),
-    );
     void sendPromptToRun(
       activeRunId,
       nextPrompt.text,
@@ -1002,7 +965,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
         if (replayed) {
           restoreAwaitingIfUnchanged(lifecycleSeq, lifecycleAwaitingRef.current);
         }
-        recordPromptHistory(nextPrompt.text);
       })
       .catch((caughtError) => {
         const unsettled = unsettledCall(caughtError);
@@ -1014,9 +976,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
         if (requeue) {
           setQueuedPrompts((current) => [nextPrompt, ...current]);
         }
-        setItems((currentItems) =>
-          removeUserMessage(currentItems, activeRunId, nextPrompt.text),
-        );
         setDirectPrompt(previousDirectPrompt);
         restoreAwaitingIfUnchanged(lifecycleSeq, false);
         setError(String(caughtError));
@@ -1414,8 +1373,9 @@ export const AgentRunPanel = memo(function AgentRunPanel({
       : (options.queuedPrompts ?? []);
     setError(null);
     setItems([]);
+    setLiveHistoryIncomplete(false);
+    history.reset();
     setAgentThreadStatus({ type: "unknown" });
-    agentThreadStatusRef.current = { type: "unknown" };
     setSessionUpdatedAt(null);
     setAvailableCommandMetadata(null);
     queuedPromptsRef.current = nextQueuedPrompts;
@@ -1426,13 +1386,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
     setRejectedSteers([]);
     setUsageContext(null);
     usageContextRef.current = null;
-    setItems((currentItems) =>
-      appendSessionLifecycleStatusMessage(
-        currentItems,
-        runId,
-        createSessionStartLifecycleStatusMessage(runId),
-      ),
-    );
     setDirectPrompt(null);
     activePromptSentRef.current = false;
     activeRunIdRef.current = runId;
@@ -1470,12 +1423,10 @@ export const AgentRunPanel = memo(function AgentRunPanel({
         panelId,
         options.idempotencyKey ? { idempotencyKey: options.idempotencyKey } : undefined,
       );
-      recordPromptHistory(displayPrompt);
       return true;
     } catch (caughtError) {
       setError(String(caughtError));
       setPrompt(displayPrompt);
-      setItems((currentItems) => removeUserMessage(currentItems, runId, displayPrompt));
       queuedPromptsRef.current = [];
       setQueuedPrompts([]);
       pendingSteersRef.current = [];
@@ -1537,14 +1488,10 @@ export const AgentRunPanel = memo(function AgentRunPanel({
     await startRun(nextPrompt, { queuedPromptSource: "saved-prompt" });
   }
 
-  function recordPromptHistory(promptText: string) {
-    setPromptHistory((current) => appendPromptHistory(current, promptText));
-  }
-
   function updatePromptDraft(nextPrompt: string) {
     setAutocompleteSuppression(null);
     setPrompt(nextPrompt);
-    setPromptHistory((current) => resetPromptHistoryCursor(current));
+    history.reset();
   }
 
   function updatePromptSelection(target: HTMLTextAreaElement) {
@@ -1578,7 +1525,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
       cursorStart: nextDraft.cursorStart,
       cursorEnd: nextDraft.cursorEnd,
     });
-    setPromptHistory((current) => resetPromptHistoryCursor(current));
+    history.reset();
     window.requestAnimationFrame(() => {
       const textarea = promptTextareaElementRef.current;
       if (!textarea) {
@@ -1631,35 +1578,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
       return true;
     }
     return false;
-  }
-
-  function handlePromptHistoryNavigation(
-    event: KeyboardEvent<HTMLTextAreaElement>,
-    direction: PromptHistoryDirection,
-  ) {
-    const target = event.currentTarget;
-    const result = navigatePromptHistory({
-      state: promptHistory,
-      direction,
-      currentInput: prompt,
-      isEditableBoundary: isPromptHistoryNavigationBoundary({
-        value: target.value,
-        selectionStart: target.selectionStart,
-        selectionEnd: target.selectionEnd,
-        direction,
-      }),
-      hasModifierKey:
-        event.shiftKey || event.metaKey || event.ctrlKey || event.altKey,
-    });
-
-    if (!result.handled) {
-      return false;
-    }
-
-    event.preventDefault();
-    setPrompt(result.nextInput);
-    setPromptHistory(result.nextState);
-    return true;
   }
 
   function moveQueuedPrompt(fromIndex: number, toIndex: number) {
@@ -1883,7 +1801,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
       const next = acceptPendingSteer(pendingSteersRef.current, steerInput.id);
       pendingSteersRef.current = next;
       setPendingSteers(next);
-      recordPromptHistory(steerPrompt);
     } catch (caughtError) {
       const result = rejectPendingSteer({
         pendingSteers: pendingSteersRef.current,
@@ -1945,7 +1862,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
     let replayed = false;
     setIsAwaitingPromptResponse(true);
     setDirectPrompt(nextPrompt);
-    setItems((currentItems) => addUserMessage(currentItems, runId, nextPrompt));
 
     try {
       await sendPromptToRun(runId, nextPrompt, {
@@ -1963,7 +1879,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
       if (replayed) {
         restoreAwaitingIfUnchanged(lifecycleSeq, lifecycleAwaitingRef.current);
       }
-      recordPromptHistory(nextPrompt);
     } catch (caughtError) {
       // Cancel/terminal 뒤 replacement가 시작된 동안 old request가 늦게 settle돼도 현재 composer와 복구 표지를 건드리지 않는다.
       if (activeRunIdRef.current !== runId || directPromptOperationSeqRef.current !== operationSeq) {
@@ -1979,7 +1894,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
         unsettledDirectPromptRef.current = null;
       }
       setPrompt(nextPrompt);
-      setItems((currentItems) => removeUserMessage(currentItems, runId, nextPrompt));
       setDirectPrompt(previousDirectPrompt);
       restoreAwaitingIfUnchanged(lifecycleSeq, false);
       setError(String(caughtError));
@@ -2027,7 +1941,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
       const next = acceptPendingSteer(pendingSteersRef.current, result.steerInput.id);
       pendingSteersRef.current = next;
       setPendingSteers(next);
-      recordPromptHistory(result.steerInput.text);
     } catch (caughtError) {
       const rejected = rejectPendingSteer({
         pendingSteers: pendingSteersRef.current,
@@ -2125,13 +2038,9 @@ export const AgentRunPanel = memo(function AgentRunPanel({
     const lifecycleSeq = promptLifecycleSeqRef.current;
     setIsAwaitingPromptResponse(true);
     setDirectPrompt(nextGoal);
-    setItems((currentItems) =>
-      addUserMessage(currentItems, targetRunId, steerInput.text),
-    );
 
     try {
       await cancelCurrentPromptAndSendToRun(targetRunId, nextGoal);
-      recordPromptHistory(steerInput.text);
     } catch (caughtError) {
       rejectedSteersRef.current = [...rejectedSteersRef.current, steerInput];
       setRejectedSteers(rejectedSteersRef.current);
@@ -2139,9 +2048,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
         // 그 사이 run lifecycle이 바꾸지 않았을 때만 이 조작이 바꾼 것을 되돌린다(Codex r10).
         setDirectPrompt(originalPrompt);
       }
-      setItems((currentItems) =>
-        removeUserMessage(currentItems, targetRunId, steerInput.text),
-      );
       setError(String(caughtError));
       restoreAwaitingIfUnchanged(lifecycleSeq, false);
     }
@@ -2551,7 +2457,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
                     </TooltipProvider>
                   </div>
                 </div>
-                {historyIncomplete && <SystemMessage variant="warning">보관 기간이 지나 일부 이전 실행 기록이 없습니다.</SystemMessage>}
+                {(historyIncomplete || liveHistoryIncomplete) && <SystemMessage variant="warning">앞부분 생략</SystemMessage>}
                 <VirtualizedRunTimeline
                   items={visibleItems}
                   scrollParentRef={timelineScrollRef}
@@ -2671,12 +2577,12 @@ export const AgentRunPanel = memo(function AgentRunPanel({
                   return;
                 }
                 if (event.key === "ArrowUp") {
-                  if (handlePromptHistoryNavigation(event, "previous")) {
+                  if (history.navigate(event, "previous")) {
                     return;
                   }
                 }
                 if (event.key === "ArrowDown") {
-                  if (handlePromptHistoryNavigation(event, "next")) {
+                  if (history.navigate(event, "next")) {
                     return;
                   }
                 }
@@ -3046,6 +2952,47 @@ export const AgentRunPanel = memo(function AgentRunPanel({
   );
 });
 
+function useTimelinePromptHistory(items: TimelineItem[], setPrompt: (text: string) => void) {
+  const navigation = useRef({
+    cursor: initialPromptHistoryState.cursor,
+    preservedDraft: initialPromptHistoryState.preservedDraft,
+  });
+  function reset() {
+    navigation.current = { cursor: { status: "idle" }, preservedDraft: null };
+  }
+
+  function handlePromptHistoryNavigation(
+    event: KeyboardEvent<HTMLTextAreaElement>,
+    direction: PromptHistoryDirection,
+  ) {
+    const target = event.currentTarget;
+    const result = navigatePromptHistory({
+      state: { ...navigation.current, entries: promptHistoryEntries(items) },
+      direction,
+      currentInput: target.value,
+      isEditableBoundary: isPromptHistoryNavigationBoundary({
+        value: target.value,
+        selectionStart: target.selectionStart,
+        selectionEnd: target.selectionEnd,
+        direction,
+      }),
+      hasModifierKey:
+        event.shiftKey || event.metaKey || event.ctrlKey || event.altKey,
+    });
+
+    if (!result.handled) {
+      return false;
+    }
+
+    event.preventDefault();
+    setPrompt(result.nextInput);
+    navigation.current = { cursor: result.nextState.cursor, preservedDraft: result.nextState.preservedDraft };
+    return true;
+  }
+
+  return { reset, navigate: handlePromptHistoryNavigation };
+}
+
 function CliConversation({ run, onClose }: { run: CliRun; onClose: () => void }) {
   const scroll = useRef<HTMLDivElement>(null);
   const cursor = useRef(0);
@@ -3056,6 +3003,7 @@ function CliConversation({ run, onClose }: { run: CliRun; onClose: () => void })
   const [readError, setReadError] = useState("");
   const [sendError, setSendError] = useState("");
   const [draft, setDraft] = useState("");
+  const history = useTimelinePromptHistory(items, setDraft);
   const [sending, setSending] = useState(false);
   const submission = useRef<{ text: string; key: string } | null>(null);
   useEffect(() => {
@@ -3065,11 +3013,13 @@ function CliConversation({ run, onClose }: { run: CliRun; onClose: () => void })
       try {
         const replay = await replayCliRun(run, cursor.current);
         if (closed) return;
+        if (replay.gapDetected && (!replay.events.length || replay.events[0].sequence > cursor.current)) {
+          setItems([]);
+          setGap(true);
+        }
         const fresh = replay.events.filter(event => event.sequence > cursor.current);
-        const { timelineEvents } = partitionReplayedRunEvents(fresh.map(event => event.event));
-        if (timelineEvents.length) setItems(previous => timelineEvents.reduce((list, event) => addRunEventItem(list, run.runId, event), previous));
+        if (fresh.length) setItems(previous => appendReplayRecords(previous, run.runId, fresh));
         cursor.current = replay.lastSequence;
-        if (replay.gapDetected) setGap(true);
         setReady(true);
         setReadError("");
         if (replay.terminal) { setTerminal(true); return; }
@@ -3089,19 +3039,28 @@ function CliConversation({ run, onClose }: { run: CliRun; onClose: () => void })
     if (submission.current?.text !== draft) submission.current = { text: draft, key: crypto.randomUUID() };
     try {
       await promptCliRun(run, draft, submission.current.key);
-      setItems(previous => addUserMessage(previous, run.runId, draft));
       submission.current = null;
       setDraft("");
+      history.reset();
     } catch (error) { setSendError(String(error)); }
     finally { setSending(false); }
   }
   return <Dialog open onOpenChange={open => { if (!open) onClose(); }}>
     <DialogContent className="flex h-[80vh] flex-col sm:max-w-3xl">
       <DialogHeader><DialogTitle>CLI 세션</DialogTitle><DialogDescription>{run.runId}</DialogDescription></DialogHeader>
-      {gap && <SystemMessage variant="warning">보관 기간이 지나 일부 이전 실행 기록이 없습니다.</SystemMessage>}
+      {gap && <SystemMessage variant="warning">앞부분 생략</SystemMessage>}
       <div ref={scroll} className="min-h-0 flex-1 overflow-auto"><VirtualizedRunTimeline items={items} scrollParentRef={scroll} /></div>
       {(readError || sendError) && <SystemMessage variant="error">{readError || sendError}</SystemMessage>}
-      <Textarea aria-label="CLI 세션 프롬프트" value={draft} disabled={terminal || sending} onChange={event => setDraft(event.target.value)} />
+      <Textarea
+        aria-label="CLI 세션 프롬프트"
+        value={draft}
+        disabled={terminal || sending}
+        onChange={event => { setDraft(event.target.value); history.reset(); }}
+        onKeyDown={event => {
+          if (event.key === "ArrowUp") history.navigate(event, "previous");
+          if (event.key === "ArrowDown") history.navigate(event, "next");
+        }}
+      />
       <Button disabled={!ready || terminal || sending || !draft.trim() || Boolean(readError)} onClick={() => void send()}>{terminal ? "종료된 실행" : "보내기"}</Button>
       <PermissionRequestDialog permission={terminal ? null : findPendingPermission(items)} onSelect={async (id, option) => {
         try { await respondCliPermission(run, id, option); }
@@ -3664,8 +3623,18 @@ function QueuedPromptTimeline({
   );
 }
 
-function addRunEventItem(items: TimelineItem[], runId: string, event: TimelineRunEvent) {
-  return appendOneTimelineItem(items, toTimelineItem(runId, event));
+function appendReplayRecords(items: TimelineItem[], runId: string, records: readonly { sequence: number; eventId?: string | null; event: unknown }[]) {
+  return records.reduce((list, record) => {
+    const { timelineEvents } = partitionReplayedRunEvents([record.event]);
+    const event = timelineEvents[0];
+    if (!event || isSessionInfoUpdateEvent(event) ||
+        (event.type === "raw" && isAvailableCommandsSessionUpdate(event.payload))) return list;
+    return addRunEventItem(list, runId, event, record.eventId ?? `${runId}:${record.sequence}`);
+  }, items);
+}
+
+function addRunEventItem(items: TimelineItem[], runId: string, event: TimelineRunEvent, eventId?: string) {
+  return appendOneTimelineItem(items, toTimelineItem(runId, event, eventId));
 }
 
 function AvailableCommandsPopover({

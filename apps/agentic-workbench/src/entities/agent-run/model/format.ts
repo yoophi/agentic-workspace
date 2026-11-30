@@ -142,14 +142,14 @@ export function appendSessionLifecycleStatusMessage(
   );
 }
 
-export function toTimelineItem(runId: string, event: TimelineRunEvent): TimelineItem {
+// Older unpositioned desktop deliveries have no journal identity.
+let unpositionedItem = 0;
+
+export function toTimelineItem(runId: string, event: TimelineRunEvent, eventId?: string): TimelineItem {
   const normalizedEvent = normalizeRunEvent(event);
   const createdAt = Date.now();
   const base = {
-    id:
-      normalizedEvent.type === "tool" && normalizedEvent.toolCallId
-        ? `${runId}-tool-${normalizedEvent.toolCallId}`
-        : `${runId}-${createdAt}-${Math.random().toString(16).slice(2)}`,
+    id: eventId ?? `${runId}:unpositioned:${++unpositionedItem}`,
     runId,
     createdAt,
     event: normalizedEvent,
