@@ -9,8 +9,11 @@ use workbench_client::{
     domain::limits::Limits, infrastructure::retry_store::PrivateRetryStore, ports::RetryStore,
 };
 use workbench_protocol::Outcome;
+// Child startup precedes the SIGINT exit deadline measured by finish().
+const CHILD_READY_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
+
 async fn submitted(peer: &Peer) {
-    tokio::time::timeout(std::time::Duration::from_secs(1), async {
+    tokio::time::timeout(CHILD_READY_TIMEOUT, async {
         loop {
             if peer.requests.lock().unwrap().len() == 3 {
                 break;
@@ -108,7 +111,7 @@ async fn sigint_during_unfinished_stdin_has_bounded_exit() {
         .kill_on_drop(true)
         .spawn()
         .unwrap();
-    tokio::time::timeout(std::time::Duration::from_secs(1), async {
+    tokio::time::timeout(CHILD_READY_TIMEOUT, async {
         loop {
             let mut unread: libc::c_int = -1;
             assert_eq!(

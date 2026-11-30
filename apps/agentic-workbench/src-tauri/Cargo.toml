@@ -31,6 +31,7 @@ tower-http = "0.5"
 uuid = { version = "1.18", features = ["v4"] }
 git-core = { path = "../../../crates/git-core" }
 acp-agent-core = { path = "../../../crates/acp-agent-core" }
+workbench-client = { path = "../../../crates/workbench-client" }
 workbench-core = { path = "../../../crates/workbench-core" }
 workbench-host = { path = "../../../crates/workbench-host" }
 workbench-desktop-client = { path = "../../../crates/workbench-desktop-client" }

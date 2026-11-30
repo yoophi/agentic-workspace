@@ -10,13 +10,24 @@ export type ScrollButtonProps = {
   size?: VariantProps<typeof buttonVariants>["size"]
 } & React.ButtonHTMLAttributes<HTMLButtonElement>
 
-function ScrollButton({
+function ScrollButton(props: ScrollButtonProps & { follow?: { isAtBottom: boolean; scrollToBottom: () => void } }) {
+  const { follow, ...button } = props
+  return follow ? <ScrollButtonView {...button} {...follow} /> : <ContextScrollButton {...button} />
+}
+
+function ContextScrollButton(props: ScrollButtonProps) {
+  const { isAtBottom, scrollToBottom } = useStickToBottomContext()
+  return <ScrollButtonView {...props} isAtBottom={isAtBottom} scrollToBottom={() => scrollToBottom()} />
+}
+
+function ScrollButtonView({
+  isAtBottom,
+  scrollToBottom,
   className,
   variant = "outline",
   size = "sm",
   ...props
-}: ScrollButtonProps) {
-  const { isAtBottom, scrollToBottom } = useStickToBottomContext()
+}: ScrollButtonProps & { isAtBottom: boolean; scrollToBottom: () => void }) {
 
   return (
     <Button

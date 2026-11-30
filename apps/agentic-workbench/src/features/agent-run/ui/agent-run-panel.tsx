@@ -145,7 +145,9 @@ import {
   builtInProfileDefaultName,
   effectiveProfiles,
 } from "@/features/agent-command-override/model/command-overrides";
-import { formatSessionLabel } from "@/features/agent-run/model/session-label";
+import { replayCliRun, promptCliRun, respondCliPermission, type CliRun, listWindowWorktreeBenches } from "@/entities/agent-run/api/worktree-sessions";
+import { savedSessionState, formatSessionLabel } from "@/features/agent-run/model/session-label";
+import { ScrollButton } from "@/components/ui/scroll-button";
 import { StreamingMarkdown } from "@/features/agent-run/ui/agent-run-markdown";
 import { AgentRunMinimap } from "@/features/agent-run/ui/agent-run-minimap";
 import { PermissionRequestDialog } from "@/features/agent-run/ui/permission-request-dialog";
@@ -211,6 +213,7 @@ type AgentRunPanelProps = {
   onOpenSettings?: () => void;
   initialTimelineItems?: TimelineItem[];
   timelineItems?: TimelineItem[];
+  historyIncomplete?: boolean;
   replayedEvents?: unknown[];
   initialMinimapVisible?: boolean;
   worktreeRunConfiguration?: WorktreeRunConfiguration | null;
@@ -363,6 +366,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
   initialTimelineItems = [],
   timelineItems,
   replayedEvents = [],
+  historyIncomplete = false,
   initialMinimapVisible = true,
   worktreeRunConfiguration = null,
   onWorktreeRunConfigurationChange,
@@ -545,9 +549,18 @@ export const AgentRunPanel = memo(function AgentRunPanel({
   const sessionsQuery = useQuery({
     queryKey: agentRunQueryKeys.sessions(providerAgentId, workingDirectory),
     queryFn: () => listProviderSessions(providerAgentId, workingDirectory),
-    enabled: sessionMode === "reuse" && Boolean(providerAgentId),
+    enabled: !isRunning && sessionMode === "reuse" && Boolean(providerAgentId),
+    refetchInterval: 5000,
   });
   const sessions = sessionsQuery.data ?? [];
+  const [cliRun, setCliRun] = useState<CliRun | null>(null);
+  const benchesQuery = useQuery({
+    queryKey: ["worktree-benches", workingDirectory],
+    queryFn: listWindowWorktreeBenches,
+    refetchInterval: 5000,
+    retry: false,
+    enabled: !isRunning,
+  });
 
   const toolCommandCandidatesQuery = useQuery({
     queryKey: agentRunQueryKeys.toolCommandCandidates(
@@ -2316,6 +2329,13 @@ export const AgentRunPanel = memo(function AgentRunPanel({
           {scrollHeader}
 
           <div className="m-4 flex flex-col gap-4">
+            {!isRunning && benchesQuery.isError && <SystemMessage variant="warning">작업 경로의 실행 상태를 확인할 수 없습니다.</SystemMessage>}
+            {!isRunning && benchesQuery.data?.filter(bench => bench.owner === "local:owner").flatMap(bench =>
+              bench.runs.map(run => <Button key={run.runId} variant="outline" onClick={() => setCliRun({ benchId: bench.benchId, runId: run.runId })}>
+                CLI 세션 열기 · {run.agentId ?? "agent"} · {run.providerSessionId ?? run.runId} · {run.state}
+              </Button>)
+            )}
+            {cliRun && <CliConversation key={cliRun.runId} run={cliRun} onClose={() => setCliRun(null)} />}
             {agentsQuery.isFetching && (
               <SystemMessage variant="action">
                 <span role="status" aria-live="polite">
@@ -2396,7 +2416,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
                               <SelectGroup>
                                 {sessions.map((session) => (
                                   <SelectItem key={session.id} value={session.id}>
-                                    {formatSessionLabel(session)}
+                                    {formatSessionLabel(session)} · {savedSessionState(benchesQuery.isError ? undefined : benchesQuery.data, session)}
                                   </SelectItem>
                                 ))}
                               </SelectGroup>
@@ -2531,6 +2551,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
                     </TooltipProvider>
                   </div>
                 </div>
+                {historyIncomplete && <SystemMessage variant="warning">보관 기간이 지나 일부 이전 실행 기록이 없습니다.</SystemMessage>}
                 <VirtualizedRunTimeline
                   items={visibleItems}
                   scrollParentRef={timelineScrollRef}
@@ -3025,6 +3046,71 @@ export const AgentRunPanel = memo(function AgentRunPanel({
   );
 });
 
+function CliConversation({ run, onClose }: { run: CliRun; onClose: () => void }) {
+  const scroll = useRef<HTMLDivElement>(null);
+  const cursor = useRef(0);
+  const [items, setItems] = useState<TimelineItem[]>([]);
+  const [gap, setGap] = useState(false);
+  const [terminal, setTerminal] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [readError, setReadError] = useState("");
+  const [sendError, setSendError] = useState("");
+  const [draft, setDraft] = useState("");
+  const [sending, setSending] = useState(false);
+  const submission = useRef<{ text: string; key: string } | null>(null);
+  useEffect(() => {
+    let closed = false;
+    let timer: ReturnType<typeof setTimeout>;
+    async function read() {
+      try {
+        const replay = await replayCliRun(run, cursor.current);
+        if (closed) return;
+        const fresh = replay.events.filter(event => event.sequence > cursor.current);
+        const { timelineEvents } = partitionReplayedRunEvents(fresh.map(event => event.event));
+        if (timelineEvents.length) setItems(previous => timelineEvents.reduce((list, event) => addRunEventItem(list, run.runId, event), previous));
+        cursor.current = replay.lastSequence;
+        if (replay.gapDetected) setGap(true);
+        setReady(true);
+        setReadError("");
+        if (replay.terminal) { setTerminal(true); return; }
+      } catch (error) {
+        if (closed) return;
+        setReadError(String(error));
+      }
+      timer = setTimeout(read, 1000);
+    }
+    void read();
+    return () => { closed = true; clearTimeout(timer); };
+  }, [run]);
+  async function send() {
+    if (sending || !draft.trim()) return;
+    setSending(true);
+    setSendError("");
+    if (submission.current?.text !== draft) submission.current = { text: draft, key: crypto.randomUUID() };
+    try {
+      await promptCliRun(run, draft, submission.current.key);
+      setItems(previous => addUserMessage(previous, run.runId, draft));
+      submission.current = null;
+      setDraft("");
+    } catch (error) { setSendError(String(error)); }
+    finally { setSending(false); }
+  }
+  return <Dialog open onOpenChange={open => { if (!open) onClose(); }}>
+    <DialogContent className="flex h-[80vh] flex-col sm:max-w-3xl">
+      <DialogHeader><DialogTitle>CLI 세션</DialogTitle><DialogDescription>{run.runId}</DialogDescription></DialogHeader>
+      {gap && <SystemMessage variant="warning">보관 기간이 지나 일부 이전 실행 기록이 없습니다.</SystemMessage>}
+      <div ref={scroll} className="min-h-0 flex-1 overflow-auto"><VirtualizedRunTimeline items={items} scrollParentRef={scroll} /></div>
+      {(readError || sendError) && <SystemMessage variant="error">{readError || sendError}</SystemMessage>}
+      <Textarea aria-label="CLI 세션 프롬프트" value={draft} disabled={terminal || sending} onChange={event => setDraft(event.target.value)} />
+      <Button disabled={!ready || terminal || sending || !draft.trim() || Boolean(readError)} onClick={() => void send()}>{terminal ? "종료된 실행" : "보내기"}</Button>
+      <PermissionRequestDialog permission={terminal ? null : findPendingPermission(items)} onSelect={async (id, option) => {
+        try { await respondCliPermission(run, id, option); }
+        catch (error) { setSendError(String(error)); throw error; }
+      }} />
+    </DialogContent>
+  </Dialog>;
+}
+
 function findPendingPermission(items: TimelineItem[]) {
   const pending = new Map<string, Extract<RunEvent, { type: "permission" }>>();
   for (const item of items) {
@@ -3056,10 +3142,11 @@ function VirtualizedRunTimeline({
 }: {
   items: TimelineItem[];
   scrollParentRef: RefObject<HTMLDivElement | null>;
-  onLayoutChange: (snapshot: TimelineLayoutSnapshot) => void;
+  onLayoutChange?: (snapshot: TimelineLayoutSnapshot) => void;
 }) {
   const timelineRef = useRef<HTMLDivElement | null>(null);
   const stickToBottomRef = useRef(true);
+  const [atBottom, setAtBottom] = useState(true);
   const revisionRef = useRef(0);
   const [viewportHeight, setViewportHeight] = useState(0);
   const [scrollTop, setScrollTop] = useState(0);
@@ -3089,24 +3176,30 @@ function VirtualizedRunTimeline({
       );
       const nextTimelineOffset =
         timelineRect.top - scrollRect.top + scrollElement.scrollTop;
-      const distanceFromBottom =
-        scrollElement.scrollHeight - scrollElement.scrollTop - scrollElement.clientHeight;
 
-      stickToBottomRef.current = distanceFromBottom < 48;
       setScrollTop(visibleTop);
       setViewportHeight(Math.max(visibleHeight, timelineViewportCapacity));
       setTimelineOffsetInScroller(Math.max(0, nextTimelineOffset));
     };
 
-    const resizeObserver = new ResizeObserver(updateViewport);
+    const onScroll = () => {
+      const bottom = scrollElement.scrollHeight - scrollElement.scrollTop - scrollElement.clientHeight <= 2;
+      stickToBottomRef.current = bottom;
+      setAtBottom(bottom);
+      updateViewport();
+    };
+    const resizeObserver = new ResizeObserver(() => {
+      if (stickToBottomRef.current) scrollElement.scrollTop = scrollElement.scrollHeight;
+      updateViewport();
+    });
     resizeObserver.observe(scrollElement);
     resizeObserver.observe(timelineElement);
-    scrollElement.addEventListener("scroll", updateViewport, { passive: true });
+    scrollElement.addEventListener("scroll", onScroll, { passive: true });
     updateViewport();
 
     return () => {
       resizeObserver.disconnect();
-      scrollElement.removeEventListener("scroll", updateViewport);
+      scrollElement.removeEventListener("scroll", onScroll);
     };
   }, [scrollParentRef]);
 
@@ -3126,7 +3219,7 @@ function VirtualizedRunTimeline({
 
   useEffect(() => {
     revisionRef.current += 1;
-    onLayoutChange({
+    onLayoutChange?.({
       timelineOffsetInScroller,
       totalHeight,
       visibleStart: Math.min(totalHeight, Math.max(0, scrollTop)),
@@ -3200,6 +3293,15 @@ function VirtualizedRunTimeline({
       role="log"
       aria-live="polite"
     >
+      {!atBottom && <ScrollButton aria-label="최신으로" title="최신으로" className="sticky top-2 z-10 float-right" follow={{
+        isAtBottom: atBottom,
+        scrollToBottom: () => {
+          const element = scrollParentRef.current;
+          if (element) element.scrollTop = element.scrollHeight;
+          stickToBottomRef.current = true;
+          setAtBottom(true);
+        },
+      }} />}
       {items.length === 0 ? (
         <div className="grid min-h-[320px] place-items-center rounded-lg border border-dashed bg-muted/30 text-sm text-muted-foreground">
           ACP 응답이 아직 없습니다.
@@ -3309,14 +3411,16 @@ function RunEventItem({ item }: { item: TimelineItem }) {
     return <LifecycleStep item={item} />;
   }
 
-  if (item.group === "lifecycle" || item.group === "error" || item.group === "permission") {
+  if (item.group === "terminal" || item.group === "lifecycle" || item.group === "error" || item.group === "permission") {
     return (
       <SystemMessage
         variant={item.group === "error" ? "error" : item.tone === "warning" ? "warning" : "action"}
         fill={item.group === "error"}
       >
-        <span className="font-medium">{item.title}</span>
-        <span className="ml-2 break-words">{item.body}</span>
+        <div className="min-w-0">
+          <div className="font-medium">{item.title}</div>
+          <div className="whitespace-pre-wrap break-words">{item.body}</div>
+        </div>
       </SystemMessage>
     );
   }
@@ -3720,7 +3824,7 @@ function ToolStep({ item }: { item: TimelineItem }) {
         </StepsTrigger>
         <StepsContent>
           {shouldShowLocationRows &&
-            locations.map((path) => (
+            locations.slice(0, 3).map((path) => (
               <StepsItem key={path}>
                 <span className="font-medium text-foreground">path</span>{" "}
                 <code className="inline-block max-w-full rounded bg-background px-1.5 py-0.5 align-bottom font-mono text-xs">
@@ -3732,6 +3836,7 @@ function ToolStep({ item }: { item: TimelineItem }) {
                 </code>
               </StepsItem>
             ))}
+          {shouldShowLocationRows && locations.length > 3 && <StepsItem>외 {locations.length - 3}개</StepsItem>}
           {!toolCallId && locations.length === 0 && item.body && (
             <StepsItem className="whitespace-pre-wrap break-words font-mono text-xs">{item.body}</StepsItem>
           )}

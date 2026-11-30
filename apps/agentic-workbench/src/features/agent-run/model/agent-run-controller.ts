@@ -89,7 +89,7 @@ export function applyRuntimeSnapshot(
       ...state,
       lastSequence: Math.max(state.lastSequence, snapshot.lastSequence),
       terminal: snapshot.terminal,
-      hydrationStatus: snapshot.gapDetected ? "gap" : "ready",
+      hydrationStatus: snapshot.gapDetected || state.hydrationStatus === "gap" ? "gap" : "ready",
       events: [...state.events, ...events.map((event) => event.event)],
     };
   } else if (isHydrating(state)) {

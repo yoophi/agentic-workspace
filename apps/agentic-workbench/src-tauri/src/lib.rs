@@ -135,6 +135,10 @@ macro_rules! app_invoke_handler {
             get_workbench_mode,
             apply_window_title,
             ensure_window_bench,
+            inbound::tauri_commands::window_worktree_benches,
+            inbound::tauri_commands::window_cli_replay,
+            inbound::tauri_commands::window_cli_prompt,
+            inbound::tauri_commands::window_cli_permission,
             declare_network_delivery,
             withdraw_network_delivery,
             infrastructure::http_probe::report_http_probe,
@@ -224,6 +228,10 @@ macro_rules! app_invoke_handler {
             get_workbench_mode,
             apply_window_title,
             ensure_window_bench,
+            inbound::tauri_commands::window_worktree_benches,
+            inbound::tauri_commands::window_cli_replay,
+            inbound::tauri_commands::window_cli_prompt,
+            inbound::tauri_commands::window_cli_permission,
             declare_network_delivery,
             withdraw_network_delivery
         ]

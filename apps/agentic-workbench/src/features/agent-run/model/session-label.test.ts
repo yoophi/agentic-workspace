@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ProviderSession } from "@/entities/agent-run/model";
 
-import { formatSessionLabel } from "./session-label";
+import { formatSessionLabel, savedSessionState } from "./session-label";
 
 function makeSession(overrides: Partial<ProviderSession>): ProviderSession {
   return {
@@ -54,4 +54,15 @@ describe("formatSessionLabel", () => {
     );
     expect(label.startsWith("T · 1 msgs · ")).toBe(true);
   });
+});
+
+it("resolves live session state with busy precedence and preserves uncertainty", () => {
+  const session = makeSession({ id: "s" });
+  const bench = { owner: "local:owner", workingDirectory: "/repo", benchId: "b" };
+  const run = { runId: "r", providerSessionId: "s", agentId: "codex", state: "idle" };
+  expect(savedSessionState(undefined, session)).toBe("unknown");
+  expect(savedSessionState([{ ...bench, runs: [{ ...run, providerSessionId: null }] }], session)).toBe("unknown");
+  expect(savedSessionState([{ ...bench, runs: [{ ...run, providerSessionId: "other" }] }], session)).toBe("not running");
+  expect(savedSessionState([{ ...bench, runs: [run] }], session)).toBe("idle");
+  expect(savedSessionState([{ ...bench, runs: [run, { ...run, state: "busy" }] }], session)).toBe("busy");
 });

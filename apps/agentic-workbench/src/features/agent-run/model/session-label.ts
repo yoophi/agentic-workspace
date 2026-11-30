@@ -1,3 +1,4 @@
+import type { WorktreeBenches } from "@/entities/agent-run/api/worktree-sessions";
 import type { ProviderSession } from "@/entities/agent-run/model";
 
 /**
@@ -15,4 +16,19 @@ export function formatSessionLabel(session: ProviderSession): string {
     }
   }
   return parts.join(" · ");
+}
+
+export function savedSessionState(benches: WorktreeBenches | undefined, session: ProviderSession) {
+  if (!benches) return "unknown";
+  let state = "not running";
+  for (const run of benches.flatMap(bench => bench.runs)) {
+    if ((run.agentId && run.agentId !== session.agentId) ||
+        (run.providerSessionId && run.providerSessionId !== session.id)) continue;
+    if (run.agentId && run.providerSessionId) {
+      if (run.state === "busy") return "busy";
+      if (run.state === "idle") { state = "idle"; continue; }
+    }
+    if (state === "not running") state = "unknown";
+  }
+  return state;
 }

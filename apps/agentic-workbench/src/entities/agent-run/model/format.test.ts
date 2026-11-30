@@ -644,3 +644,11 @@ describe("run event formatting", () => {
     expect(merged.event.locations).toEqual(["src/app.ts"]);
   });
 });
+
+it("keeps identical tool IDs in separate runs and records each anonymous call", () => {
+  const event = { type: "tool" as const, toolCallId: "same", title: "read", status: "completed", locations: [] };
+  let items = [toTimelineItem("first", event)];
+  items = appendOneTimelineItem(items, toTimelineItem("second", event));
+  for (let i = 0; i < 2; i++) items = appendOneTimelineItem(items, toTimelineItem("second", { ...event, toolCallId: undefined }));
+  expect(items).toHaveLength(4);
+});

@@ -683,6 +683,7 @@ export function WorktreeAgentRunArea({
                   initialPermissionMode={
                     orchestrationNode?.kind === "child" ? "readOnly" : undefined
                   }
+                  historyIncomplete={runtimeController?.snapshot.hydrationStatus === "gap"}
                   replayedEvents={runtimeController?.snapshot.events}
                 />
               ),

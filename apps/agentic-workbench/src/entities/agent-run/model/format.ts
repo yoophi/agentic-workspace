@@ -378,7 +378,7 @@ export function appendOneTimelineItem(items: TimelineItem[], item: TimelineItem)
     (previous?.event.type === "thought" && item.event.type === "thought");
 
   if (item.event.type === "tool") {
-    const matchingIndex = findMatchingToolIndex(items, item.event);
+    const matchingIndex = findMatchingToolIndex(items, item.runId, item.event);
     if (matchingIndex >= 0) {
       const current = items[matchingIndex];
       const currentEvent = current.event.type === "tool" ? current.event : undefined;
@@ -531,7 +531,7 @@ function normalizeToolFileChangeStatus(status: string): ToolFileChange["status"]
   return null;
 }
 
-function findMatchingToolIndex(items: TimelineItem[], event: Extract<TimelineRunEvent, { type: "tool" }>) {
+function findMatchingToolIndex(items: TimelineItem[], runId: string, event: Extract<TimelineRunEvent, { type: "tool" }>) {
   if (!event.toolCallId) {
     return -1;
   }
@@ -541,7 +541,7 @@ function findMatchingToolIndex(items: TimelineItem[], event: Extract<TimelineRun
     if (candidate.event.type !== "tool") {
       continue;
     }
-    if (candidate.event.toolCallId === event.toolCallId) {
+    if (candidate.runId === runId && candidate.event.toolCallId === event.toolCallId) {
       return index;
     }
   }
