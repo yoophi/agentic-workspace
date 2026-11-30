@@ -1,9 +1,11 @@
-# Ralph Mode 구현
+# Ralph Mode 구현 기록
+
+AW의 내장 반복 실행은 제거되었다. 아래 내용은 당시 구현을 설명한다.
 
 이 문서는 `origin/main`의 commit `c2eb75b` 기준으로 Ralph mode가 어떻게
 구현되어 있는지 설명한다.
 
-현재 코드베이스에서 사용자에게 노출되는 기능명은 Ralph mode가 아니라
+해당 버전에서 사용자에게 노출되는 기능명은 Ralph mode가 아니라
 **Ralph loop**이다. 이 기능은 agent run을 사용자의 직접 프롬프트로 시작한
 뒤, 정해진 반복 횟수 안에서 동일한 follow-up loop prompt를 자동으로 다시
 전송한다.

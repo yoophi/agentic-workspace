@@ -20,17 +20,6 @@ pub enum ResumePolicyDto {
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct RalphLoopRequestDto {
-    pub enabled: bool,
-    pub max_iterations: usize,
-    pub prompt_template: String,
-    pub stop_on_error: bool,
-    pub stop_on_permission: bool,
-    pub delay_ms: u64,
-}
-
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
 pub struct AgentMcpHttpHeaderDto {
     pub name: String,
     pub value: String,
@@ -70,7 +59,6 @@ pub struct AgentRunRequestDto {
     pub run_id: Option<String>,
     pub resume_session_id: Option<String>,
     pub resume_policy: Option<ResumePolicyDto>,
-    pub ralph_loop: Option<RalphLoopRequestDto>,
 }
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, ToSchema)]

@@ -72,14 +72,6 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
       effortId: "providerDefault",
       contextSize: "default",
       sessionMode: "new",
-      ralphLoop: {
-        enabled: false,
-        maxIterations: 5,
-        delayMs: 0,
-        stopOnError: true,
-        stopOnPermission: false,
-        promptTemplate: "",
-      },
       commandOverrides: commandOverridePayload(draft, savedOverrides),
     };
     saveMutation.mutate(settings);

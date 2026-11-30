@@ -1169,8 +1169,7 @@
             "contextSize": null,
             "runId": "r1",
             "resumeSessionId": null,
-            "resumePolicy": null,
-            "ralphLoop": null
+            "resumePolicy": null
           },
           "panelId": "main"
         },
@@ -1216,8 +1215,7 @@
             "contextSize": null,
             "runId": null,
             "resumeSessionId": null,
-            "resumePolicy": null,
-            "ralphLoop": null
+            "resumePolicy": null
           }
         },
         "wire": {

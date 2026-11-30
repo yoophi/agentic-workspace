@@ -4,7 +4,7 @@
 //! (i) 대기열 prompt만 남은 구간(앞 prompt 완료와 다음 prompt 전송 사이)에도 바쁨이 0이 되지 않는다.
 //! (ii) RPC 오류로 끝난 prompt 뒤에는 예약이 남지 않는다.
 //! (iii) 정지 판정과 예약이 교차해도 "멈춘 뒤 실행"이 없다.
-//! (iv) 시작의 초기 prompt 순서(Ralph 반복 사이 지연 포함) 동안 바쁨이 0이 되지 않고, 순서가 끝나면 세션이 살아 있어도 0이다.
+//! (iv) 시작의 초기 prompt 동안 바쁨이 0이 되지 않고, 전송이 끝나면 세션이 살아 있어도 0이다.
 //!
 //! (i)(ii)(iv)는 실제 `AcpRunEngine`과 최소 ACP agent 프로세스(`support/agents/fake_acp_permission_agent.py`)를 쓴다. agent의
 //! 턴 종료 문(`--end-turn-gate`)으로 turn이 진행 중인 구간을 시험이 정한다. 기다림은 조건 폴링(상한)이다.
@@ -244,24 +244,30 @@ async fn a_prompt_that_fails_with_an_rpc_error_releases_its_reservation() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn the_initial_prompt_sequence_with_ralph_iterations_stays_busy_and_the_idle_session_is_not()
-{
+async fn legacy_loop_settings_do_not_repeat_the_initial_turn_or_keep_the_session_busy() {
     let s = setup().await;
     let command = agent_command("", &s.log);
     call(&s.rt, OperationId::RunStart, json!({ "benchId": s.bench, "request": {
         "goal": "first", "agentId": "fake-acp", "agentCommand": command, "cwd": s.work, "runId": "r1", "autoAllow": true,
         "ralphLoop": { "enabled": true, "maxIterations": 2, "promptTemplate": "loop-iteration",
                        "stopOnError": false, "stopOnPermission": false, "delayMs": 200 } } })).await;
-    wait_for("three prompts ended", || {
+    wait_for("initial prompt ended", || {
         let lines = agent_log(&s.log);
-        lines.iter().filter(|l| l.starts_with("end_turn:")).count() == 3
+        lines.iter().filter(|l| l.starts_with("end_turn:")).count() >= 1
     })
     .await;
     wait_for("sequence reservation released", || {
         s.rt.runtime.work_gate().busy_run_count("r1") == 0
     })
     .await;
-    assert_no_gap(&busy_history(&s.events, "r1"), "start + 2 Ralph iterations");
+    assert_eq!(
+        agent_log(&s.log)
+            .iter()
+            .filter(|line| line.starts_with("prompt:"))
+            .count(),
+        1
+    );
+    assert_no_gap(&busy_history(&s.events, "r1"), "initial turn");
     // 세션은 살아 있다(다음 prompt를 기다림) — 쉬는 세션은 바쁘지 않다.
     assert!(
         s.rt.runtime

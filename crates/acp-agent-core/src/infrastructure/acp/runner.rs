@@ -13,13 +13,9 @@ use anyhow::{anyhow, bail, Context, Result};
 use serde_json::{json, Value};
 use std::{
     fs,
-    future::Future,
     path::{Path, PathBuf},
     process::Stdio,
-    sync::{
-        atomic::{AtomicBool, Ordering},
-        Arc,
-    },
+    sync::Arc,
     time::Duration,
 };
 use tokio::{
@@ -33,10 +29,10 @@ use tokio::{
 use crate::{
     domain::{
         acp_session::AcpSessionRecord,
-        events::{LifecycleStatus, RalphLoopStatus, RunEvent},
+        events::{LifecycleStatus, RunEvent},
         run::{
-            AgentMcpServerConfig, AgentRunRequest, ContextSizePreset, PermissionMode,
-            RalphLoopRequest, ResumePolicy, SessionLaunchIntent,
+            AgentMcpServerConfig, AgentRunRequest, ContextSizePreset, PermissionMode, ResumePolicy,
+            SessionLaunchIntent,
         },
     },
     infrastructure::{
@@ -77,7 +73,7 @@ where
     catalog: C,
     permissions: P,
     session_store: Arc<dyn AcpSessionStore>,
-    /// 선택: 시작의 초기 prompt 순서(Ralph 반복 포함)가 끝날 때 놓는 guard. 호스트가 "바쁜 run"을 실행 수명으로 셀 때
+    /// 선택: 시작의 초기 prompt 전송이 끝날 때 놓는 guard. 호스트가 "바쁜 run"을 실행 수명으로 셀 때
     /// 쓴다(workbench 044). 넘기지 않으면 동작이 같다.
     initial_turn_guard: Option<Box<dyn std::any::Any + Send + Sync>>,
 }
@@ -104,7 +100,7 @@ where
         self
     }
 
-    /// 초기 prompt 순서(시작 목표 + Ralph 반복)가 끝나면 놓을 guard를 붙인다. 순서가 끝나면 세션이 살아 있어도
+    /// 초기 prompt 전송이 끝나면 놓을 guard를 붙인다. 순서가 끝나면 세션이 살아 있어도
     /// 놓는다(다음 prompt를 기다리는 쉬는 세션은 바쁘지 않다). launch가 실패하거나 run이 abort되면 drop으로 놓인다.
     pub fn with_initial_turn_guard(mut self, guard: Box<dyn std::any::Any + Send + Sync>) -> Self {
         self.initial_turn_guard = Some(guard);
@@ -435,7 +431,6 @@ where
             sink,
             run_id,
             initial_goal: request.goal,
-            ralph_loop: request.ralph_loop,
             initial_turn_guard,
         };
 
@@ -458,7 +453,6 @@ where
     sink: S,
     run_id: String,
     initial_goal: String,
-    ralph_loop: Option<RalphLoopRequest>,
     initial_turn_guard: Option<Box<dyn std::any::Any + Send + Sync>>,
 }
 
@@ -477,7 +471,6 @@ where
                 sink,
                 run_id,
                 initial_goal,
-                ralph_loop,
                 initial_turn_guard,
             } = *self;
 
@@ -492,20 +485,17 @@ where
                     }
                 }
                 SessionLaunchIntent::Prompt => {
-                    run_prompt_sequence(
-                        sink.clone(),
-                        &run_id,
-                        initial_goal,
-                        ralph_loop,
-                        |sink, prompt| {
-                            let session = session.clone();
-                            async move { session.send_prompt(sink, prompt).await }
-                        },
-                    )
-                    .await;
+                    if let Err(error) = session.send_prompt(sink.clone(), initial_goal).await {
+                        sink.emit(
+                            &run_id,
+                            RunEvent::Error {
+                                message: error.to_string(),
+                            },
+                        );
+                    }
                 }
             }
-            // 초기 prompt 순서가 끝났다: 세션은 살아 있어도 바쁘지 않다.
+            // 초기 prompt 처리가 끝났다: 세션은 살아 있어도 바쁘지 않다.
             drop(initial_turn_guard);
 
             let mut reader_joined = false;
@@ -580,159 +570,6 @@ where
                 task.abort();
             }
         })
-    }
-}
-
-async fn run_prompt_sequence<S, Fut>(
-    sink: S,
-    run_id: &str,
-    initial_goal: String,
-    ralph_loop: Option<RalphLoopRequest>,
-    mut send_prompt: impl FnMut(PermissionTrackingSink<S>, String) -> Fut,
-) where
-    S: RunEventSink,
-    Fut: Future<Output = Result<String>>,
-{
-    if send_loop_prompt(sink.clone(), run_id, initial_goal, &mut send_prompt)
-        .await
-        .is_err()
-    {
-        return;
-    }
-
-    let Some(settings) = ralph_loop.filter(|settings| settings.enabled) else {
-        return;
-    };
-    let prompt = settings.prompt_template.trim().to_string();
-    if prompt.is_empty() {
-        sink.emit(
-            run_id,
-            RunEvent::Diagnostic {
-                message: "Ralph loop stopped: loop prompt is empty".into(),
-            },
-        );
-        return;
-    }
-
-    for iteration in 1..=settings.max_iterations {
-        if settings.delay_ms > 0 {
-            tokio::time::sleep(Duration::from_millis(settings.delay_ms)).await;
-        }
-        sink.emit(
-            run_id,
-            RunEvent::RalphLoop {
-                iteration,
-                max_iterations: settings.max_iterations,
-                status: RalphLoopStatus::Started,
-            },
-        );
-        match send_loop_prompt(sink.clone(), run_id, prompt.clone(), &mut send_prompt).await {
-            Ok(outcome) => {
-                sink.emit(
-                    run_id,
-                    RunEvent::RalphLoop {
-                        iteration,
-                        max_iterations: settings.max_iterations,
-                        status: RalphLoopStatus::Completed,
-                    },
-                );
-                if settings.stop_on_permission && outcome.permission_requested {
-                    sink.emit(
-                        run_id,
-                        RunEvent::Diagnostic {
-                            message: format!(
-                                "Ralph loop stopped after iteration {iteration}: permission was requested"
-                            ),
-                        },
-                    );
-                    return;
-                }
-            }
-            Err(_) => {
-                sink.emit(
-                    run_id,
-                    RunEvent::RalphLoop {
-                        iteration,
-                        max_iterations: settings.max_iterations,
-                        status: RalphLoopStatus::Failed,
-                    },
-                );
-                if settings.stop_on_error {
-                    sink.emit(
-                        run_id,
-                        RunEvent::Diagnostic {
-                            message: format!(
-                                "Ralph loop stopped after iteration {iteration}: prompt dispatch failed"
-                            ),
-                        },
-                    );
-                    return;
-                }
-            }
-        }
-    }
-
-    sink.emit(
-        run_id,
-        RunEvent::RalphLoop {
-            iteration: settings.max_iterations,
-            max_iterations: settings.max_iterations,
-            status: RalphLoopStatus::Stopped,
-        },
-    );
-}
-
-async fn send_loop_prompt<S, Fut>(
-    sink: S,
-    run_id: &str,
-    prompt: String,
-    send_prompt: &mut impl FnMut(PermissionTrackingSink<S>, String) -> Fut,
-) -> Result<PromptDispatchOutcome>
-where
-    S: RunEventSink,
-    Fut: Future<Output = Result<String>>,
-{
-    let permission_requested = Arc::new(AtomicBool::new(false));
-    let tracking_sink = PermissionTrackingSink {
-        inner: sink.clone(),
-        permission_requested: permission_requested.clone(),
-    };
-
-    send_prompt(tracking_sink.clone(), prompt)
-        .await
-        .inspect_err(|err| {
-            tracking_sink.emit(
-                run_id,
-                RunEvent::Error {
-                    message: err.to_string(),
-                },
-            );
-        })?;
-
-    Ok(PromptDispatchOutcome {
-        permission_requested: permission_requested.load(Ordering::SeqCst),
-    })
-}
-
-struct PromptDispatchOutcome {
-    permission_requested: bool,
-}
-
-#[derive(Clone)]
-struct PermissionTrackingSink<S> {
-    inner: S,
-    permission_requested: Arc<AtomicBool>,
-}
-
-impl<S> RunEventSink for PermissionTrackingSink<S>
-where
-    S: RunEventSink,
-{
-    fn emit(&self, run_id: &str, event: RunEvent) {
-        if matches!(event, RunEvent::Permission { .. }) {
-            self.permission_requested.store(true, Ordering::SeqCst);
-        }
-        self.inner.emit(run_id, event);
     }
 }
 
@@ -1563,28 +1400,20 @@ mod tests {
     use super::{
         active_turn_steer_unsupported_message, apply_run_configuration, context_size_candidates,
         load_session_params, new_session_params, refresh_advertised_configuration,
-        resume_session_id, run_prompt_sequence, session_config_option_value,
-        should_reissue_missing_session, spawn_agent_error_context, spawn_env_vars,
-        with_cli_run_options, RunConfigurationSelection,
+        resume_session_id, session_config_option_value, should_reissue_missing_session,
+        spawn_agent_error_context, spawn_env_vars, with_cli_run_options, RunConfigurationSelection,
     };
     use crate::infrastructure::acp::{transport::RpcPeer, util::RpcError};
     use crate::{
         domain::{
-            events::{RalphLoopStatus, RunEvent},
-            run::{
-                AgentMcpHttpHeader, AgentMcpServerConfig, ContextSizePreset, RalphLoopRequest,
-                ResumePolicy,
-            },
+            events::RunEvent,
+            run::{AgentMcpHttpHeader, AgentMcpServerConfig, ContextSizePreset, ResumePolicy},
         },
         ports::event_sink::RunEventSink,
     };
-    use anyhow::anyhow;
     use serde_json::json;
     use std::process::Stdio;
-    use std::sync::{
-        atomic::{AtomicUsize, Ordering},
-        Arc, Mutex,
-    };
+    use std::sync::{Arc, Mutex};
     use tokio::{
         io::{AsyncBufReadExt, BufReader},
         process::Command,
@@ -1676,17 +1505,6 @@ mod tests {
                     ..
                 }
             )));
-    }
-
-    fn ralph_loop(max_iterations: usize) -> RalphLoopRequest {
-        RalphLoopRequest {
-            enabled: true,
-            max_iterations,
-            prompt_template: "continue".into(),
-            stop_on_error: true,
-            stop_on_permission: true,
-            delay_ms: 0,
-        }
     }
 
     #[test]
@@ -2185,202 +2003,5 @@ mod tests {
                         && message.contains("continuing with the agent default")
             )));
         child.kill().await.expect("kill cat");
-    }
-
-    #[tokio::test]
-    async fn ralph_loop_sends_follow_up_prompts_until_max_iterations() {
-        let sink = CollectingSink::default();
-        let prompts = Arc::new(Mutex::new(Vec::new()));
-
-        run_prompt_sequence(
-            sink.clone(),
-            "run-1",
-            "initial".into(),
-            Some(ralph_loop(2)),
-            {
-                let prompts = prompts.clone();
-                move |_sink, prompt| {
-                    let prompts = prompts.clone();
-                    async move {
-                        prompts.lock().unwrap().push(prompt);
-                        Ok("end_turn".to_string())
-                    }
-                }
-            },
-        )
-        .await;
-
-        assert_eq!(
-            prompts.lock().unwrap().as_slice(),
-            ["initial", "continue", "continue"]
-        );
-        let events = sink.events.lock().unwrap();
-        assert!(events.iter().any(|(_, event)| matches!(
-            event,
-            RunEvent::RalphLoop {
-                iteration: 1,
-                max_iterations: 2,
-                status: RalphLoopStatus::Started,
-            }
-        )));
-        assert!(events.iter().any(|(_, event)| matches!(
-            event,
-            RunEvent::RalphLoop {
-                iteration: 2,
-                max_iterations: 2,
-                status: RalphLoopStatus::Completed,
-            }
-        )));
-        assert!(events.iter().any(|(_, event)| matches!(
-            event,
-            RunEvent::RalphLoop {
-                iteration: 2,
-                max_iterations: 2,
-                status: RalphLoopStatus::Stopped,
-            }
-        )));
-    }
-
-    #[tokio::test]
-    async fn ralph_loop_stops_on_prompt_dispatch_failure() {
-        let sink = CollectingSink::default();
-        let prompts = Arc::new(Mutex::new(Vec::new()));
-        let attempts = Arc::new(AtomicUsize::new(0));
-
-        run_prompt_sequence(
-            sink.clone(),
-            "run-1",
-            "initial".into(),
-            Some(ralph_loop(3)),
-            {
-                let prompts = prompts.clone();
-                let attempts = attempts.clone();
-                move |_sink, prompt| {
-                    let prompts = prompts.clone();
-                    let attempts = attempts.clone();
-                    async move {
-                        prompts.lock().unwrap().push(prompt);
-                        let attempt = attempts.fetch_add(1, Ordering::SeqCst) + 1;
-                        if attempt == 2 {
-                            Err(anyhow!("dispatch failed"))
-                        } else {
-                            Ok("end_turn".to_string())
-                        }
-                    }
-                }
-            },
-        )
-        .await;
-
-        assert_eq!(prompts.lock().unwrap().as_slice(), ["initial", "continue"]);
-        let events = sink.events.lock().unwrap();
-        assert!(events.iter().any(|(_, event)| matches!(
-            event,
-            RunEvent::Error { message } if message == "dispatch failed"
-        )));
-        assert!(events.iter().any(|(_, event)| matches!(
-            event,
-            RunEvent::RalphLoop {
-                iteration: 1,
-                max_iterations: 3,
-                status: RalphLoopStatus::Failed,
-            }
-        )));
-        assert!(!events.iter().any(|(_, event)| matches!(
-            event,
-            RunEvent::RalphLoop {
-                iteration: 2,
-                max_iterations: 3,
-                status: RalphLoopStatus::Started,
-            }
-        )));
-    }
-
-    #[tokio::test]
-    async fn ralph_loop_stops_when_permission_is_requested() {
-        let sink = CollectingSink::default();
-        let prompts = Arc::new(Mutex::new(Vec::new()));
-
-        run_prompt_sequence(
-            sink.clone(),
-            "run-1",
-            "initial".into(),
-            Some(ralph_loop(3)),
-            {
-                let prompts = prompts.clone();
-                move |sink, prompt| {
-                    let prompts = prompts.clone();
-                    async move {
-                        prompts.lock().unwrap().push(prompt.clone());
-                        if prompt == "continue" {
-                            sink.emit(
-                                "run-1",
-                                RunEvent::Permission {
-                                    permission_id: Some("permission-1".to_string()),
-                                    title: "Write file".to_string(),
-                                    input: None,
-                                    options: Vec::new(),
-                                    selected: None,
-                                    requires_response: true,
-                                },
-                            );
-                        }
-                        Ok("end_turn".to_string())
-                    }
-                }
-            },
-        )
-        .await;
-
-        assert_eq!(prompts.lock().unwrap().as_slice(), ["initial", "continue"]);
-        let events = sink.events.lock().unwrap();
-        assert!(events.iter().any(|(_, event)| matches!(
-            event,
-            RunEvent::Diagnostic { message }
-                if message == "Ralph loop stopped after iteration 1: permission was requested"
-        )));
-        assert!(!events.iter().any(|(_, event)| matches!(
-            event,
-            RunEvent::Diagnostic { message }
-                if message == "Ralph loop iteration 2/3 started"
-        )));
-    }
-
-    #[tokio::test]
-    async fn ralph_loop_continues_after_permission_when_setting_is_disabled() {
-        let sink = CollectingSink::default();
-        let prompts = Arc::new(Mutex::new(Vec::new()));
-        let mut settings = ralph_loop(2);
-        settings.stop_on_permission = false;
-
-        run_prompt_sequence(sink, "run-1", "initial".into(), Some(settings), {
-            let prompts = prompts.clone();
-            move |sink, prompt| {
-                let prompts = prompts.clone();
-                async move {
-                    prompts.lock().unwrap().push(prompt.clone());
-                    if prompt == "continue" {
-                        sink.emit(
-                            "run-1",
-                            RunEvent::Permission {
-                                permission_id: Some("permission-1".to_string()),
-                                title: "Write file".to_string(),
-                                input: None,
-                                options: Vec::new(),
-                                selected: None,
-                                requires_response: true,
-                            },
-                        );
-                    }
-                    Ok("end_turn".to_string())
-                }
-            }
-        })
-        .await;
-
-        assert_eq!(
-            prompts.lock().unwrap().as_slice(),
-            ["initial", "continue", "continue"]
-        );
     }
 }

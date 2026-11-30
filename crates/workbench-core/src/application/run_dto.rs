@@ -20,7 +20,7 @@ mod tests {
         },
         run::{
             AgentMcpHttpHeader, AgentMcpServerConfig, AgentRun, AgentRunRequest, ContextSizePreset,
-            PermissionMode, RalphLoopRequest, ResumePolicy,
+            PermissionMode, ResumePolicy,
         },
     };
     use workbench_protocol::operations::run::{
@@ -97,14 +97,6 @@ mod tests {
                 run_id: Some("r1".into()),
                 resume_session_id: None,
                 resume_policy: Some(policy),
-                ralph_loop: Some(RalphLoopRequest {
-                    enabled: true,
-                    max_iterations: 3,
-                    prompt_template: "again".into(),
-                    stop_on_error: true,
-                    stop_on_permission: false,
-                    delay_ms: 10,
-                }),
             };
             parity::<_, AgentRunRequestDto>("request", &request);
         }

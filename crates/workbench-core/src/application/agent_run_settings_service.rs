@@ -3,7 +3,9 @@
 
 use std::collections::BTreeMap;
 
-use acp_agent_core::domain::run::{MAX_RALPH_DELAY_MS, MAX_RALPH_ITERATIONS};
+// Bounds for legacy persisted settings.
+const MAX_RALPH_ITERATIONS: usize = 100;
+const MAX_RALPH_DELAY_MS: u64 = 60_000;
 
 use crate::{
     domain::{

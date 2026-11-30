@@ -231,7 +231,6 @@ export interface components {
             runId?: string | null;
             resumeSessionId?: string | null;
             resumePolicy?: null | components["schemas"]["ResumePolicyDto"];
-            ralphLoop?: null | components["schemas"]["RalphLoopRequestDto"];
         };
         /** @enum {string} */
         AgentRunSessionMode: "new" | "reuse";
@@ -3080,15 +3079,6 @@ export interface components {
             model?: string | null;
             branch?: string | null;
             source?: string | null;
-        };
-        RalphLoopRequestDto: {
-            enabled: boolean;
-            maxIterations: number;
-            promptTemplate: string;
-            stopOnError: boolean;
-            stopOnPermission: boolean;
-            /** Format: int64 */
-            delayMs: number;
         };
         /** @enum {string} */
         RalphLoopStatusDto: "started" | "completed" | "failed" | "stopped";

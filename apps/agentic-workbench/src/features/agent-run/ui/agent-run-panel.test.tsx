@@ -166,14 +166,6 @@ describe.each(["compat", "http"] as const)("AgentRunPanel user boundary [%s]", (
       effortId: "high",
       contextSize: "default",
       sessionMode: "new",
-      ralphLoop: {
-        enabled: false,
-        maxIterations: 5,
-        delayMs: 0,
-        stopOnError: true,
-        stopOnPermission: false,
-        promptTemplate: "",
-      },
     };
     await renderAgentRunPanel({
       panelId: "main-agent-run",

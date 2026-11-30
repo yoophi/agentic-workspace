@@ -20,7 +20,6 @@ export type {
   PermissionMode,
   PermissionOption,
   PlanEntry,
-  RalphLoopRequest,
   RalphLoopStatus,
   ResumePolicy,
   RunEvent,
@@ -40,7 +39,8 @@ export type AgentRunSettings = {
   effortId: string;
   contextSize: ContextSizePreset;
   sessionMode: AgentRunSessionMode;
-  ralphLoop: AgentRunSettingsRalphLoop;
+  /** Present in settings written by older versions. */
+  ralphLoop?: AgentRunSettingsRalphLoop;
   commandOverrides?: AgentCommandOverrides;
 };
 

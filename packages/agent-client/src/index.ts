@@ -9,7 +9,6 @@ export type {
   PermissionMode,
   PermissionOption,
   PlanEntry,
-  RalphLoopRequest,
   RalphLoopStatus,
   ResumePolicy,
   RunEvent,

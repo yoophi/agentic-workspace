@@ -171,7 +171,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
 import { Message, MessageAvatar, MessageContent } from "@/components/ui/message";
 import {
   PromptInput,
@@ -207,7 +206,6 @@ type AgentRunPanelProps = {
   onRunSettled?: () => void;
   onRunStateChange?: (state: AgentPanelRunState) => void;
   onBeforeRunStart?: (runId: string) => Promise<void>;
-  initialInputMode?: AgentInputMode;
   externalPromptRequest?: AgentPromptRequest | null;
   variant?: AgentRunPanelKind;
   onOpenSettings?: () => void;
@@ -228,15 +226,9 @@ export type WorktreeRunConfiguration = {
   effortId: string;
 };
 
-type AgentInputMode = "prompt" | "ralphLoop";
-
 export type { AgentPromptRequest };
 
 const defaultPrompt = "";
-// 백엔드(MAX_RALPH_ITERATIONS)와 맞춘 자동 반복 상한. 입력은 이 값으로 제한된다.
-const RALPH_MAX_ITERATIONS = 100;
-const RALPH_DEFAULT_PROMPT =
-  "이전 결과를 바탕으로 목표를 계속 진행하세요. 목표를 모두 달성했다면 더 진행하지 말고 완료를 알려주세요.";
 const TIMELINE_ESTIMATED_ITEM_HEIGHT = 96;
 const TIMELINE_ITEM_GAP = 12;
 const TIMELINE_OVERSCAN = 6;
@@ -365,7 +357,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
   onRunSettled,
   onRunStateChange,
   onBeforeRunStart,
-  initialInputMode = "prompt",
   externalPromptRequest = null,
   variant = "main",
   onOpenSettings,
@@ -391,14 +382,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
   const [modelId, setModelId] = useState("providerDefault");
   const [effortId, setEffortId] = useState("providerDefault");
   const [contextSize, setContextSize] = useState<ContextSizePreset>("default");
-  const [ralphLoopEnabled, setRalphLoopEnabled] = useState(
-    initialInputMode === "ralphLoop",
-  );
-  const [ralphMaxIterations, setRalphMaxIterations] = useState(5);
-  const [ralphDelaySeconds, setRalphDelaySeconds] = useState(0);
-  const [ralphStopOnError, setRalphStopOnError] = useState(true);
-  const [ralphStopOnPermission, setRalphStopOnPermission] = useState(false);
-  const [ralphPromptTemplate, setRalphPromptTemplate] = useState(RALPH_DEFAULT_PROMPT);
   const [prompt, setPrompt] = useState(defaultPrompt);
   const [promptSelection, setPromptSelection] = useState({ start: 0, end: 0 });
   const [autocompleteHighlightedIndex, setAutocompleteHighlightedIndex] = useState(0);
@@ -450,11 +433,9 @@ export const AgentRunPanel = memo(function AgentRunPanel({
   );
   const [error, setError] = useState<string | null>(null);
   const [isRunSettingsDialogOpen, setIsRunSettingsDialogOpen] = useState(false);
-  const [isRalphSettingsDialogOpen, setIsRalphSettingsDialogOpen] = useState(false);
   const [editingPrompt, setEditingPrompt] = useState<QueuedPrompt | null>(null);
   const [editingPromptText, setEditingPromptText] = useState("");
   const [usageContext, setUsageContext] = useState<UsageContext | null>(null);
-  const [inputMode, setInputMode] = useState<AgentInputMode>(initialInputMode);
   const activeRunIdRef = useRef<string | null>(null);
   const agentThreadStatusRef = useRef<AgentThreadStatus>({ type: "unknown" });
   const onRunStateChangeRef = useRef(onRunStateChange);
@@ -636,20 +617,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
       setPermissionMode(savedSettings.permissionMode);
       setContextSize(savedSettings.contextSize);
       setSessionMode(savedSettings.sessionMode);
-      setRalphLoopEnabled(savedSettings.ralphLoop.enabled);
-      setInputMode(savedSettings.ralphLoop.enabled ? "ralphLoop" : "prompt");
-      setRalphMaxIterations(
-        Math.min(
-          RALPH_MAX_ITERATIONS,
-          Math.max(1, Math.round(savedSettings.ralphLoop.maxIterations)),
-        ),
-      );
-      setRalphDelaySeconds(Math.max(0, savedSettings.ralphLoop.delayMs / 1000));
-      setRalphStopOnError(savedSettings.ralphLoop.stopOnError);
-      setRalphStopOnPermission(savedSettings.ralphLoop.stopOnPermission);
-      setRalphPromptTemplate(
-        savedSettings.ralphLoop.promptTemplate.trim() || RALPH_DEFAULT_PROMPT,
-      );
     }
     setModelId(hydratedRunConfiguration.modelId);
     setEffortId(hydratedRunConfiguration.effortId);
@@ -694,19 +661,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
     [modelId, onWorktreeRunConfigurationChange],
   );
 
-  function changeInputMode(nextMode: AgentInputMode) {
-    if (isRunning) {
-      return;
-    }
-    setInputMode(nextMode);
-    setRalphLoopEnabled(nextMode === "ralphLoop");
-    if (nextMode === "ralphLoop") {
-      setIsRalphSettingsDialogOpen(true);
-    } else {
-      setIsRalphSettingsDialogOpen(false);
-    }
-  }
-
   useEffect(() => {
     if (!persistSettings) {
       return;
@@ -723,14 +677,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
       effortId,
       contextSize,
       sessionMode,
-      ralphLoop: {
-        enabled: ralphLoopEnabled,
-        maxIterations: ralphMaxIterations,
-        delayMs: Math.max(0, Math.round(ralphDelaySeconds * 1000)),
-        stopOnError: ralphStopOnError,
-        stopOnPermission: ralphStopOnPermission,
-        promptTemplate: ralphPromptTemplate,
-      },
     };
 
     const timeoutId = window.setTimeout(() => {
@@ -745,12 +691,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
     effortId,
     modelId,
     permissionMode,
-    ralphDelaySeconds,
-    ralphLoopEnabled,
-    ralphMaxIterations,
-    ralphPromptTemplate,
-    ralphStopOnPermission,
-    ralphStopOnError,
     saveRunSettings,
     selectedAgentId,
     sessionMode,
@@ -1165,10 +1105,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
   );
   const autocompleteTrigger = useMemo(
     () => {
-      const trigger =
-        inputMode === "prompt"
-          ? findPromptAutocompleteTrigger(prompt, promptSelection.start, promptSelection.end)
-          : null;
+      const trigger = findPromptAutocompleteTrigger(prompt, promptSelection.start, promptSelection.end);
       if (
         trigger &&
         autocompleteSuppression &&
@@ -1182,7 +1119,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
     },
     [
       autocompleteSuppression,
-      inputMode,
       prompt,
       promptSelection.end,
       promptSelection.start,
@@ -1386,18 +1322,12 @@ export const AgentRunPanel = memo(function AgentRunPanel({
 
     if (externalPromptRequest.delivery === "draft") {
       handledExternalPromptRequestIdRef.current = externalPromptRequest.id;
-      setInputMode("prompt");
-      setRalphLoopEnabled(false);
-      setIsRalphSettingsDialogOpen(false);
       setPrompt(nextPrompt);
       return;
     }
 
     if (externalPromptRequest.delivery === "queue") {
       handledExternalPromptRequestIdRef.current = externalPromptRequest.id;
-      setInputMode("prompt");
-      setRalphLoopEnabled(false);
-      setIsRalphSettingsDialogOpen(false);
       enqueuePrompt(nextPrompt, "external-request", deliveryKey, externalPromptRequest.exchangeRequestId);
       return;
     }
@@ -1408,9 +1338,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
       return;
     }
 
-    setInputMode("prompt");
-    setRalphLoopEnabled(false);
-    setIsRalphSettingsDialogOpen(false);
     if (
       !selectedAgentId ||
       (sessionMode === "reuse" && !selectedSessionId)
@@ -1421,7 +1348,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
 
     handledExternalPromptRequestIdRef.current = externalPromptRequest.id;
     void startRun(nextPrompt, {
-      ralphLoopEnabled: false,
       queuedPromptSource: "external-request",
       idempotencyKey: deliveryKey,
     }).then((started) => {
@@ -1442,7 +1368,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
     options: {
       queuedPrompts?: QueuedPrompt[];
       displayPrompt?: string;
-      ralphLoopEnabled?: boolean;
       queuedPromptSource?: QueuedPromptSource;
       /** run 시작 멱등성 키(043: 교환 prompt의 즉시 전달). */
       idempotencyKey?: string;
@@ -1527,18 +1452,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
           ...(contextSize !== "default" ? { contextSize } : {}),
           ...(reuseSession
             ? { resumeSessionId: selectedSessionId, resumePolicy: "resumeIfAvailable" }
-            : {}),
-          ...((options.ralphLoopEnabled ?? ralphLoopEnabled)
-            ? {
-                ralphLoop: {
-                  enabled: true,
-                  maxIterations: ralphMaxIterations,
-                  promptTemplate: ralphPromptTemplate,
-                  stopOnError: ralphStopOnError,
-                  stopOnPermission: ralphStopOnPermission,
-                  delayMs: Math.max(0, Math.round(ralphDelaySeconds * 1000)),
-                },
-              }
             : {}),
         },
         panelId,
@@ -1711,10 +1624,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
     event: KeyboardEvent<HTMLTextAreaElement>,
     direction: PromptHistoryDirection,
   ) {
-    if (inputMode !== "prompt") {
-      return false;
-    }
-
     const target = event.currentTarget;
     const result = navigatePromptHistory({
       state: promptHistory,
@@ -2627,10 +2536,10 @@ export const AgentRunPanel = memo(function AgentRunPanel({
                   scrollParentRef={timelineScrollRef}
                   onLayoutChange={handleTimelineLayoutChange}
                 />
-                {inputMode === "prompt" && pendingSteers.length > 0 && (
+                {pendingSteers.length > 0 && (
                   <PendingSteerTimeline pendingSteers={pendingSteers} />
                 )}
-                {inputMode === "prompt" && rejectedSteers.length > 0 && (
+                {rejectedSteers.length > 0 && (
                   <RejectedSteerTimeline
                     rejectedSteers={rejectedSteers}
                     isRunning={isRunning}
@@ -2645,7 +2554,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
                     onRemoveSteer={removeRejectedSteerInput}
                   />
                 )}
-                {inputMode === "prompt" && queuedPrompts.length > 0 && (
+                {queuedPrompts.length > 0 && (
                   <QueuedPromptTimeline
                     queuedPrompts={queuedPrompts}
                     activeRunId={activeRunId}
@@ -2689,7 +2598,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
           value={prompt}
           onValueChange={updatePromptDraft}
           onSubmit={() => {
-            if (inputMode === "prompt" && (isRunning || activeRunIdRef.current)) {
+            if (isRunning || activeRunIdRef.current) {
               sendPrompt();
               return;
             }
@@ -2700,76 +2609,25 @@ export const AgentRunPanel = memo(function AgentRunPanel({
           isLoading={isRunning}
           className="flex h-full min-h-0 flex-col overflow-hidden rounded-none border-0 bg-transparent p-0 shadow-none"
         >
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-1">
-            <div className="flex gap-1.5" role="tablist" aria-label="Agent input mode">
-              <Button
-                type="button"
-                size="sm"
-                variant={inputMode === "prompt" ? "default" : "outline"}
-                role="tab"
-                aria-selected={inputMode === "prompt"}
-                disabled={isRunning}
-                onClick={() => changeInputMode("prompt")}
-              >
-                Prompt
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant={inputMode === "ralphLoop" ? "default" : "outline"}
-                role="tab"
-                aria-selected={inputMode === "ralphLoop"}
-                disabled={isRunning}
-                onClick={() => changeInputMode("ralphLoop")}
-              >
-                Ralph loop
-              </Button>
-            </div>
-            {usageContext && (
-              <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-                <span className="font-medium">Context</span>
-                <div className="h-1.5 w-20 overflow-hidden rounded-full bg-muted sm:w-28">
-                  <div
-                    className="h-full rounded-full bg-primary transition-[width]"
-                    style={{ width: `${usagePercent ?? 0}%` }}
-                  />
-                </div>
-                <span className="shrink-0 font-mono">
-                  {usageContext.used}/{usageContext.size}
-                  {usagePercent !== null ? ` (${usagePercent}%)` : ""}
-                </span>
+          {usageContext && (
+            <div className="flex shrink-0 items-center gap-2 border-b px-4 py-1 text-xs text-muted-foreground">
+              <span className="font-medium">Context</span>
+              <div className="h-1.5 w-20 overflow-hidden rounded-full bg-muted sm:w-28">
+                <div
+                  className="h-full rounded-full bg-primary transition-[width]"
+                  style={{ width: `${usagePercent ?? 0}%` }}
+                />
               </div>
-            )}
-          </div>
-          {inputMode === "ralphLoop" && (
-            <div
-              className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-2"
-              role="tabpanel"
-              onClick={(event) => event.stopPropagation()}
-            >
-              <span className="min-w-0 text-xs text-muted-foreground">
-                최대 {ralphMaxIterations}회 반복, {ralphDelaySeconds}초 지연, 오류 시{" "}
-                {ralphStopOnError ? "중단" : "계속"}, 권한 요청 시{" "}
-                {ralphStopOnPermission ? "중단" : "계속"}
+              <span className="shrink-0 font-mono">
+                {usageContext.used}/{usageContext.size}
+                {usagePercent !== null ? ` (${usagePercent}%)` : ""}
               </span>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={isRunning}
-                onClick={() => setIsRalphSettingsDialogOpen(true)}
-              >
-                <SettingsIcon data-icon="inline-start" />
-                Settings
-              </Button>
             </div>
           )}
-          {inputMode === "prompt" && (
-            <SavedPromptToolbar
-              disabled={!selectedAgentId}
-              onSendPrompt={(savedPrompt) => void sendSavedPrompt(savedPrompt)}
-            />
-          )}
+          <SavedPromptToolbar
+            disabled={!selectedAgentId}
+            onSendPrompt={(savedPrompt) => void sendSavedPrompt(savedPrompt)}
+          />
           <div className="relative min-h-0 flex-1">
             <PromptCommandAutocomplete
               open={isAutocompleteOpen}
@@ -2781,11 +2639,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
             />
             <PromptInputTextarea
               disableAutosize
-              placeholder={
-                inputMode === "ralphLoop"
-                  ? "Ralph loop로 반복 실행할 초기 작업을 입력하세요."
-                  : "선택한 worktree에서 실행할 작업을 입력하세요."
-              }
+              placeholder="선택한 worktree에서 실행할 작업을 입력하세요."
               className="h-full min-h-0 resize-none overflow-auto px-4"
               onFocus={(event) => updatePromptSelection(event.currentTarget)}
               onSelect={(event) => updatePromptSelection(event.currentTarget)}
@@ -2811,7 +2665,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
                   !event.metaKey &&
                   !event.ctrlKey &&
                   !event.altKey &&
-                  inputMode === "prompt" &&
                   (isRunning || activeRunIdRef.current)
                 ) {
                   event.preventDefault();
@@ -2922,29 +2775,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
                   </div>
                 </PopoverContent>
               </Popover>
-              {inputMode === "ralphLoop" ? (
-                isRunning ? (
-                  <PromptInputAction tooltip="Cancel loop">
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      size="sm"
-                      disabled={!canCancel}
-                      onClick={() => void cancel()}
-                    >
-                      <SquareIcon data-icon="inline-start" />
-                      Cancel loop
-                    </Button>
-                  </PromptInputAction>
-                ) : (
-                  <PromptInputAction tooltip="Start Ralph loop">
-                    <Button type="button" size="sm" disabled={!canStartRun} onClick={() => void run()}>
-                      <PlayIcon data-icon="inline-start" />
-                      Run loop
-                    </Button>
-                  </PromptInputAction>
-                )
-              ) : isRunning ? (
+              {isRunning ? (
                 <>
                   <div className="inline-flex shrink-0 items-center">
                     <PromptInputAction tooltip="Send">
@@ -3177,96 +3008,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
                 </span>
               </label>
             </div>
-          </div>
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button type="button">완료</Button>
-            </DialogClose>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog
-        open={isRalphSettingsDialogOpen}
-        onOpenChange={(open) => {
-          if (!isRunning) {
-            setIsRalphSettingsDialogOpen(open);
-          }
-        }}
-      >
-        <DialogContent className="sm:max-w-xl">
-          <DialogHeader>
-            <DialogTitle>Ralph loop 설정</DialogTitle>
-            <DialogDescription>
-              반복 실행 횟수, 지연, 중단 조건과 반복 prompt를 설정합니다.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col gap-4">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="flex flex-col gap-2 text-sm font-medium">
-                반복 횟수
-                <Input
-                  type="number"
-                  min={1}
-                  max={RALPH_MAX_ITERATIONS}
-                  value={ralphMaxIterations}
-                  disabled={isRunning}
-                  onChange={(event) => {
-                    const next = Number(event.target.value);
-                    if (Number.isFinite(next)) {
-                      setRalphMaxIterations(
-                        Math.min(RALPH_MAX_ITERATIONS, Math.max(1, Math.round(next))),
-                      );
-                    }
-                  }}
-                />
-              </label>
-              <label className="flex flex-col gap-2 text-sm font-medium">
-                반복 간 지연(초)
-                <Input
-                  type="number"
-                  min={0}
-                  value={ralphDelaySeconds}
-                  disabled={isRunning}
-                  onChange={(event) => {
-                    const next = Number(event.target.value);
-                    if (Number.isFinite(next)) {
-                      setRalphDelaySeconds(Math.max(0, next));
-                    }
-                  }}
-                />
-              </label>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                size="sm"
-                variant={ralphStopOnError ? "default" : "outline"}
-                disabled={isRunning}
-                onClick={() => setRalphStopOnError((value) => !value)}
-              >
-                오류 시 중단: {ralphStopOnError ? "On" : "Off"}
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant={ralphStopOnPermission ? "default" : "outline"}
-                disabled={isRunning}
-                onClick={() => setRalphStopOnPermission((value) => !value)}
-              >
-                권한 요청 시 중단: {ralphStopOnPermission ? "On" : "Off"}
-              </Button>
-            </div>
-            <label className="flex flex-col gap-2 text-sm font-medium">
-              Loop prompt
-              <Textarea
-                value={ralphPromptTemplate}
-                disabled={isRunning}
-                placeholder="반복마다 agent에게 보낼 loop prompt"
-                className="min-h-32 text-sm"
-                onChange={(event) => setRalphPromptTemplate(event.target.value)}
-              />
-            </label>
           </div>
           <DialogFooter>
             <DialogClose asChild>
