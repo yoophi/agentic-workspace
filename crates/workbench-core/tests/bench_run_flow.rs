@@ -69,3 +69,38 @@ async fn run_lifecycle_delivers_to_its_bench_and_close_cancels() {
     assert_eq!(h.engine.runs_owned_by(&bench), 0);
     assert_eq!(h.close(&bench).await.unwrap()["closed"], false);
 }
+
+#[tokio::test]
+async fn identical_prompts_are_journaled_once_per_accepted_submission() {
+    let h = BenchHarness::new(RunScript {
+        prompt_lifecycle: true,
+        ..Default::default()
+    });
+    let bench = h.open().await;
+    h.start(&bench, "r").await.unwrap();
+    let input = json!({"benchId":bench,"runId":"r","prompt":"repeat"});
+    for key in ["first", "first", "second"] {
+        h.keyed(OperationId::RunSendPrompt, key, input.clone())
+            .await
+            .unwrap();
+    }
+    let replay = h
+        .call(
+            &AuthenticatedPrincipal::desktop(),
+            OperationId::RunReplay,
+            json!({"benchId":bench,"runId":"r","afterSequence":0}),
+        )
+        .await
+        .unwrap();
+    let events = replay["events"].as_array().unwrap();
+    let prompts: Vec<_> = events
+        .iter()
+        .enumerate()
+        .filter(|(_, item)| item["event"]["type"] == "userMessage")
+        .map(|(i, item)| {
+            assert_eq!(events[i + 1]["event"]["status"], "promptSent");
+            item["event"]["text"].as_str().unwrap()
+        })
+        .collect();
+    assert_eq!(prompts, ["g", "repeat", "repeat"]);
+}

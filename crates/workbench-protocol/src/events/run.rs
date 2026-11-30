@@ -15,6 +15,8 @@ pub enum RunEventDto {
         message: String,
     },
     #[serde(rename_all = "camelCase")]
+    UserMessage { text: String },
+    #[serde(rename_all = "camelCase")]
     AgentMessage { text: String },
     #[serde(rename_all = "camelCase")]
     Thought { text: String },

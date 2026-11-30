@@ -3114,6 +3114,10 @@ export interface components {
         } | {
             text: string;
             /** @enum {string} */
+            type: "userMessage";
+        } | {
+            text: string;
+            /** @enum {string} */
             type: "agentMessage";
         } | {
             text: string;
@@ -3208,6 +3212,8 @@ export interface components {
             gapDetected: boolean;
         };
         RunReplayEventDto: {
+            /** @description Journal identity, shared by replay and live delivery. Older servers omit it. */
+            eventId?: string | null;
             runId: string;
             /** Format: int64 */
             sequence: number;

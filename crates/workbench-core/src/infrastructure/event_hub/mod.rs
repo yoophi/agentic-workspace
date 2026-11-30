@@ -89,6 +89,7 @@ pub struct RunReplay {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RunReplayEvent {
+    pub event_id: String,
     pub run_id: String,
     pub sequence: u64,
     pub event: serde_json::Value,
@@ -503,6 +504,7 @@ impl EventHub {
                         .iter()
                         .filter(|entry| entry.envelope.sequence > after)
                         .map(|entry| RunReplayEvent {
+                            event_id: entry.envelope.event_id.clone(),
                             run_id: run_id.to_owned(),
                             sequence: entry.envelope.sequence,
                             event: entry.envelope.body.clone(),
@@ -928,20 +930,22 @@ mod tests {
     #[test]
     fn run_replay_json_matches_the_desktop_snapshot_shape() {
         let hub = hub(EventHubLimits::default());
-        hub.publish_state(
-            StreamKind::Run,
-            "r1",
-            RUN_EVENT_V1,
-            json!({"type": "lifecycle", "status": "completed", "message": ""}),
-            true,
-            &mut |_| {},
-        );
+        let published = hub
+            .publish_state(
+                StreamKind::Run,
+                "r1",
+                RUN_EVENT_V1,
+                json!({"type": "lifecycle", "status": "completed", "message": ""}),
+                true,
+                &mut |_| {},
+            )
+            .unwrap();
         let value = serde_json::to_value(hub.replay_run("r1", 0)).unwrap();
         assert_eq!(
             value,
             json!({
                 "runId": "r1",
-                "events": [{"runId": "r1", "sequence": 1, "event": {"type": "lifecycle", "status": "completed", "message": ""}, "terminal": true}],
+                "events": [{"eventId": published.event_id, "runId": "r1", "sequence": 1, "event": {"type": "lifecycle", "status": "completed", "message": ""}, "terminal": true}],
                 "lastSequence": 1,
                 "terminal": true,
                 "gapDetected": false
