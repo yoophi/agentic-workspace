@@ -96,6 +96,7 @@ _Avoid_: error, lag(원인 하나일 뿐), missing events
 
 **상태 복원용 이벤트 (State Event)**:
 순서대로 적용하면 대상의 상태가 복원되는 이벤트. 보관되고 replay된다. run 이벤트가 이에 해당한다.
+사용자 프롬프트도 run 이벤트다. 모든 클라이언트는 journal의 `userMessage` 순번에 맞춰 원문을 표시한다.
 _Avoid_: persistent event, durable event(메모리에만 보관된다)
 
 **알림용 이벤트 (Notification Event)**:
