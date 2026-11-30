@@ -763,9 +763,9 @@ export const AgentRunPanel = memo(function AgentRunPanel({
       return;
     }
     const unlisten = listenRunEvents((envelope) => {
-      if (envelope.runId !== activeRunIdRef.current) {
-        return;
-      }
+      const active = envelope.runId === activeRunIdRef.current;
+      // Prompt or startup failures release the composer before the provider finishes emitting its journal.
+      if (!active && envelope.runId !== liveCursor.current.runId) return;
 
       let rebuilt = false;
       if (envelope.sequence !== undefined) {
@@ -779,6 +779,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
         }
       }
       if (envelope.event.type === "usage") {
+        if (!active) return;
         setUsageContext({ used: envelope.event.used, size: envelope.event.size });
         usageContextRef.current = { used: envelope.event.used, size: envelope.event.size };
         return;
@@ -786,6 +787,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
 
       const timelineEvent: TimelineRunEvent = envelope.event;
       if (isSessionInfoUpdateEvent(timelineEvent)) {
+        if (!active) return;
         const metadata = readSessionInfoUpdateMetadata(timelineEvent);
         const nextThreadStatus = readAgentThreadStatus(timelineEvent);
         if (metadata?.title) {
@@ -817,6 +819,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
           },
         );
         if (isAvailableCommandsSessionUpdate(timelineEvent.payload)) {
+          if (!active) return;
           setAvailableCommandMetadata(nextAvailableCommandMetadata);
           setAvailableCommandCandidates(nextCandidates);
           return;
@@ -827,6 +830,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
         addRunEventItem(currentItems, envelope.runId, timelineEvent, envelope.eventId ?? (envelope.sequence == null ? undefined : `${envelope.runId}:${envelope.sequence}`)),
       );
 
+      if (!active) return;
       if (timelineEvent.type === "error") {
         if (unsettledDirectPromptRef.current?.runId === envelope.runId) {
           unsettledDirectPromptRef.current = null;
@@ -917,10 +921,11 @@ export const AgentRunPanel = memo(function AgentRunPanel({
         }
       }
     }, (runId) => {
-      if (runId !== activeRunIdRef.current) return;
+      if (runId !== liveCursor.current.runId) return;
       liveRecords.current.apply(runId, [], undefined, true);
       setItems([]);
       setLiveHistoryIncomplete(true);
+      if (runId !== activeRunIdRef.current) return;
       setAwaitingFromLifecycle(false);
       setIsRunning(false);
       activeRunIdRef.current = null;
@@ -1403,6 +1408,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
     usageContextRef.current = null;
     setDirectPrompt(null);
     activePromptSentRef.current = false;
+    liveCursor.current = { runId, sequence: 0 };
     activeRunIdRef.current = runId;
     setActiveRunId(runId);
     setIsRunning(true);

@@ -210,6 +210,24 @@ describe.each(["compat", "http"] as const)("AgentRunPanel user boundary [%s]", (
     expect(panel.promptValue()).toBe("local submission");
   });
 
+  it("retains journal output after a prompt error releases the composer", async () => {
+    const settled = vi.fn();
+    const panel = await renderAgentRunPanel({
+      panelId: "main-agent-run", workingDirectory: "/tmp/failed-run-journal", onRunSettled: settled,
+      externalPromptRequest: { id: "request", text: "start", delivery: "send" },
+    });
+    await waitForAgentRunPanel(() => invocationsFor("start_agent_run").length === 1);
+    const { request: { runId } } = invocationsFor("start_agent_run")[0] as { request: { runId: string } };
+    await panel.emitRunEvent({ runId, event: { type: "error", message: "provider error" } });
+    await panel.emitRunEvent({ runId, event: { type: "diagnostic", message: "process exited" } });
+    await panel.emitRunEvent({ runId, event: { type: "lifecycle", status: "completed", message: "done" } });
+    const log = panel.container.querySelector('[role="log"]')!;
+    expect(log.textContent).toContain("provider error");
+    expect(log.textContent).toContain("process exited");
+    expect(log.textContent).toContain("Completed");
+    expect(settled).toHaveBeenCalledTimes(1);
+  });
+
   it("shows compact Codex settings in the panel composer and sends selections", async () => {
     const panel = await renderAgentRunPanel({
       panelId: "main-agent-run",

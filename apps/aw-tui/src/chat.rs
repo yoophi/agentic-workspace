@@ -516,22 +516,65 @@ impl Chat {
                         .tool(tool_call_id, &title, &status, &paths, output);
                 }
                 RunEventDto::Terminal {
-                    operation, message, ..
+                    operation,
+                    terminal_id,
+                    message,
                 } => {
-                    self.output(&format!("Terminal · {}", display(&operation)), &message);
+                    let body = [terminal_id.as_deref(), Some(message.as_str())]
+                        .into_iter()
+                        .flatten()
+                        .filter(|line| !line.is_empty())
+                        .collect::<Vec<_>>()
+                        .join("\n");
+                    self.output(&format!("Terminal · {}", display(&operation)), &body);
                 }
                 RunEventDto::Diagnostic { message } => self.output("ACP diagnostic", &message),
-                RunEventDto::Plan { entries } if !entries.is_empty() => {
+                RunEventDto::Plan { entries } => {
                     let steps = entries
                         .iter()
-                        .map(|step| {
-                            format!("[{}] {}", display(&step.status), display(&step.content))
-                        })
+                        .map(|step| format!("{}: {}", step.status, step.content))
                         .collect::<Vec<_>>()
                         .join("\n");
                     self.output("Plan", &steps);
                 }
-                _ => {}
+                RunEventDto::FileSystem { operation, path } => {
+                    self.output(&format!("fs.{operation}"), &path);
+                }
+                RunEventDto::Raw { method, payload } => {
+                    let metadata = ["", "/update", "/params/update", "/message/params/update"]
+                        .iter()
+                        .filter_map(|pointer| payload.pointer(pointer))
+                        .any(|value| {
+                            matches!(
+                                value.get("sessionUpdate").and_then(|v| v.as_str()),
+                                Some("session_info_update" | "available_commands_update")
+                            )
+                        });
+                    if !metadata {
+                        self.output(
+                            &method,
+                            &serde_json::to_string_pretty(&payload).unwrap_or_default(),
+                        );
+                    }
+                }
+                RunEventDto::RalphLoop {
+                    iteration,
+                    max_iterations,
+                    status,
+                } => {
+                    use workbench_protocol::events::run::RalphLoopStatusDto::*;
+                    let state = match status {
+                        Started => "started",
+                        Completed => "completed",
+                        Failed => "failed",
+                        Stopped => "stopped at max iterations",
+                    };
+                    self.output(
+                        "Ralph loop",
+                        &format!("iteration {iteration}/{max_iterations}: {state}"),
+                    );
+                }
+                RunEventDto::Usage { .. } | RunEventDto::SessionInfo { .. } => {}
             }
         }
         if let Some(id) = selected_permission {

@@ -60,9 +60,8 @@ export function AgentRunRuntimeHost({
         firstRetainedSequence: envelope.firstRetainedSequence,
         event: envelope.event,
         terminal:
-          event.type === "error" ||
-          (event.type === "lifecycle" &&
-            ["completed", "cancelled"].includes(event.status ?? "")),
+          event.type === "lifecycle" &&
+          ["completed", "cancelled"].includes(event.status ?? ""),
       });
     }, (runId) => {
       registry.get(runId)?.applySnapshot({ runId, gapDetected: true, terminal: true, events: [], lastSequence: 0 });
