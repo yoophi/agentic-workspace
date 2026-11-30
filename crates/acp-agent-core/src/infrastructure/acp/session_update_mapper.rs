@@ -1,6 +1,6 @@
 use serde_json::Value;
 
-use crate::domain::events::{PlanEntry, RunEvent};
+use crate::domain::events::{user_text_from_provider_prompt, PlanEntry, RunEvent};
 
 /// Outcome of mapping a `session/update` JSON-RPC payload.
 ///
@@ -41,21 +41,11 @@ pub fn map_session_update(params: &Value) -> MappedSessionUpdate {
             .pointer("/content/text")
             .and_then(Value::as_str)
             .map(|text| {
-                if is_workbench_injected_mcp_prompt(text) {
-                    MappedSessionUpdate::Ignored
-                } else {
-                    MappedSessionUpdate::Event(RunEvent::Raw {
-                        method: "user_message_chunk".into(),
-                        payload: update.clone(),
-                    })
-                }
-            })
-            .unwrap_or_else(|| {
-                MappedSessionUpdate::Event(RunEvent::Raw {
-                    method: "user_message_chunk".into(),
-                    payload: update.clone(),
+                MappedSessionUpdate::Event(RunEvent::UserMessage {
+                    text: user_text_from_provider_prompt(text).to_owned(),
                 })
-            }),
+            })
+            .unwrap_or(MappedSessionUpdate::Ignored),
         "agent_message_chunk" => update
             .pointer("/content/text")
             .and_then(Value::as_str)
@@ -123,13 +113,6 @@ pub fn map_session_update(params: &Value) -> MappedSessionUpdate {
     }
 }
 
-fn is_workbench_injected_mcp_prompt(text: &str) -> bool {
-    text.starts_with("## Agentic Workbench MCP tools")
-        && text.contains("You are running inside an Agentic Workbench Worktree Session.")
-        && text.contains("Available tool:")
-        && text.contains("---\n\nUser request:")
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -157,7 +140,7 @@ mod tests {
     }
 
     #[test]
-    fn user_message_chunk_with_injected_workbench_mcp_prompt_is_ignored() {
+    fn loaded_workbench_prompt_contains_only_the_user_request() {
         let text = [
             "## Agentic Workbench MCP tools",
             "",
@@ -182,13 +165,13 @@ mod tests {
         });
 
         assert!(matches!(
-            map_session_update(&params),
-            MappedSessionUpdate::Ignored
+            expect_event(map_session_update(&params)),
+            RunEvent::UserMessage { text } if text == "최근 작업 요약"
         ));
     }
 
     #[test]
-    fn ordinary_user_message_chunk_preserves_existing_raw_fallback() {
+    fn ordinary_user_message_chunk_preserves_the_text() {
         let params = json!({
             "update": {
                 "sessionUpdate": "user_message_chunk",
@@ -196,20 +179,12 @@ mod tests {
             }
         });
 
-        match expect_event(map_session_update(&params)) {
-            RunEvent::Raw { method, payload } => {
-                assert_eq!(method, "user_message_chunk");
-                assert_eq!(
-                    payload.pointer("/content/text").and_then(Value::as_str),
-                    Some("ordinary prompt")
-                );
-            }
-            other => panic!("unexpected event: {other:?}"),
-        }
+        assert!(matches!(expect_event(map_session_update(&params)),
+            RunEvent::UserMessage { text } if text == "ordinary prompt"));
     }
 
     #[test]
-    fn user_message_chunk_without_text_preserves_existing_raw_fallback() {
+    fn user_message_chunk_without_text_has_no_conversation_entry() {
         let params = json!({
             "update": {
                 "sessionUpdate": "user_message_chunk",
@@ -217,13 +192,10 @@ mod tests {
             }
         });
 
-        match expect_event(map_session_update(&params)) {
-            RunEvent::Raw { method, payload } => {
-                assert_eq!(method, "user_message_chunk");
-                assert_eq!(payload.get("content"), Some(&json!({})));
-            }
-            other => panic!("unexpected event: {other:?}"),
-        }
+        assert!(matches!(
+            map_session_update(&params),
+            MappedSessionUpdate::Ignored
+        ));
     }
 
     #[test]

@@ -38,3 +38,89 @@ async fn every_event_fixture_matches_on_in_memory_and_ws_paths() {
         );
     }
 }
+
+#[tokio::test]
+async fn live_subscriber_and_late_replay_receive_the_same_submitted_prompt() {
+    use serde_json::json;
+    use std::time::Duration;
+    use support::{
+        command_request,
+        http_harness::{Harness, TOKEN_DESKTOP},
+        query_request,
+        scripted_run_engine::RunScript,
+        BenchHarness,
+    };
+    use workbench_protocol::{events::EventFrame, OperationId, StreamCursor};
+
+    let bench = BenchHarness::new(RunScript {
+        prompt_lifecycle: true,
+        ..Default::default()
+    });
+    let id = bench.open().await;
+    bench.start(&id, "shared").await.unwrap();
+    let server = Harness::spawn(bench.rt.runtime.clone()).await;
+    let mut ws = server
+        .subscribe(
+            TOKEN_DESKTOP,
+            vec![StreamCursor {
+                stream_id: "run:shared".into(),
+                epoch: bench.rt.runtime.epoch().into(),
+                after_sequence: 0,
+            }],
+        )
+        .await;
+    // Reading the initial turn through its end also proves the subscriber is live.
+    let next_event = |frame| match frame {
+        Some(EventFrame::Event { event }) => event,
+        other => panic!("expected a run event, got {other:?}"),
+    };
+    let wait = Duration::from_secs(5);
+    let after = loop {
+        let event = next_event(ws.next_frame(wait).await);
+        if event.body["status"] == "promptCompleted" {
+            break event.sequence;
+        }
+    };
+    let text = "같은 질문\n다음 줄";
+    server
+        .call(
+            Some(TOKEN_DESKTOP),
+            &command_request(
+                OperationId::RunSendPrompt,
+                "client-a-prompt",
+                json!({"benchId":id,"runId":"shared","prompt":text}),
+            ),
+        )
+        .await
+        .unwrap();
+    let replay = server
+        .call(
+            Some(TOKEN_DESKTOP),
+            &query_request(
+                OperationId::RunReplay,
+                json!({"benchId":id,"runId":"shared","afterSequence":after}),
+            ),
+        )
+        .await
+        .unwrap();
+    let records = replay.output().unwrap()["events"].as_array().unwrap();
+    assert_eq!(records.len(), 4);
+    assert_eq!(
+        records[0]["event"],
+        json!({"type":"userMessage","text":text})
+    );
+    assert_eq!(records[1]["event"]["status"], "promptSent");
+    assert_eq!(
+        records[2]["event"],
+        json!({"type":"agentMessage","text":text})
+    );
+    assert_eq!(records[3]["event"]["status"], "promptCompleted");
+    for (i, record) in records.iter().enumerate() {
+        let live = next_event(ws.next_frame(wait).await);
+        assert_eq!(live.sequence, after + i as u64 + 1);
+        assert_eq!(record["sequence"], live.sequence);
+        assert!(!live.event_id.is_empty());
+        assert_eq!(record["eventId"], live.event_id);
+        assert_eq!(record["event"], live.body);
+    }
+}

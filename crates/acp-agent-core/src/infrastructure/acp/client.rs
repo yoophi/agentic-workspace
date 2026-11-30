@@ -5,7 +5,10 @@ use std::{
     fs::{self, OpenOptions},
     io::Write,
     path::PathBuf,
-    sync::Arc,
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc,
+    },
     time::{SystemTime, UNIX_EPOCH},
 };
 use tokio::sync::Mutex;
@@ -48,6 +51,7 @@ where
     terminals: TerminalHandler,
     last_tool_signature: Mutex<Option<ToolSignature>>,
     pending_tool_locations: Mutex<HashMap<String, Vec<String>>>,
+    replaying_history: AtomicBool,
     raw_event_log_path: PathBuf,
     sink: S,
 }
@@ -75,6 +79,7 @@ where
             terminals: TerminalHandler::new(),
             last_tool_signature: Mutex::new(None),
             pending_tool_locations: Mutex::new(HashMap::new()),
+            replaying_history: AtomicBool::new(false),
             raw_event_log_path,
             sink,
         }
@@ -161,8 +166,16 @@ where
         .await
     }
 
+    pub fn set_replaying_history(&self, replaying: bool) {
+        self.replaying_history.store(replaying, Ordering::Release);
+    }
+
     async fn session_update(&self, params: Value) {
         match map_session_update(&params) {
+            // The runner journals every local submission. Only session/load supplies
+            // previously submitted user messages that the new run has never seen.
+            MappedSessionUpdate::Event(RunEvent::UserMessage { .. })
+                if !self.replaying_history.load(Ordering::Acquire) => {}
             MappedSessionUpdate::Event(event) => self.emit(event),
             MappedSessionUpdate::Tool(update) => self.tool_update(&update).await,
             MappedSessionUpdate::Ignored => {}
@@ -759,6 +772,29 @@ mod tests {
                 .expect("events lock")
                 .push((run_id.to_string(), event));
         }
+    }
+
+    #[tokio::test]
+    async fn identical_historical_prompts_survive_and_live_echo_is_ignored() {
+        let sink = CapturingSink::default();
+        let client = AcpClient::new(
+            "run".into(),
+            PathBuf::new(),
+            false,
+            PermissionBroker::default(),
+            sink.clone(),
+        );
+        let update = json!({"update":{"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"again"}}});
+        client.set_replaying_history(true);
+        client.session_update(update.clone()).await;
+        client.session_update(update.clone()).await;
+        client.set_replaying_history(false);
+        client.session_update(update).await;
+        let events = sink.events();
+        assert_eq!(events.len(), 2);
+        assert!(events
+            .iter()
+            .all(|(_, event)| matches!(event, RunEvent::UserMessage { text } if text == "again")));
     }
 
     #[test]

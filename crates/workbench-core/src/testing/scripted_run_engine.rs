@@ -161,6 +161,12 @@ impl ScriptedRunEngine {
     /// prompt 한 turn의 이벤트: 기본은 agent 응답 하나, `prompt_lifecycle`이면 앞뒤로 turn 경계 lifecycle.
     fn emit_turn(&self, run_id: &str, prompt: String, sink: &WorkbenchRunSink) {
         if self.script.prompt_lifecycle {
+            sink.emit(
+                run_id,
+                RunEvent::UserMessage {
+                    text: prompt.clone(),
+                },
+            );
             emit_lifecycle(
                 sink,
                 run_id,
@@ -246,7 +252,9 @@ impl ScriptedRunEngine {
                 if runs.len() >= limit {
                     return Err(RunEngineError::new(
                         RunErrorKind::RateLimited,
-                        format!("concurrent run limit ({limit}) reached; cancel an existing run before starting a new one"),
+                        format!(
+                            "concurrent run limit ({limit}) reached; cancel an existing run before starting a new one"
+                        ),
                     ));
                 }
             }
@@ -295,6 +303,15 @@ impl ScriptedRunEngine {
         }
 
         if self.script.prompt_lifecycle {
+            sink.emit(
+                &run_id,
+                RunEvent::UserMessage {
+                    text: acp_agent_core::domain::events::user_text_from_provider_prompt(
+                        &request.goal,
+                    )
+                    .to_owned(),
+                },
+            );
             emit_lifecycle(
                 &sink,
                 &run_id,
@@ -398,7 +415,9 @@ impl RunEngine for ScriptedRunEngine {
                 if runs.len() >= limit {
                     return Err(RunEngineError::new(
                         RunErrorKind::RateLimited,
-                        format!("concurrent run limit ({limit}) reached; cancel an existing run before starting a new one"),
+                        format!(
+                            "concurrent run limit ({limit}) reached; cancel an existing run before starting a new one"
+                        ),
                     ));
                 }
             }
@@ -422,6 +441,9 @@ impl RunEngine for ScriptedRunEngine {
         let prompt_lifecycle = self.script.prompt_lifecycle;
         let start_hook = self.start_hook.lock().unwrap().clone();
         let task_run = run_id.clone();
+        let user_goal =
+            acp_agent_core::domain::events::user_text_from_provider_prompt(&request.goal)
+                .to_owned();
         tokio::spawn(async move {
             let run_id = task_run;
             // 초기 turn은 준비 때 예약해 실행이 끝날 때까지 쥔다(`AcpRunEngine`의 초기 순서 guard와 같다).
@@ -454,6 +476,7 @@ impl RunEngine for ScriptedRunEngine {
             );
             mark(&applied, &notify, format!("start:{run_id}"));
             if prompt_lifecycle {
+                sink.emit(&run_id, RunEvent::UserMessage { text: user_goal });
                 emit_lifecycle(
                     &sink,
                     &run_id,

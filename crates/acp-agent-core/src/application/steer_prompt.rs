@@ -51,8 +51,9 @@ where
             },
         );
 
-        match session.steer_prompt(sink.clone(), trimmed).await {
+        match session.steer_prompt(sink.clone(), trimmed.clone()).await {
             Ok(()) => {
+                sink.emit(&run_id, RunEvent::UserMessage { text: trimmed });
                 sink.emit(
                     &run_id,
                     RunEvent::Lifecycle {
@@ -239,6 +240,17 @@ mod tests {
             .unwrap();
 
         assert!(registry.cancelled.lock().await.is_empty());
+        assert_eq!(
+            sink.events
+                .lock()
+                .unwrap()
+                .iter()
+                .filter(
+                    |(_, event)| matches!(event, RunEvent::UserMessage { text } if text == "steer")
+                )
+                .count(),
+            1
+        );
         assert!(sink
             .events
             .lock()

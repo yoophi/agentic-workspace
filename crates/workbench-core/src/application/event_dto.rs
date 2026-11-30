@@ -56,6 +56,9 @@ mod tests {
             );
         }
         let events = vec![
+            RunEvent::UserMessage {
+                text: "hello".into(),
+            },
             RunEvent::AgentMessage { text: "hi".into() },
             RunEvent::Thought { text: "t".into() },
             RunEvent::Plan {

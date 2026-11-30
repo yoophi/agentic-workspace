@@ -29,7 +29,7 @@ use tokio::{
 use crate::{
     domain::{
         acp_session::AcpSessionRecord,
-        events::{LifecycleStatus, RunEvent},
+        events::{user_text_from_provider_prompt, LifecycleStatus, RunEvent},
         run::{
             AgentMcpServerConfig, AgentRunRequest, ContextSizePreset, PermissionMode, ResumePolicy,
             SessionLaunchIntent,
@@ -249,7 +249,8 @@ where
                     message: format!("resuming ACP session {session_id}"),
                 },
             );
-            resume_or_create_session(
+            client.set_replaying_history(true);
+            let setup = resume_or_create_session(
                 &peer,
                 ResumeSessionRequest {
                     workspace: &workspace,
@@ -261,7 +262,9 @@ where
                 &run_id,
                 &sink,
             )
-            .await?
+            .await;
+            client.set_replaying_history(false);
+            setup?
         } else {
             create_agent_session(&peer, &workspace, &session_mcp_servers).await?
         };
@@ -485,7 +488,14 @@ where
                     }
                 }
                 SessionLaunchIntent::Prompt => {
-                    if let Err(error) = session.send_prompt(sink.clone(), initial_goal).await {
+                    if let Err(error) = session
+                        .submit_prompt(
+                            sink.clone(),
+                            &initial_goal,
+                            user_text_from_provider_prompt(&initial_goal),
+                        )
+                        .await
+                    {
                         sink.emit(
                             &run_id,
                             RunEvent::Error {
@@ -597,15 +607,36 @@ impl AcpSession {
         self.session_id.lock().await.clone()
     }
 
+    async fn submit_prompt<S: RunEventSink>(
+        &self,
+        sink: S,
+        text: &str,
+        user_text: &str,
+    ) -> Result<String> {
+        let guard = self
+            .in_flight
+            .try_lock()
+            .map_err(|_| anyhow!("agent is still responding to the previous prompt"))?;
+        self.send_prompt_with_guard(guard, sink, text, user_text)
+            .await
+    }
+
     async fn send_prompt_with_guard<S>(
         &self,
         _guard: MutexGuard<'_, ()>,
         sink: S,
-        text: String,
+        text: &str,
+        user_text: &str,
     ) -> Result<String>
     where
         S: RunEventSink,
     {
+        sink.emit(
+            &self.run_id,
+            RunEvent::UserMessage {
+                text: user_text.to_owned(),
+            },
+        );
         sink.emit(
             &self.run_id,
             lifecycle(LifecycleStatus::PromptSent, "prompt submitted"),
@@ -616,7 +647,7 @@ impl AcpSession {
             let current_id = self.session_id().await;
             let request = PromptRequest::new(
                 current_id.clone(),
-                vec![ContentBlock::Text(TextContent::new(text.clone()))],
+                vec![ContentBlock::Text(TextContent::new(text.to_owned()))],
             );
             let method = request.method().to_string();
             let params = serde_json::to_value(&request)?;
@@ -713,11 +744,7 @@ impl SessionHandle for AcpSession {
     where
         S: RunEventSink,
     {
-        let guard = self
-            .in_flight
-            .try_lock()
-            .map_err(|_| anyhow!("agent is still responding to the previous prompt"))?;
-        self.send_prompt_with_guard(guard, sink, text).await
+        self.submit_prompt(sink, &text, &text).await
     }
 
     async fn queue_prompt<S>(&self, sink: S, text: String) -> Result<String>
@@ -725,7 +752,7 @@ impl SessionHandle for AcpSession {
         S: RunEventSink,
     {
         let guard = self.in_flight.lock().await;
-        self.send_prompt_with_guard(guard, sink, text).await
+        self.send_prompt_with_guard(guard, sink, &text, &text).await
     }
 
     async fn set_permission_mode<S>(&self, sink: S, mode: PermissionMode) -> Result<()>
@@ -779,7 +806,7 @@ impl SessionHandle for AcpSession {
                 message: "active prompt cancelled; sending replacement prompt".into(),
             },
         );
-        self.send_prompt_with_guard(guard, sink, text).await
+        self.send_prompt_with_guard(guard, sink, &text, &text).await
     }
 }
 
@@ -1436,6 +1463,66 @@ mod tests {
                 .unwrap()
                 .push((run_id.to_string(), event));
         }
+    }
+
+    #[tokio::test]
+    async fn submitted_text_is_journaled_once_before_prompt_sent_even_when_provider_echoes() {
+        use crate::{
+            domain::{events::LifecycleStatus, run::AgentRunRequest},
+            infrastructure::{
+                agent_catalog::ConfigurableAgentCatalog,
+                noop_acp_session_store::NoopAcpSessionStore, permission_broker::PermissionBroker,
+            },
+            ports::session_handle::SessionHandle,
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let script = r#"import sys,json
+for line in sys.stdin:
+    msg=json.loads(line)
+    method=msg.get('method')
+    if method=='initialize': result={'protocolVersion':1,'agentCapabilities':{}}
+    elif method=='session/new': result={'sessionId':'probe'}
+    elif method=='session/prompt':
+        print(json.dumps({'jsonrpc':'2.0','method':'session/update','params':{'sessionId':'probe','update':{'sessionUpdate':'user_message_chunk','content':msg['params']['prompt'][0]}}}),flush=True)
+        result={'stopReason':'end_turn'}
+    else: result={}
+    print(json.dumps({'jsonrpc':'2.0','id':msg['id'],'result':result}),flush=True)
+"#;
+        let request: AgentRunRequest = serde_json::from_value(json!({
+            "goal":"hello", "agentId":"fake", "agentCommand":shell_words::join(["python3","-c",script]), "cwd":dir.path()
+        })).unwrap();
+        let sink = CollectingSink::default();
+        let runner = super::AcpAgentRunner::new(
+            ConfigurableAgentCatalog::from_env(),
+            PermissionBroker::default(),
+            Arc::new(NoopAcpSessionStore),
+        );
+        let setup = runner
+            .start_session(&request, "run".into(), sink.clone())
+            .await
+            .unwrap();
+        setup
+            .session
+            .send_prompt(sink.clone(), "hello".into())
+            .await
+            .unwrap();
+        let events = sink.events.lock().unwrap();
+        let turns: Vec<_> = events
+            .iter()
+            .filter_map(|(_, event)| match event {
+                RunEvent::UserMessage { text } => Some(text.as_str()),
+                RunEvent::Lifecycle {
+                    status: LifecycleStatus::PromptSent,
+                    ..
+                } => Some("sent"),
+                RunEvent::Lifecycle {
+                    status: LifecycleStatus::PromptCompleted,
+                    ..
+                } => Some("done"),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(turns, ["hello", "sent", "done"]);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

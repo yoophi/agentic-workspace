@@ -19,6 +19,9 @@ pub enum RunEvent {
         status: LifecycleStatus,
         message: String,
     },
+    UserMessage {
+        text: String,
+    },
     AgentMessage {
         text: String,
     },
@@ -79,6 +82,19 @@ pub enum RunEvent {
     Error {
         message: String,
     },
+}
+
+/// Recover the original first prompt from the MCP instructions used at launch.
+pub fn user_text_from_provider_prompt(text: &str) -> &str {
+    if let Some((instructions, goal)) = text.split_once("\n---\n\nUser request:\n") {
+        if instructions.starts_with("## Agentic Workbench MCP tools\n")
+            && instructions
+                .contains("You are running inside an Agentic Workbench Worktree Session.")
+        {
+            return goal;
+        }
+    }
+    text
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
