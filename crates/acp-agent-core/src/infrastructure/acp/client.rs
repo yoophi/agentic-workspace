@@ -33,6 +33,7 @@ type ToolSignature = (
     String,
     Vec<String>,
     Vec<ToolFileChange>,
+    Option<String>,
 );
 
 pub struct AcpClient<S, P>
@@ -174,7 +175,8 @@ where
             .and_then(Value::as_str)
             .unwrap_or("")
             .to_string();
-        let title = clean_tool_title(update.get("title").and_then(Value::as_str));
+        let title = tool_summary(update);
+        let output = tool_output(update);
         let tool_call_id = extract_tool_call_id(update);
         let mut locations = extract_locations(update);
         let file_changes = extract_tool_file_changes(update, status.as_str());
@@ -185,16 +187,6 @@ where
                     .lock()
                     .await
                     .insert(tool_call_id.clone(), locations.clone());
-            }
-        }
-
-        if status == "pending" && title.is_empty() {
-            if let Some(tool_call_id) = &tool_call_id {
-                self.pending_tool_locations
-                    .lock()
-                    .await
-                    .insert(tool_call_id.clone(), locations);
-                return;
             }
         }
 
@@ -234,10 +226,11 @@ where
             label.clone(),
             locations.clone(),
             file_changes.clone(),
+            output.clone(),
         );
         {
             let mut last = self.last_tool_signature.lock().await;
-            if last.as_ref() == Some(&signature) {
+            if tool_call_id.is_some() && last.as_ref() == Some(&signature) {
                 return;
             }
             *last = Some(signature);
@@ -249,6 +242,7 @@ where
             title: label,
             locations,
             file_changes,
+            output,
         });
     }
 
@@ -295,6 +289,7 @@ where
             title: "fs.write_text_file".into(),
             locations: vec![target.display().to_string()],
             file_changes: vec![file_change],
+            output: None,
         });
         write_result?;
         self.emit(RunEvent::FileSystem {
@@ -629,6 +624,86 @@ pub fn lifecycle(status: LifecycleStatus, message: impl Into<String>) -> RunEven
     }
 }
 
+fn tool_summary(update: &Value) -> String {
+    let title = clean_tool_title(update.get("title").and_then(Value::as_str));
+    let kind = update.get("kind").and_then(Value::as_str).unwrap_or("");
+    let command = update
+        .pointer("/rawInput/command")
+        .or_else(|| update.pointer("/rawInput/cmd"))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .unwrap_or("");
+    if !command.is_empty() && (kind == "execute" || title.is_empty()) {
+        let first = command.lines().next().unwrap_or(command);
+        let suffix = if command.contains('\n') { " …" } else { "" };
+        return if title.is_empty() || title == command {
+            format!("{first}{suffix}")
+        } else {
+            format!("{title} · {first}{suffix}")
+        };
+    }
+    if title.is_empty() && update.get("sessionUpdate").and_then(Value::as_str) == Some("tool_call")
+    {
+        return match kind {
+            "read" => "Read file",
+            "edit" => "Edit file",
+            "search" => "Search",
+            "execute" => "Run command",
+            "fetch" => "Fetch resource",
+            "delete" => "Delete file",
+            "move" => "Move file",
+            _ => "",
+        }
+        .into();
+    }
+    title
+}
+
+/// ACP content is the displayable result. Some providers only populate rawOutput.
+fn tool_output(update: &Value) -> Option<String> {
+    let mut blocks: Vec<&str> = update
+        .get("content")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|item| item.pointer("/content/text").and_then(Value::as_str))
+        .collect();
+    if blocks.is_empty() {
+        if let Some(raw) = update.get("rawOutput") {
+            if let Some(text) = raw.as_str() {
+                blocks.push(text);
+            } else {
+                blocks.extend(
+                    ["stdout", "stderr"]
+                        .into_iter()
+                        .filter_map(|k| raw.get(k).and_then(Value::as_str))
+                        .filter(|s| !s.is_empty()),
+                );
+            }
+        }
+    }
+    if blocks.is_empty() {
+        return None;
+    }
+    let mut text = String::new();
+    for block in blocks {
+        if !text.is_empty() && !text.ends_with('\n') {
+            text.push('\n');
+        }
+        for ch in block
+            .chars()
+            .filter(|c| !c.is_control() || matches!(c, '\n' | '\t'))
+        {
+            if text.len() + ch.len_utf8() > 64 * 1024 {
+                text.push_str("\n[Output truncated]");
+                return Some(text);
+            }
+            text.push(ch);
+        }
+    }
+    Some(text)
+}
+
 fn extract_tool_call_id(update: &Value) -> Option<String> {
     [
         "/toolCallId",
@@ -686,6 +761,14 @@ mod tests {
         }
     }
 
+    #[test]
+    fn shows_action_and_short_command_above_actual_output() {
+        let update = json!({"kind":"execute","title":"Run checks","rawInput":{"command":"cargo test\necho finished"},
+            "rawOutput":{"stdout":"out\n","stderr":"err"}});
+        assert_eq!(tool_summary(&update), "Run checks · cargo test …");
+        assert_eq!(tool_output(&update).as_deref(), Some("out\nerr"));
+    }
+
     #[tokio::test]
     async fn tool_call_update_preserves_matching_tool_call_id_and_locations() {
         let sink = CapturingSink::default();
@@ -699,6 +782,11 @@ mod tests {
         let tool_call_id = "call_bDJJJUTgrC12AVAT23JZpXZu";
         let path = "/tmp/workspace/apps/desktop/package.json";
 
+        client
+            .tool_update(&json!({
+                "sessionUpdate": "tool_call", "toolCallId": tool_call_id, "status": "pending"
+            }))
+            .await;
         client
             .tool_update(&json!({
                 "sessionUpdate": "tool_call",
@@ -718,15 +806,19 @@ mod tests {
             .await;
 
         let events = sink.events();
-        assert_eq!(events.len(), 2);
+        assert_eq!(events.len(), 3);
+        assert!(
+            matches!(&events[0].1, RunEvent::Tool { tool_call_id: Some(id), status, .. } if id == tool_call_id && status == "pending")
+        );
 
-        match &events[0].1 {
+        match &events[1].1 {
             RunEvent::Tool {
                 tool_call_id,
                 status,
                 title,
                 locations,
                 file_changes,
+                ..
             } => {
                 assert_eq!(
                     tool_call_id.as_deref(),
@@ -740,13 +832,14 @@ mod tests {
             other => panic!("unexpected event: {other:?}"),
         }
 
-        match &events[1].1 {
+        match &events[2].1 {
             RunEvent::Tool {
                 tool_call_id,
                 status,
                 title,
                 locations,
                 file_changes,
+                ..
             } => {
                 assert_eq!(
                     tool_call_id.as_deref(),

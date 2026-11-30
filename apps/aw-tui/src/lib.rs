@@ -125,6 +125,7 @@ async fn interact(
     let mut tick = interval(Duration::from_millis(100));
     tick.set_missed_tick_behavior(MissedTickBehavior::Skip);
     let mut view = View::default();
+    let mut expanded_tools = false;
     let mut input = EventStream::new();
     let mut refresh = interval(Duration::from_secs(5));
     refresh.set_missed_tick_behavior(MissedTickBehavior::Skip);
@@ -144,7 +145,7 @@ async fn interact(
     tokio::pin!(shutdown);
     loop {
         terminal.draw(|frame| match &mut sessions.active {
-            Some(screen) => screen.draw(frame, &view),
+            Some(screen) => screen.draw(frame, &view, expanded_tools),
             None => view.draw(frame, pending.is_some()),
         })?;
         tokio::select! {
@@ -169,9 +170,17 @@ async fn interact(
                     if let Some(screen) = &mut sessions.active { screen.paste(&text); }
                 }
                 Some(Event::Key(key)) if key.kind == KeyEventKind::Press && sessions.active.is_some() => {
-                    if sessions.active.as_mut().is_some_and(|screen| screen.key(key)) {
-                        sessions.leave_chat().await?;
-                        refresh.reset_immediately();
+                    if key.code == KeyCode::Char('t') && key.modifiers == KeyModifiers::CONTROL {
+                        expanded_tools = !expanded_tools;
+                    } else if let Some(screen) = &mut sessions.active {
+                        match screen.key(key) {
+                            chat::ChatAction::Stay => {}
+                            chat::ChatAction::Back => {
+                                sessions.leave_chat().await?;
+                                refresh.reset_immediately();
+                            }
+                            chat::ChatAction::Exit => break,
+                        }
                     }
                 },
                 Some(Event::Key(key)) if key.kind == KeyEventKind::Press => match key.code {

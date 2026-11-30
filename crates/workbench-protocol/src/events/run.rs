@@ -26,6 +26,8 @@ pub enum RunEventDto {
         status: String,
         title: String,
         locations: Vec<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        output: Option<String>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         file_changes: Vec<ToolFileChangeDto>,
     },

@@ -11346,6 +11346,12 @@
                   "type": "string"
                 }
               },
+              "output": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "fileChanges": {
                 "type": "array",
                 "items": {

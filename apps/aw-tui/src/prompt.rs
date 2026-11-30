@@ -7,6 +7,8 @@ use ratatui::{
 use unicode_segmentation::UnicodeSegmentation;
 use unicode_width::UnicodeWidthStr;
 
+pub const EXIT_COMMAND: &str = "/exit";
+
 #[derive(Default)]
 pub struct Draft {
     text: String,
@@ -17,6 +19,21 @@ impl Draft {
     pub fn text(&self) -> &str {
         &self.text
     }
+    pub fn exit_completion(&self) -> Option<&'static str> {
+        if self.cursor != self.text.len() || !self.text.starts_with('/') {
+            return None;
+        }
+        EXIT_COMMAND
+            .strip_prefix(self.text.as_str())
+            .filter(|suffix| !suffix.is_empty())
+    }
+
+    pub fn complete(&mut self) {
+        if let Some(suffix) = self.exit_completion() {
+            self.insert(suffix);
+        }
+    }
+
     pub fn take(&mut self) -> String {
         self.cursor = 0;
         std::mem::take(&mut self.text)
@@ -112,10 +129,18 @@ fn rows(draft: &Draft, width: usize) -> (Vec<String>, (usize, usize)) {
     (rows, cursor)
 }
 
+pub(crate) fn user_style() -> Style {
+    Style::new().bg(Color::Indexed(236)).fg(Color::White)
+}
+
 pub fn draw(frame: &mut Frame, area: Rect, draft: &Draft, editable: bool) {
     let block = Block::bordered()
-        .title(" Prompt ")
-        .style(Style::new().bg(Color::Indexed(236)).fg(Color::White))
+        .title(if editable && draft.exit_completion().is_some() {
+            " Prompt · Tab → /exit "
+        } else {
+            " Prompt "
+        })
+        .style(user_style())
         .border_style(Style::new().fg(if editable { Color::Cyan } else { Color::Gray }));
     let inner = block.inner(area);
     frame.render_widget(block, area);
@@ -135,6 +160,28 @@ pub fn draw(frame: &mut Frame, area: Rect, draft: &Draft, editable: bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn completes_only_a_matching_command_at_the_end_of_the_draft() {
+        for prefix in ["/", "/e", "/ex", "/exi"] {
+            let mut draft = Draft::default();
+            draft.insert(prefix);
+            assert!(draft.exit_completion().is_some());
+            draft.complete();
+            assert_eq!(draft.text(), EXIT_COMMAND);
+            assert!(draft.exit_completion().is_none());
+        }
+        for literal in ["", "exit", "/example", "a /e", "/ex\n", "/exit now"] {
+            let mut draft = Draft::default();
+            draft.insert(literal);
+            draft.complete();
+            assert_eq!(draft.text(), literal);
+        }
+        let mut draft = Draft::default();
+        draft.insert("/ex");
+        draft.edit(crossterm::event::KeyCode::Left);
+        assert!(draft.exit_completion().is_none());
+    }
+
     #[test]
     fn draws_visible_cursor_on_last_input_row_with_prompt_background() {
         use ratatui::{

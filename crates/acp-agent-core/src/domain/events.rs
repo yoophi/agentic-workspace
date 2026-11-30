@@ -33,6 +33,8 @@ pub enum RunEvent {
         status: String,
         title: String,
         locations: Vec<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        output: Option<String>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         file_changes: Vec<ToolFileChange>,
     },
@@ -163,6 +165,7 @@ mod tests {
             status: "completed".to_string(),
             title: "Read package.json".to_string(),
             locations: vec!["/tmp/package.json".to_string()],
+            output: None,
             file_changes: Vec::new(),
         };
 
@@ -187,6 +190,7 @@ mod tests {
             status: "completed".to_string(),
             title: "Write app.ts".to_string(),
             locations: vec!["app.ts".to_string()],
+            output: None,
             file_changes: vec![super::ToolFileChange {
                 path: "app.ts".to_string(),
                 old_path: None,

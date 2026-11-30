@@ -69,6 +69,7 @@ mod tests {
                 status: "running".into(),
                 title: "t".into(),
                 locations: vec![],
+                output: None,
                 file_changes: vec![],
             },
             RunEvent::Tool {
@@ -76,6 +77,7 @@ mod tests {
                 status: "completed".into(),
                 title: "t".into(),
                 locations: vec!["a.ts".into()],
+                output: Some("result".into()),
                 file_changes: vec![
                     file_change(ToolFileChangeKind::Added, ToolFileChangeStatus::InProgress),
                     file_change(
