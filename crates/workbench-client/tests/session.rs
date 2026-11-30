@@ -50,6 +50,7 @@ fn gap(after: u64) -> Message {
 }
 fn event(sequence: u64) -> EventEnvelope {
     EventEnvelope {
+        first_retained_sequence: None,
         event_id: format!("id-{sequence}"),
         stream_id: cursor(0).stream_id,
         epoch: "e".into(),

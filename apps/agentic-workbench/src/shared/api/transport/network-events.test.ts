@@ -523,6 +523,25 @@ describe("network events — run snapshot replay after retention recovery", () =
     events.close();
   }, 20_000);
 
+  it("notifies listeners when terminal eviction leaves no event to carry the gap", async () => {
+    const hub = new FakeEventHub();
+    const stream = "run:r1";
+    const { client } = runClient(hub, stream);
+    vi.mocked(client.call).mockResolvedValue({
+      kind: "ok", output: { events: [], lastSequence: 0, gapDetected: true, terminal: true },
+    } as never);
+    hub.publish(stream, { out: "expired" });
+    hub.evict(stream);
+    const events = createEventClient({ connection: connection(hub), fetch: hub.fetch, openSocket: hub.openSocket as never, random: () => 0.5 });
+    const network = createNetworkEvents({ events, client });
+    const received: unknown[] = [];
+    await network.listen("agent-run-event", value => void received.push(value));
+    network.noteBench("b1");
+    network.noteRuns(["r1"]);
+    await vi.waitFor(() => expect(received).toContainEqual({ runId: "r1", historyEvicted: true }));
+    events.close();
+  });
+
   it("retries a failed final replay after an evicted stream so the last outputs are not lost", async () => {
     const hub = new FakeEventHub();
     const stream = "run:r1";

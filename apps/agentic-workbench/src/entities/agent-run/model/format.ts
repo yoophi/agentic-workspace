@@ -4,7 +4,6 @@ import type {
   EventGroup,
   RunEvent,
   SessionInfoUpdateMetadata,
-  SessionLifecycleStatusMessage,
   TimelineItem,
   ToolFileChange,
 } from "./types";
@@ -89,59 +88,6 @@ export function formatAvailableCommandsSummary(
   return `${count} commands available`;
 }
 
-export function createSessionStartLifecycleStatusMessage(
-  runId: string,
-): SessionLifecycleStatusMessage {
-  return {
-    status: "sessionCreated",
-    label: "Session started",
-    description: "Agent session started.",
-    tone: "info",
-    dedupeKey: `${runId}:sessionCreated`,
-  };
-}
-
-export function createSessionIdleLifecycleStatusMessage({
-  runId,
-  previousStatus,
-  nextStatus,
-}: {
-  runId: string;
-  previousStatus: AgentThreadStatus | null | undefined;
-  nextStatus: AgentThreadStatus | null | undefined;
-}): SessionLifecycleStatusMessage | null {
-  if (previousStatus?.type !== "active" || nextStatus?.type !== "idle") {
-    return null;
-  }
-
-  return {
-    status: "sessionIdle",
-    label: "Agent idle",
-    description: "Ready for the next prompt.",
-    tone: "info",
-    dedupeKey: `${runId}:sessionIdle`,
-  };
-}
-
-export function appendSessionLifecycleStatusMessage(
-  items: TimelineItem[],
-  runId: string,
-  message: SessionLifecycleStatusMessage | null | undefined,
-) {
-  if (!message) {
-    return items;
-  }
-
-  return appendOneTimelineItem(
-    items,
-    toTimelineItem(runId, {
-      type: "lifecycle",
-      status: message.status,
-      message: message.description,
-    }),
-  );
-}
-
 // Older unpositioned desktop deliveries have no journal identity.
 let unpositionedItem = 0;
 
@@ -164,10 +110,6 @@ function normalizeRunEvent(event: TimelineRunEvent): TimelineRunEvent {
 
   const rawEvent = event as TimelineRunEvent & { tool_call_id?: string };
   const toolCallId = event.toolCallId ?? rawEvent.tool_call_id;
-  if (!toolCallId) {
-    return event;
-  }
-
   return {
     ...event,
     toolCallId,
@@ -266,9 +208,10 @@ function buildItem(
       return {
         ...base,
         group: "tool_call/tool_result",
-        title: event.title || event.toolCallId || "tool",
+        title: event.title || "Tool call",
         body: [
           event.title,
+          event.output,
           ...event.locations.map((path) => `path: ${path}`),
           ...(event.fileChanges ?? []).map(
             (change) => `${change.kind}: ${change.path}${change.truncated ? " (truncated)" : ""}`,
@@ -327,7 +270,7 @@ function buildItem(
         ...base,
         group: "lifecycle",
         title: "Agent run",
-        body: formatLifecycleLine(event),
+        body: event.message,
         tone:
           event.status === "completed" || event.status === "promptCompleted"
             ? "success"
@@ -378,39 +321,24 @@ export function appendOneTimelineItem(items: TimelineItem[], item: TimelineItem)
     (previous?.event.type === "thought" && item.event.type === "thought");
 
   if (item.event.type === "tool") {
-    const matchingIndex = findMatchingToolIndex(items, item.runId, item.event);
-    if (matchingIndex >= 0) {
-      const current = items[matchingIndex];
-      const currentEvent = current.event.type === "tool" ? current.event : undefined;
-      const nextEvent: Extract<TimelineRunEvent, { type: "tool" }> = {
-        ...item.event,
-        toolCallId: item.event.toolCallId || currentEvent?.toolCallId,
-        title: shouldKeepCurrentToolTitle(item.event, currentEvent)
-          ? currentEvent?.title ?? item.event.title
-          : item.event.title || currentEvent?.title || item.event.title,
-        locations:
-          item.event.locations.length > 0
-            ? uniqueStrings(item.event.locations)
-            : currentEvent
-              ? uniqueStrings(currentEvent.locations)
-              : uniqueStrings(item.event.locations),
-        fileChanges: mergeToolFileChanges(currentEvent, item.event),
-      };
-      const nextItem = buildItem(
-        {
-          id: current.id,
-          runId: current.runId,
-          createdAt: current.createdAt,
-          event: nextEvent,
-        },
-        nextEvent,
-      );
-      return [
-        ...items.slice(0, matchingIndex),
-        nextItem,
-        ...items.slice(matchingIndex + 1),
-      ];
-    }
+    const index = findMatchingToolIndex(items, item.runId, item.event);
+    const current = items[index];
+    const prior = current?.event.type === "tool" ? current.event : undefined;
+    const incoming = item.event;
+    const status = toolUpdateStatus(prior?.status, incoming.status);
+    const title = incoming.title && (!incoming.toolCallId || incoming.title !== `id=${incoming.toolCallId}`)
+      ? incoming.title
+      : prior?.title || "Tool call";
+    const event = {
+      ...incoming,
+      title,
+      status,
+      locations: uniqueStrings(incoming.locations.length ? incoming.locations : prior?.locations ?? []),
+      output: incoming.output ?? prior?.output,
+      fileChanges: mergeToolFileChanges(prior, { ...incoming, status }),
+    };
+    const updated = buildItem({ ...(current ?? item), event }, event);
+    return current ? replaceActivity(items, index, updated) : [...items, updated];
   }
 
   if (item.event.type === "permission") {
@@ -433,39 +361,23 @@ export function appendOneTimelineItem(items: TimelineItem[], item: TimelineItem)
         },
         item.event,
       );
-      return [
-        ...items.slice(0, matchingIndex),
-        nextItem,
-        ...items.slice(matchingIndex + 1),
-      ];
+      return replaceActivity(items, matchingIndex, nextItem);
     }
   }
 
-  if (item.event.type === "lifecycle") {
-    const matchingIndex = findMatchingLifecycleIndex(items, item.runId);
-    if (matchingIndex >= 0) {
-      const current = items[matchingIndex];
-      const nextItem = buildItem(
-        {
-          id: current.id,
-          runId: current.runId,
-          createdAt: current.createdAt,
-          event: item.event,
-        },
-        item.event,
-      );
-      return [
-        ...items.slice(0, matchingIndex),
-        {
-          ...nextItem,
-          body: appendLine(current.body, formatLifecycleLine(item.event)),
-        },
-        ...items.slice(matchingIndex + 1),
-      ];
-    }
+  if (item.event.type === "error" || (item.event.type === "lifecycle" &&
+      (item.event.status === "completed" || item.event.status === "cancelled"))) {
+    const settled = items.map((existing) => {
+      if (existing.runId !== item.runId || existing.event.type !== "tool" || toolFinished(existing.event.status)) {
+        return existing;
+      }
+      const event = { ...existing.event, status: "ended_without_result" };
+      return buildItem({ ...existing, event }, event);
+    });
+    return [...settled, item];
   }
 
-  if (!previous || !canMerge) {
+  if (!previous || previous.runId !== item.runId || previous.chunkClosed || !canMerge) {
     return [...items, item];
   }
 
@@ -571,31 +483,27 @@ function findMatchingPermissionIndex(
   return -1;
 }
 
-function shouldKeepCurrentToolTitle(
-  incoming: Extract<TimelineRunEvent, { type: "tool" }>,
-  current?: Extract<TimelineRunEvent, { type: "tool" }>,
-) {
-  if (!current?.title) {
-    return false;
+function replaceActivity(items: TimelineItem[], index: number, updated: TimelineItem) {
+  const next = items.slice();
+  next[index] = updated;
+  // Updating an earlier row still separates the surrounding streamed chunks.
+  const tail = next[next.length - 1];
+  if (tail && (tail.event.type === "agentMessage" || tail.event.type === "thought")) {
+    next[next.length - 1] = { ...tail, chunkClosed: true };
   }
-  if (!incoming.title) {
-    return true;
-  }
-  return incoming.title.startsWith("id=") && !current.title.startsWith("id=");
+  return next;
 }
 
-function findMatchingLifecycleIndex(items: TimelineItem[], runId: string) {
-  for (let index = items.length - 1; index >= 0; index -= 1) {
-    const candidate = items[index];
-    if (candidate.runId === runId && candidate.event.type === "lifecycle") {
-      return index;
-    }
-  }
-  return -1;
+function toolFinished(status: string) {
+  return ["completed", "failed", "cancelled", "canceled", "ended_without_result"].includes(status);
 }
 
-function formatLifecycleLine(event: Extract<RunEvent, { type: "lifecycle" }>) {
-  return `${event.status}: ${event.message}`;
+function toolUpdateStatus(previous: string | undefined, incoming: string) {
+  if (previous && (toolFinished(previous) || !incoming ||
+      (incoming === "pending" && ["running", "in_progress", "inProgress"].includes(previous)))) {
+    return previous;
+  }
+  return incoming || "running";
 }
 
 function formatRalphLoopLine(event: Extract<RunEvent, { type: "ralphLoop" }>) {
@@ -607,14 +515,4 @@ function formatRalphLoopLine(event: Extract<RunEvent, { type: "ralphLoop" }>) {
   } satisfies Record<typeof event.status, string>;
 
   return `iteration ${event.iteration}/${event.maxIterations}: ${labels[event.status]}`;
-}
-
-function appendLine(current: string, next: string) {
-  if (!current) {
-    return next;
-  }
-  if (current.split("\n").includes(next)) {
-    return current;
-  }
-  return `${current}\n${next}`;
 }

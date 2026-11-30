@@ -38,6 +38,7 @@ function runPayload(runId: string, event: EventEnvelope) {
   return {
     runId,
     event: event.body,
+    firstRetainedSequence: event.firstRetainedSequence,
     sequence: event.sequence,
     epoch: event.epoch,
     streamId: event.streamId,
@@ -120,12 +121,16 @@ export function createNetworkEvents({ events, client }: NetworkEventsOptions) {
           {
             onEvent: (event) => callback(runPayload(runId, event)),
             onReset: async (data, { delivered, markApplied }) => {
-              const replay = data as { events?: Array<{ sequence: number; eventId?: string; event: unknown }>; gapDetected?: boolean };
+              const replay = data as { events?: Array<{ sequence: number; eventId?: string; event: unknown }>; gapDetected?: boolean; firstRetainedSequence?: number | null; terminal?: boolean };
               const first = replay.events?.[0]?.sequence;
+              if (first === undefined && replay.terminal && replay.gapDetected) {
+                await callback({ runId, historyEvicted: true });
+              }
               for (const item of replay.events ?? []) {
                 if (item.sequence > delivered) {
                   await callback({
                     runId, event: item.event, sequence: item.sequence, streamId,
+                    firstRetainedSequence: replay.firstRetainedSequence,
                     eventId: item.eventId ?? `${runId}:${item.sequence}`,
                     ...(replay.gapDetected && item.sequence === first && first > delivered + 1 ? { gapBefore: true } : {}),
                   });

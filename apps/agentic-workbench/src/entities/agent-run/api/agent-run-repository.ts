@@ -87,12 +87,13 @@ export async function respondAgentPermission(
 /** 창의 run 이벤트(호환 경로: 창 삽입, 네트워크 경로: 창이 아는 run의 `run:<id>` 구독). */
 export const AGENT_RUN_EVENT = "agent-run-event";
 
-export function listenRunEvents(callback: (event: DeliveredRunEvent) => void) {
+export function listenRunEvents(callback: (event: DeliveredRunEvent) => void, onHistoryEvicted?: (runId: string) => void) {
   let disposed = false;
   let unlisten: (() => void) | undefined;
-  void listen<DeliveredRunEvent>(AGENT_RUN_EVENT, (envelope) => {
+  void listen<DeliveredRunEvent | { historyEvicted: true; runId: string }>(AGENT_RUN_EVENT, (envelope) => {
     if (!disposed) {
-      callback(envelope);
+      if ("historyEvicted" in envelope) onHistoryEvicted?.(envelope.runId);
+      else callback(envelope);
     }
   }).then((dispose) => {
     if (disposed) {

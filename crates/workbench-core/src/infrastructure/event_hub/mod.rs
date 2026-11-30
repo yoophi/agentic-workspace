@@ -79,6 +79,8 @@ impl Default for EventHubLimits {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RunReplay {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub first_retained_sequence: Option<u64>,
     pub run_id: String,
     pub events: Vec<RunReplayEvent>,
     pub last_sequence: u64,
@@ -163,6 +165,7 @@ fn envelope(
     body: serde_json::Value,
 ) -> EventEnvelope {
     EventEnvelope {
+        first_retained_sequence: None,
         event_id: uuid::Uuid::new_v4().to_string(),
         stream_id: stream_id.to_owned(),
         epoch: epoch.to_owned(),
@@ -272,7 +275,15 @@ impl EventHub {
                 return None;
             }
             stream.sequence += 1;
-            let published = envelope(&stream_id, &self.epoch, stream.sequence, schema, body);
+            let mut published = envelope(&stream_id, &self.epoch, stream.sequence, schema, body);
+            if kind == StreamKind::Run {
+                published.first_retained_sequence = Some(
+                    stream
+                        .sequence
+                        .saturating_sub(self.limits.run_journal_capacity as u64)
+                        .saturating_add(1),
+                );
+            }
             stream.push_journal(
                 JournalEntry {
                     envelope: published.clone(),
@@ -473,6 +484,7 @@ impl EventHub {
         let stream_id = StreamKind::Run.stream_id(run_id);
         match self.lookup(&stream_id, StreamKind::Run, false) {
             Lookup::Evicted => RunReplay {
+                first_retained_sequence: None,
                 run_id: run_id.to_owned(),
                 events: Vec::new(),
                 last_sequence: 0,
@@ -480,6 +492,7 @@ impl EventHub {
                 gap_detected: true,
             },
             Lookup::Missing => RunReplay {
+                first_retained_sequence: None,
                 run_id: run_id.to_owned(),
                 events: Vec::new(),
                 last_sequence: 0,
@@ -490,6 +503,7 @@ impl EventHub {
                 let stream = lock(&state);
                 if stream.removed {
                     return RunReplay {
+                        first_retained_sequence: None,
                         run_id: run_id.to_owned(),
                         events: Vec::new(),
                         last_sequence: 0,
@@ -498,6 +512,7 @@ impl EventHub {
                     };
                 }
                 RunReplay {
+                    first_retained_sequence: Some(stream.first_retained()),
                     run_id: run_id.to_owned(),
                     events: stream
                         .journal
@@ -915,6 +930,7 @@ mod tests {
         publish(&hub, "a", 5);
         let replay = hub.replay_run("a", 0);
         assert_eq!(replay.last_sequence, 6);
+        assert_eq!(hub.replay_run("a", 5).first_retained_sequence, Some(3));
         assert_eq!(
             replay.events.iter().map(|e| e.sequence).collect::<Vec<_>>(),
             vec![3, 4, 5, 6]
@@ -947,6 +963,7 @@ mod tests {
                 "runId": "r1",
                 "events": [{"eventId": published.event_id, "runId": "r1", "sequence": 1, "event": {"type": "lifecycle", "status": "completed", "message": ""}, "terminal": true}],
                 "lastSequence": 1,
+                "firstRetainedSequence": 1,
                 "terminal": true,
                 "gapDetected": false
             })

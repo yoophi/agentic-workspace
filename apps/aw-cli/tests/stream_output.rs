@@ -22,6 +22,7 @@ fn cursor(after: u64) -> StreamCursor {
 }
 fn event() -> EventEnvelope {
     EventEnvelope {
+        first_retained_sequence: None,
         event_id: "event1".into(),
         stream_id: cursor(0).stream_id,
         epoch: "e".into(),

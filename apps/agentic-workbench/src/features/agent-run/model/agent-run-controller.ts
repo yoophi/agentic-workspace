@@ -55,19 +55,21 @@ function applyOne(
 ): AgentRunControllerState {
   if (event.sequence <= state.lastSequence) return state;
   const skipped = event.sequence > state.lastSequence + 1;
+  const floor = event.firstRetainedSequence ?? 1;
+  const historyFrom = Math.max(state.historyFrom, skipped ? event.sequence : 0, floor > 1 ? floor : 0);
   const hydrationStatus: RuntimeHydrationStatus =
     state.hydrationStatus === "runtimeLost"
       ? "runtimeLost"
-      : skipped || state.hydrationStatus === "gap"
+      : historyFrom > 0 || state.hydrationStatus === "gap"
         ? "gap"
         : "ready";
   return {
     ...state,
     lastSequence: event.sequence,
-    historyFrom: skipped ? event.sequence : state.historyFrom,
+    historyFrom,
     terminal: event.terminal,
     hydrationStatus,
-    events: [...(skipped ? [] : state.events), event],
+    events: [...(historyFrom > state.historyFrom ? state.events.filter(record => record.sequence >= historyFrom) : state.events), event],
   };
 }
 
@@ -100,13 +102,15 @@ export function applyRuntimeSnapshot(
     const events = snapshot.events
       .filter((event) => event.sequence > state.lastSequence)
       .sort((left, right) => left.sequence - right.sequence);
+    const floor = snapshot.firstRetainedSequence ?? (snapshot.gapDetected ? snapshot.events[0]?.sequence : 1) ?? 1;
+    const historyFrom = Math.max(state.historyFrom, floor > 1 ? floor : 0);
     next = {
       ...state,
       lastSequence: Math.max(state.lastSequence, snapshot.lastSequence),
       terminal: snapshot.terminal,
-      historyFrom: snapshot.gapDetected ? events[0]?.sequence ?? state.historyFrom : state.historyFrom,
-      hydrationStatus: snapshot.gapDetected || state.historyFrom > 0 ? "gap" : "ready",
-      events: [...(snapshot.gapDetected && events.length ? [] : state.events), ...events],
+      historyFrom,
+      hydrationStatus: snapshot.gapDetected || historyFrom > 0 ? "gap" : "ready",
+      events: [...state.events.filter(record => record.sequence >= historyFrom), ...events],
     };
   } else if (isHydrating(state)) {
     next = { ...state, hydrationStatus: "ready" };

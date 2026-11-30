@@ -8896,6 +8896,14 @@
           "body"
         ],
         "properties": {
+          "firstRetainedSequence": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 0
+          },
           "eventId": {
             "type": "string"
           },
@@ -11686,6 +11694,14 @@
           "gapDetected"
         ],
         "properties": {
+          "firstRetainedSequence": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 0
+          },
           "runId": {
             "type": "string"
           },

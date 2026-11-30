@@ -54,6 +54,20 @@ describe("agent run controller", () => {
     ]);
   });
 
+  it("projects continuously received events from the same frontier as a late snapshot", () => {
+    const records = Array.from({ length: 515 }, (_, index) => ({
+      runId: "r", sequence: index + 1, terminal: false, event: { type: "agentMessage", text: String(index + 1) },
+      firstRetainedSequence: Math.max(1, index - 510),
+    }));
+    const empty = createAgentRunControllerState("r");
+    const live = records.reduce(applyLiveRuntimeEvent, { ...empty, hydrationStatus: "ready" as const } as typeof empty);
+    const late = applyRuntimeSnapshot(empty, {
+      runId: "r", lastSequence: 515, firstRetainedSequence: 4, events: records.slice(3), terminal: false, gapDetected: true,
+    });
+    expect(live.historyFrom).toBe(4);
+    expect(live).toEqual(late);
+  });
+
   it("keeps one controller for the same child run", () => {
     const registry = new AgentRunControllerRegistry();
     const background = registry.getOrCreate("child-1", "run-1");

@@ -198,6 +198,8 @@ pub struct RunReplayInput {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct RunReplayDto {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub first_retained_sequence: Option<u64>,
     pub run_id: String,
     pub events: Vec<RunReplayEventDto>,
     pub last_sequence: u64,

@@ -57,12 +57,15 @@ export function AgentRunRuntimeHost({
         // 039: 서버가 부여한 순번(live·replay 동일). 더 이상 추정하지 않는다.
         sequence: envelope.sequence,
         eventId: envelope.eventId,
+        firstRetainedSequence: envelope.firstRetainedSequence,
         event: envelope.event,
         terminal:
           event.type === "error" ||
           (event.type === "lifecycle" &&
             ["completed", "cancelled"].includes(event.status ?? "")),
       });
+    }, (runId) => {
+      registry.get(runId)?.applySnapshot({ runId, gapDetected: true, terminal: true, events: [], lastSequence: 0 });
     });
     const runs = nodes.flatMap((node) =>
       node.kind === "child" && node.currentRunId

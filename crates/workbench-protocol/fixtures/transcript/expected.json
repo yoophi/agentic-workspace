@@ -1,0 +1,62 @@
+[
+  [
+    "user",
+    "같은 질문",
+    null,
+    null
+  ],
+  [
+    "agent",
+    "답변",
+    null,
+    null
+  ],
+  [
+    "thought",
+    "확인 중",
+    null,
+    null
+  ],
+  [
+    "tool",
+    "Read",
+    "a",
+    "completed"
+  ],
+  [
+    "agent",
+    "앞",
+    null,
+    null
+  ],
+  [
+    "agent",
+    "뒤",
+    null,
+    null
+  ],
+  [
+    "permission",
+    "파일 읽기",
+    null,
+    "allow"
+  ],
+  [
+    "user",
+    "같은 질문",
+    null,
+    null
+  ],
+  [
+    "tool",
+    "Build",
+    "b",
+    "ended_without_result"
+  ],
+  [
+    "lifecycle",
+    "done",
+    null,
+    "completed"
+  ]
+]

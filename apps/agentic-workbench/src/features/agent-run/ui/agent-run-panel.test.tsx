@@ -1629,10 +1629,12 @@ it("holds the scroll position while reading and restores following with the late
   expect(scroller.scrollTop).toBe(1000);
 });
 
-it("limits tool location rows to three with an overflow count", async () => {
+it("shows tool output and settlement alongside the first three locations", async () => {
   const panel = await renderAgentRunPanel({ panelId: "paths", workingDirectory: "/repo", timelineItems: [
-    toTimelineItem("r", { type: "tool", title: "Edit files", status: "completed", locations: ["one", "two", "three", "four", "five"] })
+    toTimelineItem("r", { type: "tool", title: "Edit files", status: "ended_without_result", output: "first line\nsecond line", locations: ["one", "two", "three", "four", "five"] })
   ] });
   await waitForAgentRunPanel(() => panel.container.textContent?.includes("외 2개") === true);
   expect(panel.container.textContent).not.toContain("four");
+  expect(panel.container.textContent).toContain("first line\nsecond line");
+  expect(panel.container.textContent).toContain("Ended without result");
 });

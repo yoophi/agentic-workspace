@@ -1,10 +1,8 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
   appendOneTimelineItem,
-  appendSessionLifecycleStatusMessage,
-  createSessionIdleLifecycleStatusMessage,
-  createSessionStartLifecycleStatusMessage,
   formatAvailableCommandsSummary,
   formatSessionFreshnessLabel,
   isSessionInfoUpdateEvent,
@@ -12,6 +10,7 @@ import {
   readAgentThreadStatus,
   readSessionInfoUpdateMetadata,
   toTimelineItem,
+  type TimelineRunEvent,
 } from "@/entities/agent-run/model/format";
 import type { TimelineItem } from "@/entities/agent-run/model/types";
 
@@ -208,83 +207,6 @@ describe("run event formatting", () => {
         ],
       }),
     ).toBe("2 commands available");
-  });
-
-  it("creates concise session lifecycle status messages with stable dedupe keys", () => {
-    expect(createSessionStartLifecycleStatusMessage("run-1")).toEqual({
-      status: "sessionCreated",
-      label: "Session started",
-      description: "Agent session started.",
-      tone: "info",
-      dedupeKey: "run-1:sessionCreated",
-    });
-    expect(
-      createSessionIdleLifecycleStatusMessage({
-        runId: "run-1",
-        previousStatus: { type: "active" },
-        nextStatus: { type: "idle" },
-      }),
-    ).toEqual({
-      status: "sessionIdle",
-      label: "Agent idle",
-      description: "Ready for the next prompt.",
-      tone: "info",
-      dedupeKey: "run-1:sessionIdle",
-    });
-  });
-
-  it("does not create idle lifecycle messages for repeated or malformed statuses", () => {
-    expect(
-      createSessionIdleLifecycleStatusMessage({
-        runId: "run-1",
-        previousStatus: { type: "idle" },
-        nextStatus: { type: "idle" },
-      }),
-    ).toBeNull();
-    expect(
-      createSessionIdleLifecycleStatusMessage({
-        runId: "run-1",
-        previousStatus: { type: "active" },
-        nextStatus: { type: "unknown" },
-      }),
-    ).toBeNull();
-    expect(
-      createSessionIdleLifecycleStatusMessage({
-        runId: "run-1",
-        previousStatus: { type: "unknown" },
-        nextStatus: null,
-      }),
-    ).toBeNull();
-  });
-
-  it("appends session lifecycle status messages as deduped lifecycle lines", () => {
-    const started = createSessionStartLifecycleStatusMessage("run-1");
-    const idle = createSessionIdleLifecycleStatusMessage({
-      runId: "run-1",
-      previousStatus: { type: "active" },
-      nextStatus: { type: "idle" },
-    });
-
-    const items = [
-      started,
-      started,
-      idle,
-      idle,
-    ].reduce(
-      (currentItems, message) =>
-        appendSessionLifecycleStatusMessage(currentItems, "run-1", message),
-      [] as TimelineItem[],
-    );
-
-    expect(items).toHaveLength(1);
-    expect(items[0]).toMatchObject({
-      group: "lifecycle",
-      title: "Agent run",
-      tone: "info",
-    });
-    expect(items[0].body).toBe(
-      "sessionCreated: Agent session started.\nsessionIdle: Ready for the next prompt.",
-    );
   });
 
   it("keeps non-command raw events as timeline content", () => {
@@ -658,4 +580,43 @@ it("keeps the journal event identity when a later chunk extends a message", () =
   const second = toTimelineItem("r", { type: "agentMessage", text: " two" }, "event-two");
   const items = appendOneTimelineItem([first], second);
   expect(items.map(({ id, body }) => [id, body])).toEqual([["event-one", "one two"]]);
+});
+
+describe("shared run transcript", () => {
+  const fixtures = new URL("../../../../../../crates/workbench-protocol/fixtures/transcript/", import.meta.url);
+  it("reduces the journal into the same ordered rows as aw-tui", () => {
+    const events: Array<{ runId: string; eventId: string; event: TimelineRunEvent }> =
+      JSON.parse(readFileSync(new URL("events.json", fixtures), "utf8"));
+    const expected = JSON.parse(readFileSync(new URL("expected.json", fixtures), "utf8"));
+    const rows = events.reduce<TimelineItem[]>((items, { runId, eventId, event }) =>
+      appendOneTimelineItem(items, toTimelineItem(runId, event, eventId)), []);
+    expect(rows.map(({ event, body, title }) => {
+      switch (event.type) {
+        case "userMessage": return ["user", body, null, null];
+        case "agentMessage": return ["agent", body, null, null];
+        case "thought": return ["thought", body, null, null];
+        case "tool": return ["tool", title, event.toolCallId ?? null, event.status];
+        case "permission": return ["permission", event.title, null, event.selected ?? null];
+        case "lifecycle": return ["lifecycle", body, null, event.status];
+        default: throw new Error(`Unexpected row ${event.type}`);
+      }
+    })).toEqual(expected);
+  });
+
+  it("retains command, output and paths across partial tool updates and errors", () => {
+    const command = { type: "tool", title: "Run pwd", toolCallId: "cmd", status: "running", output: "/work", locations: ["src"] } as const;
+    const update = { ...command, title: "id=cmd", status: "pending", locations: [], output: undefined };
+    const items = appendOneTimelineItem([toTimelineItem("r", { ...command, locations: [...command.locations] })], toTimelineItem("r", update));
+    expect(items[0]).toMatchObject({ title: "Run pwd", body: "Run pwd\n/work\npath: src", event: { status: "running", output: "/work" } });
+    const ended = appendOneTimelineItem(items, toTimelineItem("r", { type: "error", message: "disconnected" }));
+    expect(ended[0].event).toMatchObject({ status: "ended_without_result", output: "/work" });
+  });
+
+  it("interrupts streamed text when an earlier permission is answered", () => {
+    const permission = { type: "permission" as const, permissionId: "p", title: "Test", options: [], requiresResponse: true };
+    const events: TimelineRunEvent[] = [permission, { type: "thought", text: "before" },
+      { ...permission, requiresResponse: false, selected: "allow" }, { type: "thought", text: "after" }];
+    const items = events.reduce<TimelineItem[]>((current, event) => appendOneTimelineItem(current, toTimelineItem("r", event)), []);
+    expect(items.map(item => item.body)).toEqual(["Test\nselected: allow", "before", "after"]);
+  });
 });

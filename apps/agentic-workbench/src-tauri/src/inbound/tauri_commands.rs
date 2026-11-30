@@ -413,6 +413,7 @@ pub async fn replay_orchestration_runtime_events(
     input: ReplayRuntimeEventsInput,
 ) -> Result<RunReplay, String> {
     let missing = RunReplay {
+        first_retained_sequence: None,
         run_id: input.run_id.clone(),
         events: Vec::new(),
         last_sequence: 0,

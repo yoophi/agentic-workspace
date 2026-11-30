@@ -16,9 +16,23 @@ struct Entry {
     speaker: Option<&'static str>,
     source: String,
     output: bool,
+    activity: Option<Activity>,
     tool_output: Option<String>,
     tool: Option<(Option<String>, String)>,
     rendered: Option<(u16, Vec<Line<'static>>)>,
+}
+
+#[derive(Clone)]
+enum Activity {
+    Lifecycle {
+        status: &'static str,
+    },
+    Permission {
+        id: Option<String>,
+        pending: bool,
+        decision: Option<String>,
+        input: Option<serde_json::Value>,
+    },
 }
 
 /// Agents sometimes wrap their entire formatted reply in a Markdown code fence.
@@ -97,6 +111,7 @@ impl Transcript {
         }
     }
 
+    #[cfg(test)]
     pub fn line(&mut self, source: &str) {
         self.push(None, source.to_owned());
     }
@@ -121,6 +136,64 @@ impl Transcript {
             }
         }
         self.push(Some(speaker), text);
+    }
+
+    pub fn lifecycle(
+        &mut self,
+        status: workbench_protocol::events::run::LifecycleStatusDto,
+        message: &str,
+    ) {
+        use workbench_protocol::events::run::LifecycleStatusDto::*;
+        let status = match status {
+            Started => "started",
+            Initialized => "initialized",
+            SessionCreated => "sessionCreated",
+            PromptSent => "promptSent",
+            PromptCompleted => "promptCompleted",
+            SteerPending => "steerPending",
+            SteerAccepted => "steerAccepted",
+            SteerRejected => "steerRejected",
+            Cancelled => "cancelled",
+            Completed => "completed",
+        };
+        let entry = self.push(None, message.to_owned());
+        entry.activity = Some(Activity::Lifecycle { status });
+    }
+
+    /// Update the original request in place, including when another client answered.
+    /// A delayed pending notification for an already answered request must not reopen it.
+    pub fn permission(
+        &mut self,
+        id: Option<String>,
+        title: &str,
+        pending: bool,
+        decision: Option<String>,
+        input: Option<serde_json::Value>,
+    ) -> bool {
+        let previous = id.as_ref().and_then(|key| {
+            self.entries.iter().rposition(|entry|
+            matches!(&entry.activity, Some(Activity::Permission { id: Some(id), .. }) if id == key))
+        });
+        let entry = match previous {
+            Some(index) => &mut self.entries[index],
+            None => self.push(None, title.to_owned()),
+        };
+        if pending
+            && matches!(
+                entry.activity,
+                Some(Activity::Permission { pending: false, .. })
+            )
+        {
+            return false;
+        }
+        entry.source = title.to_owned();
+        entry.activity = Some(Activity::Permission {
+            id,
+            pending,
+            decision,
+            input,
+        });
+        true
     }
 
     pub fn tool(
@@ -195,15 +268,19 @@ impl Transcript {
         }
     }
 
-    fn push(&mut self, speaker: Option<&'static str>, source: String) {
+    fn push(&mut self, speaker: Option<&'static str>, source: String) -> &mut Entry {
         self.entries.push_back(Entry {
             speaker,
             source,
             output: false,
+            activity: None,
             tool_output: None,
             tool: None,
             rendered: None,
         });
+        self.entries
+            .back_mut()
+            .expect("just pushed a transcript entry")
     }
 
     /// The replay starts at a new retained boundary. Discard the disconnected prefix
@@ -279,6 +356,38 @@ impl Transcript {
                             lines.push(hint(hidden, "lines"));
                         }
                     }
+                } else if let Some(activity) = &entry.activity {
+                    let label = match activity {
+                        Activity::Lifecycle { status } => format!("Run · {status}"),
+                        Activity::Permission {
+                            pending, decision, ..
+                        } => format!(
+                            "Permission · {}",
+                            if *pending {
+                                "pending"
+                            } else {
+                                decision.as_deref().unwrap_or("resolved")
+                            }
+                        ),
+                    };
+                    lines.push(Line::styled(label, Style::new().fg(Color::Yellow)));
+                    lines.extend(
+                        entry
+                            .source
+                            .lines()
+                            .map(|line| Line::from(crate::view::display(line))),
+                    );
+                    if let Activity::Permission {
+                        input: Some(input), ..
+                    } = activity
+                    {
+                        lines.extend(
+                            input
+                                .to_string()
+                                .lines()
+                                .map(|line| Line::from(line.to_owned())),
+                        );
+                    }
                 } else if entry.output {
                     let mut parts = entry.source.lines();
                     let label = parts.next().unwrap_or_default();
@@ -349,6 +458,55 @@ impl Transcript {
 mod tests {
     use super::*;
     use ratatui::style::Modifier;
+
+    #[test]
+    fn shared_journal_fixture_produces_the_canonical_conversation() {
+        let events = serde_json::from_str(include_str!(
+            "../../../crates/workbench-protocol/fixtures/transcript/events.json"
+        ))
+        .unwrap();
+        let history = crate::chat::tests::replay_history(events);
+        let actual: Vec<_> = history
+            .entries
+            .iter()
+            .map(|entry| {
+                let (role, id, status) = if let Some((id, status)) = &entry.tool {
+                    ("tool", id.as_deref(), Some(status.as_str()))
+                } else {
+                    match &entry.activity {
+                        Some(Activity::Permission {
+                            decision, pending, ..
+                        }) => (
+                            "permission",
+                            None,
+                            if *pending {
+                                Some("pending")
+                            } else {
+                                decision.as_deref()
+                            },
+                        ),
+                        Some(Activity::Lifecycle { status }) => ("lifecycle", None, Some(*status)),
+                        None => (
+                            match entry.speaker {
+                                Some("Agent") => "agent",
+                                Some("You") => "user",
+                                Some("Thought") => "thought",
+                                other => panic!("unexpected transcript entry: {other:?}"),
+                            },
+                            None,
+                            None,
+                        ),
+                    }
+                };
+                serde_json::json!([role, entry.source, id, status])
+            })
+            .collect();
+        let expected: Vec<serde_json::Value> = serde_json::from_str(include_str!(
+            "../../../crates/workbench-protocol/fixtures/transcript/expected.json"
+        ))
+        .unwrap();
+        assert_eq!(actual, expected);
+    }
 
     #[test]
     fn gap_keeps_one_marker_above_only_the_retained_suffix() {
