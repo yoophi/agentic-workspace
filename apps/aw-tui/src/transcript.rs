@@ -1,5 +1,6 @@
 use std::collections::VecDeque;
 
+use ratatui::style::{Color, Style};
 use ratatui::text::{Line, Span, Text};
 
 #[derive(Default)]
@@ -12,6 +13,8 @@ pub struct Transcript {
 struct Entry {
     speaker: Option<&'static str>,
     source: String,
+    output: bool,
+    tool: Option<(Option<String>, String)>,
     rendered: Option<(u16, Vec<Line<'static>>)>,
 }
 
@@ -56,6 +59,13 @@ fn markdown_body(source: &str) -> &str {
 }
 
 impl Transcript {
+    pub fn output(&mut self, label: &str, text: &str) {
+        self.push(None, format!("{label}\n{text}"));
+        if let Some(entry) = self.entries.back_mut() {
+            entry.output = true;
+        }
+    }
+
     pub fn line(&mut self, source: &str) {
         self.push(None, source.to_owned());
     }
@@ -84,11 +94,67 @@ impl Transcript {
         self.push(Some(speaker), text);
     }
 
+    pub fn tool(&mut self, id: Option<String>, title: &str, status: &str, paths: &[String]) {
+        let previous = id.as_ref().and_then(|id| {
+            self.entries.iter().rposition(|entry| {
+                entry.tool.as_ref().and_then(|(key, _)| key.as_ref()) == Some(id)
+            })
+        });
+        let title = crate::view::display(title);
+        let prior = previous.map(|i| &self.entries[i]);
+        let (old_title, old_paths) = prior
+            .map(|e| e.source.split_once('\n').unwrap_or((&e.source, "")))
+            .unwrap_or(("Tool call", ""));
+        let title = if title.is_empty()
+            || (previous.is_some() && title.strip_prefix("id=") == id.as_deref())
+        {
+            old_title
+        } else {
+            &title
+        };
+        let mut source = title.to_owned();
+        if paths.is_empty() {
+            if !old_paths.is_empty() {
+                source.push('\n');
+                source.push_str(old_paths);
+            }
+        } else {
+            for path in paths.iter().take(3) {
+                source.push_str("\n  ");
+                source.push_str(&crate::view::display(path));
+            }
+            if paths.len() > 3 {
+                source.push_str(&format!("\n  … {} more", paths.len() - 3));
+            }
+        }
+        let status = if status.is_empty() {
+            prior
+                .and_then(|e| e.tool.as_ref())
+                .map_or("running", |(_, s)| s)
+        } else {
+            status
+        }
+        .to_owned();
+        if let Some(i) = previous {
+            self.bytes = self.bytes - self.entries[i].source.len() + source.len();
+            self.entries[i].source = source;
+            self.entries[i].tool = Some((id, status));
+            self.trim();
+        } else {
+            self.push(None, source);
+            if let Some(last) = self.entries.back_mut() {
+                last.tool = Some((id, status));
+            }
+        }
+    }
+
     fn push(&mut self, speaker: Option<&'static str>, source: String) {
         self.bytes += source.len() + 1;
         self.entries.push_back(Entry {
             speaker,
             source,
+            output: false,
+            tool: None,
             rendered: None,
         });
         self.trim();
@@ -123,7 +189,39 @@ impl Transcript {
             lines.push(Line::from("[Older output trimmed]"));
         }
         for entry in &mut self.entries {
-            if entry.speaker == Some("Agent") {
+            if let Some((_, status)) = &entry.tool {
+                let (badge, color) = match status.as_str() {
+                    "completed" => ("✓ Done".to_owned(), Color::Green),
+                    "failed" => ("× Failed".to_owned(), Color::Red),
+                    "pending" => ("○ Pending".to_owned(), Color::Yellow),
+                    "in_progress" | "inProgress" | "running" => {
+                        ("● Running".to_owned(), Color::Cyan)
+                    }
+                    other => (crate::view::display(other), Color::Gray),
+                };
+                let mut content = entry.source.lines();
+                lines.push(Line::from(vec![
+                    Span::styled(badge, Style::new().fg(color)),
+                    Span::raw(" · "),
+                    Span::raw(content.next().unwrap_or("Tool call")),
+                ]));
+                lines.extend(content.map(|s| Line::styled(s, Style::new().fg(Color::Gray))));
+            } else if entry.output {
+                let mut parts = entry.source.lines();
+                let label = parts.next().unwrap_or_default();
+                let color = if label == "Error" {
+                    Color::Red
+                } else {
+                    Color::Yellow
+                };
+                lines.push(Line::styled(label, Style::new().fg(color).bold()));
+                lines.extend(parts.map(|s| {
+                    Line::from(vec![
+                        Span::styled("│ ", Style::new().fg(Color::DarkGray)),
+                        Span::raw(s),
+                    ])
+                }));
+            } else if entry.speaker == Some("Agent") {
                 if entry.rendered.as_ref().is_none_or(|(w, _)| *w != width) {
                     let options = tui_markdown::Options::default().table_width(width.max(1));
                     let parsed =
@@ -142,7 +240,7 @@ impl Transcript {
                         .collect();
                     entry.rendered = Some((width, rendered));
                 }
-                lines.push(Line::from("Agent:"));
+                lines.push(Line::styled("Agent:", Style::new().fg(Color::Cyan).bold()));
                 if let Some((_, cached)) = &entry.rendered {
                     for line in cached {
                         let spans = line
@@ -171,6 +269,24 @@ impl Transcript {
 mod tests {
     use super::*;
     use ratatui::style::Modifier;
+
+    #[test]
+    fn tracks_interleaved_tool_updates_and_preserves_acp_output_lines() {
+        let mut history = Transcript::default();
+        history.tool(
+            Some("read1".into()),
+            "Read manifest",
+            "pending",
+            &["Cargo.toml".into()],
+        );
+        history.line("You: hi");
+        history.tool(Some("read1".into()), "id=read1", "completed", &[]);
+        history.output("Terminal · output", "first\nsecond");
+        let text = history.render(60).to_string();
+        assert_eq!(text.matches("Read manifest").count(), 1);
+        assert!(text.contains("✓ Done · Read manifest\n  Cargo.toml"));
+        assert!(text.contains("Terminal · output\n│ first\n│ second"));
+    }
 
     #[test]
     fn keeps_embedded_examples_and_other_code_literal() {

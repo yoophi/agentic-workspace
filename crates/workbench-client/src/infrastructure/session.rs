@@ -11,7 +11,8 @@ use std::{path::Path, sync::Arc};
 use workbench_protocol::{
     operations::{
         agent::{AgentDescriptorDto, ProviderSessionDto},
-        bench::BenchOpenOutput,
+        bench::{BenchOpenOutput, BenchSummaryDto},
+        project::ProjectDto,
         run::{AgentRunDto, RunReplayDto},
     },
     CallRequest, IdempotencyKey, OperationId,
@@ -24,6 +25,12 @@ pub struct SessionClient(Arc<LocatedEndpoint>);
 pub struct RunAddress {
     pub bench_id: String,
     pub run_id: String,
+}
+
+#[derive(Default)]
+pub struct ModelSelection {
+    pub model: Option<String>,
+    pub effort: Option<String>,
 }
 
 pub enum SessionStart<'a> {
@@ -66,6 +73,47 @@ impl SessionClient {
         .await
     }
 
+    pub async fn bench_for_directory(&self, cwd: &str) -> Result<String, ClientError> {
+        let benches: Vec<BenchSummaryDto> = self
+            .request(CallRequest::query(OperationId::BenchList, json!({})))
+            .await?;
+        let owner = workbench_protocol::AuthenticatedPrincipal::owner().subject;
+        if let Some(bench) = benches.into_iter().find(|b| {
+            b.owner == owner.as_str() && Path::new(&b.working_directory) == Path::new(cwd)
+        }) {
+            return Ok(bench.bench_id);
+        }
+        self.open_bench(cwd, IdempotencyKey::random()).await
+    }
+
+    async fn open_bench(&self, cwd: &str, key: IdempotencyKey) -> Result<String, ClientError> {
+        Ok(self
+            .request::<BenchOpenOutput>(command(
+                OperationId::BenchOpen,
+                json!({"workingDirectory":cwd}),
+                key,
+            ))
+            .await?
+            .bench_id)
+    }
+
+    pub async fn projects(&self) -> Result<Vec<ProjectDto>, ClientError> {
+        self.request(CallRequest::query(OperationId::ProjectList, json!({})))
+            .await
+    }
+
+    pub async fn register_project(
+        &self,
+        name: &str,
+        directory: &str,
+    ) -> Result<ProjectDto, ClientError> {
+        self.request(CallRequest::command(
+            OperationId::ProjectCreate,
+            json!({"name": name, "workingDirectory":directory}),
+        ))
+        .await
+    }
+
     pub async fn agents(&self) -> Result<Vec<AgentDescriptorDto>, ClientError> {
         self.request(CallRequest::query(OperationId::AgentList, json!({})))
             .await
@@ -76,13 +124,14 @@ impl SessionClient {
         cwd: &str,
         bench: Option<String>,
         start: SessionStart<'_>,
+        selection: &ModelSelection,
         bench_key: IdempotencyKey,
         start_key: IdempotencyKey,
     ) -> Result<RunAddress, ClientError> {
         if cwd.trim().is_empty() {
             return Err(ClientError::InvalidInput);
         }
-        let request = match start {
+        let mut request = match start {
             SessionStart::Fresh(agent) if !agent.trim().is_empty() => json!({
                 "agentId": agent, "cwd": cwd, "goal": "New session", "resumePolicy": "fresh"
             }),
@@ -98,17 +147,15 @@ impl SessionClient {
             }
             _ => return Err(ClientError::InvalidInput),
         };
+        if let Some(model) = &selection.model {
+            request["modelId"] = json!(model);
+        }
+        if let Some(effort) = &selection.effort {
+            request["effortId"] = json!(effort);
+        }
         let bench_id = match bench {
             Some(id) => id,
-            None => {
-                self.request::<BenchOpenOutput>(command(
-                    OperationId::BenchOpen,
-                    json!({"workingDirectory":cwd}),
-                    bench_key,
-                ))
-                .await?
-                .bench_id
-            }
+            None => self.open_bench(cwd, bench_key).await?,
         };
         let input = json!({"benchId": bench_id, "request": request});
         let run: AgentRunDto = self

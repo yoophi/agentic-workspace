@@ -13,7 +13,7 @@ use ratatui::{
 use tokio::task::JoinSet;
 pub use workbench_client::infrastructure::session::RunAddress;
 use workbench_client::{
-    infrastructure::session::{SessionClient, SessionStart},
+    infrastructure::session::{ModelSelection, SessionClient, SessionStart},
     ports::ClientError,
 };
 use workbench_protocol::{
@@ -114,7 +114,7 @@ impl Chat {
 
     pub async fn into_open_run(mut self) -> std::io::Result<Option<(SessionClient, RunAddress)>> {
         // A create request can already be applied when the user quits the picker.
-        if self.picker.is_some() && self.writing {
+        if self.run.is_none() && self.writing {
             while let Some(update) = self.jobs.join_next().await {
                 if let Update::Started(result) = update.map_err(std::io::Error::other)? {
                     self.run = Some(result.map_err(|e| std::io::Error::other(message(e)))?);
@@ -126,6 +126,38 @@ impl Chat {
             .run
             .filter(|_| !self.terminal)
             .map(|run| (self.client, run)))
+    }
+
+    pub fn direct(
+        client: SessionClient,
+        cwd: String,
+        bench: String,
+        agent: String,
+        saved: Option<ProviderSessionDto>,
+        model: ModelSelection,
+    ) -> Self {
+        let mut chat = Self::new(client.clone());
+        chat.provider = Some(agent.clone());
+        chat.writing = true;
+        chat.status = format!("Opening {agent} in {}", display(&cwd));
+        chat.jobs.spawn(async move {
+            let start = saved
+                .as_ref()
+                .map_or(SessionStart::Fresh(&agent), SessionStart::Resume);
+            Update::Started(
+                client
+                    .start(
+                        &cwd,
+                        Some(bench),
+                        start,
+                        &model,
+                        IdempotencyKey::random(),
+                        IdempotencyKey::random(),
+                    )
+                    .await,
+            )
+        });
+        chat
     }
 
     pub fn attach(client: SessionClient, run: RunAddress) -> Self {
@@ -322,6 +354,15 @@ impl Chat {
         self.speaker = Some(speaker);
     }
 
+    fn output(&mut self, label: &str, message: &str) {
+        let clean: String = message
+            .chars()
+            .filter(|c| !c.is_control() || matches!(c, '\n' | '\t'))
+            .collect();
+        self.speaker = None;
+        self.history.output(label, &clean);
+    }
+
     fn apply(&mut self, replay: RunReplayDto) {
         if self
             .run
@@ -355,7 +396,7 @@ impl Chat {
                     }
                 }
                 RunEventDto::Error { message } => {
-                    self.line(&format!("Error: {}", display(&message)));
+                    self.output("Error", &message);
                     if let Some(hint) = auth_recovery(&message, self.provider.as_deref()) {
                         self.line(hint);
                     }
@@ -392,8 +433,37 @@ impl Chat {
                         self.choosing = false;
                     }
                 }
-                RunEventDto::Tool { title, status, .. } => {
-                    self.line(&format!("Tool: {} ({})", display(&title), display(&status)))
+                RunEventDto::Tool {
+                    tool_call_id,
+                    title,
+                    status,
+                    locations,
+                    file_changes,
+                } => {
+                    self.speaker = None;
+                    let mut paths = locations;
+                    for change in file_changes {
+                        if !paths.contains(&change.path) {
+                            paths.push(change.path);
+                        }
+                    }
+                    self.history.tool(tool_call_id, &title, &status, &paths);
+                }
+                RunEventDto::Terminal {
+                    operation, message, ..
+                } => {
+                    self.output(&format!("Terminal · {}", display(&operation)), &message);
+                }
+                RunEventDto::Diagnostic { message } => self.output("ACP diagnostic", &message),
+                RunEventDto::Plan { entries } if !entries.is_empty() => {
+                    let steps = entries
+                        .iter()
+                        .map(|step| {
+                            format!("[{}] {}", display(&step.status), display(&step.content))
+                        })
+                        .collect::<Vec<_>>()
+                        .join("\n");
+                    self.output("Plan", &steps);
                 }
                 _ => {}
             }
@@ -421,7 +491,7 @@ impl Chat {
     /// Returns true when Escape closes the screen.
     pub fn key(&mut self, key: KeyEvent) -> bool {
         if key.code == KeyCode::Esc {
-            if self.picker.is_some() && self.writing {
+            if self.run.is_none() && self.writing {
                 return false;
             }
             if self.choosing {
@@ -475,7 +545,16 @@ impl Chat {
                                 .as_ref()
                                 .map_or(SessionStart::Fresh(&agent), SessionStart::Resume);
                             Update::Started(
-                                client.start(&cwd, bench, start, bench_key, start_key).await,
+                                client
+                                    .start(
+                                        &cwd,
+                                        bench,
+                                        start,
+                                        &ModelSelection::default(),
+                                        bench_key,
+                                        start_key,
+                                    )
+                                    .await,
                             )
                         });
                     }
@@ -633,7 +712,7 @@ impl Chat {
                 input,
             );
         } else {
-            draw_tail(frame, input, " Prompt ".into(), self.draft.as_str(), 0);
+            crate::prompt::draw(frame, input, &self.draft, !self.terminal);
         }
         frame.render_widget(
             Paragraph::new(format!(

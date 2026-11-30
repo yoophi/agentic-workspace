@@ -39,6 +39,15 @@ async fn initial_error(error: CliError) -> u8 {
     }
 }
 async fn async_main() -> u8 {
+    if std::env::args_os().nth(1).is_some_and(|arg| arg == "--acp") {
+        return match aw_tui::launch(std::env::args_os().skip(1)).await {
+            Ok(()) => 0,
+            Err(error) => {
+                eprintln!("aw: {error}");
+                1
+            }
+        };
+    }
     let args = std::env::args_os()
         .skip(1)
         .map(|arg| arg.into_string().map_err(|_| CliError::usage()))

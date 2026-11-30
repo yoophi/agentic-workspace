@@ -26,7 +26,7 @@ def exercise(root):
     command = shlex.join([sys.executable, str(agent), "--echo", "--log", str(log),
                           "--log-session", "--load-session", session_id])
     fresh_log = root / "codex.log"
-    fresh_command = shlex.join([sys.executable, str(agent), "--echo", "--log", str(fresh_log), "--log-session"])
+    fresh_command = shlex.join([sys.executable, str(agent), "--echo", "--log", str(fresh_log), "--log-session", "--test-model"])
     catalog.write_text(json.dumps([dict(id="claude-code", label="Test agent", command=command),
                                    dict(id="codex", label="Test Codex", command=fresh_command)]))
     env = {**os.environ, "HOME": str(home), "ACP_AGENT_CATALOG_PATH": str(catalog),
@@ -166,6 +166,54 @@ def exercise(root):
             assert lines.count(f"loaded {session_id}") == 1
             assert "session/new" not in lines
             assert sum(line.startswith("prompt-text:") for line in lines) == 3
+
+            # Both checkouts register one project, while sessions run in the selected worktree.
+            primary = root / "primary repository"
+            linked = root / "linked checkout"
+            subprocess.run(["git", "init", "-q", primary], check=True)
+            subprocess.run(["git", "-C", primary, "-c", "user.name=AW test",
+                            "-c", "user.email=test@example.invalid", "commit", "-qm", "initial",
+                            "--allow-empty"], check=True)
+            subprocess.run(["git", "-C", primary, "worktree", "add", "-q", "--detach", linked], check=True)
+            subdir = linked / "subdirectory"
+            subdir.mkdir()
+            native = {**record, "cwd": str(linked), "id": session_id}
+            (sessions / "linked.jsonl").write_text(json.dumps(native) + "\n")
+
+            def query(operation):
+                return json.loads(subprocess.check_output(
+                    [binaries / "aw", "call", operation, "--descriptor", descriptor,
+                     "--input", "-"], input="{}", text=True))["data"]
+
+            for index, flags in enumerate([[], ["--new"], ["--resume"]]):
+                target = f"direct-{index}"
+                call = shlex.join([str(binaries / "aw"), "--acp", "claude-code", "--descriptor",
+                                   str(descriptor), *flags, str(subdir)])
+                before = log.read_text().splitlines()
+                subprocess.run([*tmux, "new-session", "-d", "-s", target, "-x", "110", "-y", "28",
+                                call + "; echo TUI_EXIT=$?; sleep 10"], check=True)
+                expect("Ready")
+                after = log.read_text().splitlines()[len(before):]
+                assert ("session/new" in after) == (flags != ["--resume"]), after
+                assert (f"loaded {session_id}" in after) == (flags == ["--resume"]), after
+                projects = query("project.list")
+                assert sum(p["workingDirectory"] == str(primary) for p in projects) == 1
+                assert all(p["workingDirectory"] != str(linked) for p in projects)
+                assert any(b["workingDirectory"] == str(linked) and b["runs"] for b in query("bench.list"))
+                keys("C-c")
+                expect("TUI_EXIT=0")
+                assert not active_runs()
+            target = "direct-model"
+            call = shlex.join([str(binaries / "aw"), "--acp", "codex", "--model", "gpt-6.2-sol/medium",
+                               "--descriptor", str(descriptor), "."])
+            subprocess.run([*tmux, "new-session", "-d", "-s", target, "-c", str(subdir),
+                            "-x", "110", "-y", "28", call + "; echo TUI_EXIT=$?; sleep 10"], check=True)
+            expect("Ready")
+            applied = fresh_log.read_text().splitlines()
+            assert "config:model=gpt-6.2-sol" in applied and "config:reasoning_effort=medium" in applied
+            assert sum(b["workingDirectory"] == str(linked) for b in query("bench.list")) == 1
+            keys("C-c")
+            expect("TUI_EXIT=0")
         finally:
             subprocess.run([*tmux, "kill-server"], stderr=subprocess.DEVNULL)
             server.terminate()

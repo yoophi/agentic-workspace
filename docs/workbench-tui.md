@@ -20,6 +20,23 @@ echo "$AW_DATA_DIR"
 cargo run -p agentic-workbench-server -- serve --data-dir "$AW_DATA_DIR"
 ```
 
+## 현재 저장소에서 바로 실행
+
+실행 중인 AW 서버에 연결해 에이전트 선택 화면을 건너뛰고 대화 화면을 연다. `aw`가 PATH에 설치되어 있으면 다음과 같이 실행한다.
+
+```sh
+aw --acp codex --model gpt-6.2-sol/medium .
+aw --acp codex --new .
+aw --acp codex --resume .
+```
+
+저장소 소스에서 같은 명령을 실행하려면 `cargo run --locked -p aw-cli -- --acp codex --model gpt-6.2-sol/medium .`을 사용한다. 경로를 생략하면 현재 디렉터리다.
+
+- 기본값과 `--new`는 새 세션을 만든다. `--resume`은 해당 에이전트와 현재 체크아웃에 저장된 가장 최근 세션을 재개한다. 재개할 기록이 없으면 경로와 함께 오류를 표시한다.
+- Git 하위 디렉터리에서 실행해도 현재 worktree의 루트가 세션 작업 경로가 된다. 프로젝트 목록에는 기본 체크아웃을 등록하며, 이미 등록되어 있으면 재사용한다. Git 저장소 밖에서는 지정한 디렉터리를 프로젝트와 세션 경로로 사용한다.
+- 예시의 모델은 `gpt-6.2-sol`, 추론 강도는 `medium`이다. 모델 ID 자체에 슬래시가 있으면 카탈로그의 정확한 ID를 우선한다. `--model MODEL --effort LEVEL`로 분리해서 지정할 수도 있다. 실제 적용 가능한 설정은 에이전트에 따라 다르다.
+- 서버는 `--descriptor`, `AW_SERVER_DESCRIPTOR`, 데스크톱 앱의 기본 데이터 경로 순서로 찾는다. macOS 기본 파일은 `~/Library/Application Support/com.yoophi.agentic-workbench/workbench/server/server.json`이다.
+
 ## 새 세션 만들기
 
 Projects에서 프로젝트를 열거나 Benches에서 작업대를 선택한 뒤 `n`을 누른다. AW 서버에 등록된 에이전트 목록에서 `↑` / `↓`로 Codex 등 원하는 에이전트를 고르고 `Enter`를 누른다. 해당 작업 경로에 새 세션이 열리고 `Ready`가 표시되면 첫 프롬프트를 보낼 수 있다. 선택 화면에서 `Esc`를 누르면 생성 전에 돌아간다.

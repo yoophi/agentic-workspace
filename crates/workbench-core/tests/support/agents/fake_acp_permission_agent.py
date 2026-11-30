@@ -137,9 +137,19 @@ for line in sys.stdin:
             log("session/new")
         if "--session-gate" in sys.argv:
             wait_for_gate(sys.argv[sys.argv.index("--session-gate") + 1])
-        respond(message["id"], {"sessionId": "fake-session"})
+        result = {"sessionId": "fake-session"}
+        if "--test-model" in sys.argv:
+            result["configOptions"] = [
+                {"id": "model", "options": [{"value": "gpt-6.2-sol"}]},
+                {"id": "reasoning_effort", "options": [{"value": "medium"}]},
+            ]
+        respond(message["id"], result)
         if "--close-stdout-after-session" in sys.argv:
             os.close(sys.stdout.fileno())
+    elif method == "session/set_config_option" and "--test-model" in sys.argv:
+        params = message["params"]
+        log(f"config:{params['configId']}={params['value']}")
+        respond(message["id"], {})
     elif method == "session/prompt":
         pending_prompt = message["id"]
         log(f"prompt:{pending_prompt}")

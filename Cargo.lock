@@ -356,6 +356,7 @@ name = "aw-cli"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "aw-tui",
  "bytes",
  "futures-util",
  "hmac",
@@ -379,12 +380,15 @@ name = "aw-tui"
 version = "0.1.0"
 dependencies = [
  "crossterm",
+ "dirs",
  "futures-util",
  "ratatui",
  "serde",
  "serde_json",
  "tokio",
  "tui-markdown",
+ "unicode-segmentation",
+ "unicode-width",
  "workbench-client",
  "workbench-protocol",
 ]

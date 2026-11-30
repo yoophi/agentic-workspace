@@ -9,6 +9,7 @@ name = "aw"
 path = "src/main.rs"
 
 [dependencies]
+aw-tui = { path = "../aw-tui" }
 async-trait = "0.1"
 futures-util = "0.3"
 libc = "0.2"
