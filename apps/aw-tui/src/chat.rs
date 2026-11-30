@@ -56,6 +56,12 @@ struct Permission {
     options: Vec<PermissionOptionDto>,
 }
 
+pub enum ChatAction {
+    Stay,
+    Back,
+    Exit,
+}
+
 pub struct Chat {
     client: SessionClient,
     jobs: JoinSet<Update>,
@@ -441,6 +447,7 @@ impl Chat {
                     status,
                     locations,
                     file_changes,
+                    output,
                 } => {
                     self.speaker = None;
                     let mut paths = locations;
@@ -449,7 +456,8 @@ impl Chat {
                             paths.push(change.path);
                         }
                     }
-                    self.history.tool(tool_call_id, &title, &status, &paths);
+                    self.history
+                        .tool(tool_call_id, &title, &status, &paths, output);
                 }
                 RunEventDto::Terminal {
                     operation, message, ..
@@ -473,6 +481,7 @@ impl Chat {
         self.sequence = self.sequence.max(replay.last_sequence);
         self.terminal = replay.terminal;
         if self.terminal {
+            self.history.end_run();
             self.status = "Session ended".into();
             self.permissions.clear();
             self.choosing = false;
@@ -485,17 +494,16 @@ impl Chat {
         }
     }
 
-    /// Returns true when Escape closes the screen.
-    pub fn key(&mut self, key: KeyEvent) -> bool {
+    pub fn key(&mut self, key: KeyEvent) -> ChatAction {
         if key.code == KeyCode::Esc {
             if self.run.is_none() && self.writing {
-                return false;
+                return ChatAction::Stay;
             }
             if self.choosing {
                 self.choosing = false;
-                return false;
+                return ChatAction::Stay;
             }
-            return true;
+            return ChatAction::Back;
         }
         if let Some(picker) = &mut self.picker {
             if let Some(index) = picker.state.selected() {
@@ -558,10 +566,10 @@ impl Chat {
                     _ => {}
                 }
             }
-            return false;
+            return ChatAction::Stay;
         }
         let Some(run) = self.run.clone() else {
-            return false;
+            return ChatAction::Stay;
         };
         if self.choosing {
             if let KeyCode::Char(c) = key.code {
@@ -579,10 +587,15 @@ impl Chat {
                     });
                 }
             }
-            return false;
+            return ChatAction::Stay;
         }
         match key.code {
             KeyCode::F(2) if !self.permissions.is_empty() && !self.writing => self.choosing = true,
+            KeyCode::Tab
+                if key.modifiers.is_empty() && self.permissions.is_empty() && !self.terminal =>
+            {
+                self.draft.complete()
+            }
             KeyCode::PageUp => {
                 self.reading_history
                     .get_or_insert_with(|| self.history.clone());
@@ -610,6 +623,13 @@ impl Chat {
             }
             KeyCode::Enter if key.modifiers.contains(KeyModifiers::ALT) => self.paste("\n"),
             KeyCode::Enter
+                if key.modifiers.is_empty()
+                    && self.permissions.is_empty()
+                    && self.draft.text() == crate::prompt::EXIT_COMMAND =>
+            {
+                return ChatAction::Exit;
+            }
+            KeyCode::Enter
                 if !self.writing
                     && self.ready
                     && !self.terminal
@@ -621,7 +641,8 @@ impl Chat {
                 let key = match &self.last_submission {
                     Some((previous, key)) if previous == &text => key.clone(),
                     _ => {
-                        self.line(&format!("You: {text}"));
+                        self.history.chunk("You", &text, false);
+                        self.speaker = None;
                         IdempotencyKey::random()
                     }
                 };
@@ -645,10 +666,10 @@ impl Chat {
             }
             _ => {}
         }
-        false
+        ChatAction::Stay
     }
 
-    pub fn draw(&mut self, frame: &mut Frame, view: &crate::view::View) {
+    pub fn draw(&mut self, frame: &mut Frame, view: &crate::view::View, expanded_tools: bool) {
         let [body, footer] =
             Layout::vertical([Constraint::Min(1), Constraint::Length(2)]).areas(frame.area());
         if let Some(picker) = &mut self.picker {
@@ -700,22 +721,11 @@ impl Chat {
         }
         let [transcript, input] =
             Layout::vertical([Constraint::Min(1), Constraint::Length(5)]).areas(body);
-        let title = self
-            .run
-            .as_ref()
-            .map(|r| display(&r.run_id))
-            .unwrap_or_default();
-        let browsing = self.reading_history.is_some();
         let history = self.reading_history.as_mut().unwrap_or(&mut self.history);
         self.offset = draw_tail(
             frame,
             transcript,
-            if browsing {
-                format!(" Session {title} · reading history (Ctrl+End for latest) ")
-            } else {
-                format!(" Session {title} ")
-            },
-            history.render(transcript.width.saturating_sub(2)),
+            history.render(transcript.width, expanded_tools),
             self.offset,
         );
         if self.offset == 0 {
@@ -744,8 +754,14 @@ impl Chat {
         }
         frame.render_widget(
             Paragraph::new(format!(
-                "{}\nEnter send   Alt+Enter newline   PgUp/PgDn scroll   Esc back",
-                self.read_error.as_deref().unwrap_or(&self.status)
+                "{}{}\n^T {} tools   Enter send   Alt+Enter newline   PgUp/PgDn scroll   Esc back",
+                self.read_error.as_deref().unwrap_or(&self.status),
+                if self.reading_history.is_some() {
+                    " · reading history (Ctrl+End for latest)"
+                } else {
+                    ""
+                },
+                if expanded_tools { "collapse" } else { "expand" }
             )),
             footer,
         );
@@ -803,32 +819,65 @@ fn auth_recovery(message: &str, provider: Option<&str>) -> Option<&'static str> 
     })
 }
 
-fn draw_tail<'a>(
-    frame: &mut Frame,
-    area: Rect,
-    title: String,
-    text: impl Into<ratatui::text::Text<'a>>,
-    offset: usize,
-) -> usize {
-    let block = Block::bordered().title(title);
-    let inner = block.inner(area);
-    let paragraph = Paragraph::new(text).wrap(Wrap { trim: false });
-    let bottom = paragraph
-        .line_count(inner.width)
-        .saturating_sub(inner.height as usize);
+fn draw_tail(frame: &mut Frame, area: Rect, text: ratatui::text::Text<'_>, offset: usize) -> usize {
+    if area.is_empty() {
+        return 0;
+    }
+    let mut rows = Vec::with_capacity(text.lines.len());
+    let mut height = 0;
+    for line in text.lines {
+        let style = line.style;
+        let paragraph = Paragraph::new(line).style(style).wrap(Wrap { trim: false });
+        let count = paragraph.line_count(area.width);
+        rows.push((height, count, paragraph));
+        height += count;
+    }
+    let bottom = height.saturating_sub(usize::from(area.height));
     let offset = offset.min(bottom);
-    frame.render_widget(
-        paragraph
-            .scroll(((bottom - offset).min(u16::MAX as usize) as u16, 0))
-            .block(block),
-        area,
-    );
+    let top = bottom - offset;
+    let end = top + usize::from(area.height);
+    for (start, count, paragraph) in rows {
+        let first = start.max(top);
+        let last = (start + count).min(end);
+        if first < last {
+            let rect = Rect::new(
+                area.x,
+                area.y + (first - top) as u16,
+                area.width,
+                (last - first) as u16,
+            );
+            frame.render_widget(paragraph.scroll(((first - start) as u16, 0)), rect);
+        }
+    }
     offset
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn paints_complete_prompt_rows_and_renders_reply_at_left_edge() {
+        use ratatui::{backend::TestBackend, style::Color, Terminal};
+
+        let mut history = crate::transcript::Transcript::default();
+        history.chunk("You", "one two\n\nthree", false);
+        history.chunk("Agent", "**reply**", false);
+        let mut terminal = Terminal::new(TestBackend::new(9, 4)).unwrap();
+        terminal
+            .draw(|frame| {
+                let area = frame.area();
+                draw_tail(frame, area, history.render(area.width, false), 0);
+            })
+            .unwrap();
+        let buffer = terminal.backend().buffer();
+        // The first prompt row has scrolled off the top.
+        for y in 0..3 {
+            assert_eq!(buffer[(8, y)].bg, Color::Indexed(236));
+        }
+        assert_eq!(buffer[(0, 3)].symbol(), "r");
+        assert_eq!(buffer[(8, 3)].bg, Color::Reset);
+    }
 
     #[test]
     fn expired_session_shows_provider_recovery() {

@@ -76,6 +76,16 @@ def wait_for_gate(path):
         time.sleep(0.02)
 
 
+def tool_event(prompt_id, update_type, status):
+    send({"jsonrpc": "2.0", "method": "session/update", "params": {
+        "sessionId": "fake-session", "update": {
+            "sessionUpdate": update_type, "toolCallId": f"tool-{prompt_id}", "status": status,
+            **({"content": [{"type": "content", "content": {"type": "text", "text": "line-one\nline-two\nline-three\nline-four\nline-five"}}]} if status == "completed" else {}),
+            **({"title": "Read manifest"} if status == "in_progress" else {}),
+        },
+    }})
+
+
 def finish(prompt_id, stop_reason, reason=None):
     global pending_prompt
     log(f"{stop_reason}:{prompt_id}" if reason is None else f"cancelled:{prompt_id}:{reason}")
@@ -171,6 +181,9 @@ for line in sys.stdin:
                     "update": {"sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": f"echo:{text}"}},
                 },
             })
+        if "--tool-events" in sys.argv and text == "hold permission":
+            tool_event(pending_prompt, "tool_call", "pending")
+            tool_event(pending_prompt, "tool_call_update", "in_progress")
         ask_permission(pending_prompt)
     elif method == "$/cancel_request":
         if pending_prompt is not None and message.get("params", {}).get("requestId") == pending_prompt:
@@ -182,6 +195,8 @@ for line in sys.stdin:
         if "error" in message:
             finish(prompt_id, "cancelled", "permission-error")
         elif granted(message):
+            if "--tool-events" in sys.argv and prompt_texts.get(prompt_id) == "hold permission":
+                tool_event(prompt_id, "tool_call_update", "completed")
             if END_TURN_GATE:
                 wait_for_gate(END_TURN_GATE)
                 if AFTER_GATE_CHUNK:

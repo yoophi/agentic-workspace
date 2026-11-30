@@ -3128,6 +3128,7 @@ export interface components {
             status: string;
             title: string;
             locations: string[];
+            output?: string | null;
             fileChanges?: components["schemas"]["ToolFileChangeDto"][];
             /** @enum {string} */
             type: "tool";

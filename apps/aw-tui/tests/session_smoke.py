@@ -24,7 +24,7 @@ def exercise(root):
     log = root / "agent.log"
     catalog = root / "catalog.json"
     command = shlex.join([sys.executable, str(agent), "--echo", "--log", str(log),
-                          "--log-session", "--load-session", session_id])
+                          "--log-session", "--tool-events", "--load-session", session_id])
     fresh_log = root / "codex.log"
     gate = root / "stream-gate"
     gate.write_text("initial")
@@ -96,6 +96,7 @@ def exercise(root):
             expect("You: **first question**")
             keys("-l", "hold permission")
             keys("Enter")
+            expect("● Running · Read manifest")
             expect("F2 to choose")
             keys("Escape")
             expect("s saved sessions")
@@ -113,6 +114,13 @@ def exercise(root):
             expect("press option number")
             keys("1")
             expect("Ready")
+            screen = expect("✓ Ran · Read manifest")
+            assert screen.count("Read manifest") == 1
+            assert "line-four" not in expect("+ 2 lines (^T to expand)")
+            keys("C-t")
+            expect("line-five")
+            keys("C-t")
+            expect("+ 2 lines (^T to expand)")
             turn("second question")
             keys("Escape")
             expect("open run")
@@ -233,8 +241,14 @@ def exercise(root):
             assert before == after
             keys("C-End")
             expect("after-gate:new-output-during-scroll")
-            keys("C-c")
+            keys("-l", "/ex")
+            expect("Tab → /exit")
+            keys("Tab")
+            assert "Tab → /exit" not in expect("│/exit")
+            keys("Enter")
             expect("TUI_EXIT=0")
+            assert not active_runs()
+            assert not any(line.endswith(':"/exit"') for line in fresh_log.read_text().splitlines())
         finally:
             subprocess.run([*tmux, "kill-server"], stderr=subprocess.DEVNULL)
             server.terminate()
