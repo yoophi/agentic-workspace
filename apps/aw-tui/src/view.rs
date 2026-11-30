@@ -121,6 +121,15 @@ impl View {
         self.snapshot = snapshot;
     }
 
+    pub fn live_benches(
+        &self,
+        client: &SessionClient,
+    ) -> Option<&[workbench_protocol::operations::bench::BenchSummaryDto]> {
+        let endpoint = self.snapshot.endpoint.as_ref()?;
+        (self.error.is_none() && client.same_server(&SessionClient::new(endpoint.clone())))
+            .then_some(&self.snapshot.benches)
+    }
+
     pub fn open_project(&mut self) {
         if self.tab == 0 && self.project.is_none() {
             if let Some(project) = self.pages[0]
@@ -319,6 +328,8 @@ mod tests {
                         .map(|id| BenchRunDto {
                             run_id: id.to_string(),
                             state: "busy".into(),
+                            agent_id: None,
+                            provider_session_id: None,
                         })
                         .collect(),
                 }],

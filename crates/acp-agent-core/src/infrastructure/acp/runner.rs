@@ -589,6 +589,10 @@ pub struct AcpSession {
 }
 
 impl AcpSession {
+    pub fn agent_id(&self) -> &str {
+        &self.session_record.agent_id
+    }
+
     pub async fn session_id(&self) -> String {
         self.session_id.lock().await.clone()
     }

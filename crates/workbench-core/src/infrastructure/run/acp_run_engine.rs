@@ -368,6 +368,11 @@ impl RunEngine for AcpRunEngine {
         self.registry.active_owner_of(run_id).await
     }
 
+    async fn provider_session(&self, run_id: &str) -> Option<(String, String)> {
+        let session = self.registry.active_session(run_id).await?;
+        Some((session.agent_id().to_owned(), session.session_id().await))
+    }
+
     async fn cancel_runs_owned_by(&self, owner: &str) -> Vec<String> {
         self.registry.cancel_runs_owned_by(owner).await
     }

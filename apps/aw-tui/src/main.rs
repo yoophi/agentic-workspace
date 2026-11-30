@@ -1,6 +1,7 @@
 mod chat;
 mod data;
 mod project;
+mod transcript;
 mod view;
 
 use std::{
@@ -11,10 +12,11 @@ use std::{
 };
 
 use crossterm::event::{Event, EventStream, KeyCode, KeyEventKind, KeyModifiers};
-use futures_util::StreamExt;
+use futures_util::{stream, StreamExt};
 use ratatui::DefaultTerminal;
 use tokio::time::{interval, MissedTickBehavior};
 use view::View;
+use workbench_client::infrastructure::session::{RunAddress, SessionClient};
 
 const USAGE: &str = "Usage: aw-tui --descriptor <server.json>";
 
@@ -42,8 +44,72 @@ async fn main() -> io::Result<()> {
 }
 
 async fn run(terminal: &mut DefaultTerminal, descriptor: &Path) -> io::Result<()> {
+    let mut sessions = OpenSessions::default();
+    let result = interact(terminal, descriptor, &mut sessions).await;
+    let cleanup = sessions.shutdown().await;
+    match (result, cleanup) {
+        (Err(ui), Err(close)) => Err(io::Error::other(format!("{ui}; {close}"))),
+        (ui, close) => ui.and(close),
+    }
+}
+
+#[derive(Default)]
+struct OpenSessions {
+    active: Option<chat::Chat>,
+    opened: Vec<(SessionClient, RunAddress)>,
+}
+
+impl OpenSessions {
+    async fn leave_chat(&mut self) -> io::Result<()> {
+        if let Some(chat) = self.active.take() {
+            if let Some((client, run)) = chat.into_open_run().await? {
+                if !self
+                    .opened
+                    .iter()
+                    .any(|(c, r)| r == &run && c.same_server(&client))
+                {
+                    self.opened.push((client, run));
+                }
+            }
+        }
+        Ok(())
+    }
+
+    async fn shutdown(mut self) -> io::Result<()> {
+        let mut errors = Vec::new();
+        if let Err(error) = self.leave_chat().await {
+            errors.push(error.to_string());
+        }
+        let mut closes = stream::iter(self.opened)
+            .map(|(client, run)| async move {
+                client
+                    .cancel(&run)
+                    .await
+                    .map_err(|e| format!("{}: {e}", run.run_id))
+            })
+            .buffer_unordered(4);
+        while let Some(result) = closes.next().await {
+            if let Err(error) = result {
+                errors.push(error);
+            }
+        }
+        if errors.is_empty() {
+            Ok(())
+        } else {
+            Err(io::Error::other(format!(
+                "Session cleanup failed: {}",
+                errors.join(", ")
+            )))
+        }
+    }
+}
+
+async fn interact(
+    terminal: &mut DefaultTerminal,
+    descriptor: &Path,
+    sessions: &mut OpenSessions,
+) -> io::Result<()> {
     crossterm::execute!(io::stdout(), crossterm::event::EnableBracketedPaste)?;
-    let mut chat: Option<chat::Chat> = None;
     let mut tick = interval(Duration::from_millis(100));
     tick.set_missed_tick_behavior(MissedTickBehavior::Skip);
     let mut view = View::default();
@@ -56,18 +122,22 @@ async fn run(terminal: &mut DefaultTerminal, descriptor: &Path) -> io::Result<()
     #[cfg(unix)]
     let mut terminate = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;
     #[cfg(unix)]
-    let shutdown = terminate.recv();
+    let mut hangup = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::hangup())?;
+    #[cfg(unix)]
+    let shutdown = async {
+        tokio::select! { _ = terminate.recv() => (), _ = hangup.recv() => () }
+    };
     #[cfg(not(unix))]
     let shutdown = std::future::pending::<()>();
     tokio::pin!(shutdown);
     loop {
-        terminal.draw(|frame| match &mut chat {
-            Some(screen) => screen.draw(frame),
+        terminal.draw(|frame| match &mut sessions.active {
+            Some(screen) => screen.draw(frame, &view),
             None => view.draw(frame, pending.is_some()),
         })?;
         tokio::select! {
-            _ = tick.tick(), if chat.is_some() => {
-                if let Some(screen) = &mut chat {
+            _ = tick.tick(), if sessions.active.is_some() => {
+                if let Some(screen) = &mut sessions.active {
                     screen.tick();
                 }
             }
@@ -84,11 +154,11 @@ async fn run(terminal: &mut DefaultTerminal, descriptor: &Path) -> io::Result<()
                 Some(Event::Key(key)) if key.kind == KeyEventKind::Press
                     && key.code == KeyCode::Char('c') && key.modifiers.contains(KeyModifiers::CONTROL) => break,
                 Some(Event::Paste(text)) => {
-                    if let Some(screen) = &mut chat { screen.paste(&text); }
+                    if let Some(screen) = &mut sessions.active { screen.paste(&text); }
                 }
-                Some(Event::Key(key)) if key.kind == KeyEventKind::Press && chat.is_some() => {
-                    if chat.as_mut().is_some_and(|screen| screen.key(key)) {
-                        chat = None;
+                Some(Event::Key(key)) if key.kind == KeyEventKind::Press && sessions.active.is_some() => {
+                    if sessions.active.as_mut().is_some_and(|screen| screen.key(key)) {
+                        sessions.leave_chat().await?;
                         refresh.reset_immediately();
                     }
                 },
@@ -96,11 +166,11 @@ async fn run(terminal: &mut DefaultTerminal, descriptor: &Path) -> io::Result<()
                     KeyCode::Esc if view.back() => {},
                     KeyCode::Char('q') | KeyCode::Esc => break,
                     KeyCode::Enter | KeyCode::Char('o') => {
-                        chat = view.selected_chat().or_else(|| view.session_picker(chat::Chat::saved));
-                        if chat.is_none() { view.open_project(); }
+                        sessions.active = view.selected_chat().or_else(|| view.session_picker(chat::Chat::saved));
+                        if sessions.active.is_none() { view.open_project(); }
                     }
-                    KeyCode::Char('n') => chat = view.session_picker(chat::Chat::fresh),
-                    KeyCode::Char('s') => chat = view.session_picker(chat::Chat::saved),
+                    KeyCode::Char('n') => sessions.active = view.session_picker(chat::Chat::fresh),
+                    KeyCode::Char('s') => sessions.active = view.session_picker(chat::Chat::saved),
                     KeyCode::Tab => view.switch(1),
                     KeyCode::BackTab => view.switch(-1),
                     KeyCode::Down | KeyCode::Char('j') => view.move_by(1),

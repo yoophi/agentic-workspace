@@ -120,6 +120,18 @@ impl SessionClient {
         })
     }
 
+    pub fn same_server(&self, other: &Self) -> bool {
+        self.0.identity() == other.0.identity()
+    }
+
+    pub async fn cancel(&self, run: &RunAddress) -> Result<(), ClientError> {
+        self.request(CallRequest::command(
+            OperationId::RunCancel,
+            json!({"benchId":run.bench_id,"runId":run.run_id}),
+        ))
+        .await
+    }
+
     pub async fn replay(&self, run: &RunAddress, after: u64) -> Result<RunReplayDto, ClientError> {
         self.request(CallRequest::query(
             OperationId::RunReplay,

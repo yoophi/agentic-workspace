@@ -68,7 +68,7 @@ pub struct Chat {
     reading: bool,
     sequence: u64,
     next_read: Instant,
-    history: String,
+    history: crate::transcript::Transcript,
     speaker: Option<&'static str>,
     draft: String,
     last_submission: Option<(String, IdempotencyKey)>,
@@ -100,7 +100,7 @@ impl Chat {
             reading: false,
             sequence: 0,
             next_read: Instant::now(),
-            history: String::new(),
+            history: Default::default(),
             speaker: None,
             draft: String::new(),
             last_submission: None,
@@ -110,6 +110,22 @@ impl Chat {
             permissions: VecDeque::new(),
             choosing: false,
         }
+    }
+
+    pub async fn into_open_run(mut self) -> std::io::Result<Option<(SessionClient, RunAddress)>> {
+        // A create request can already be applied when the user quits the picker.
+        if self.picker.is_some() && self.writing {
+            while let Some(update) = self.jobs.join_next().await {
+                if let Update::Started(result) = update.map_err(std::io::Error::other)? {
+                    self.run = Some(result.map_err(|e| std::io::Error::other(message(e)))?);
+                    break;
+                }
+            }
+        }
+        Ok(self
+            .run
+            .filter(|_| !self.terminal)
+            .map(|run| (self.client, run)))
     }
 
     pub fn attach(client: SessionClient, run: RunAddress) -> Self {
@@ -296,20 +312,14 @@ impl Chat {
     }
 
     fn line(&mut self, line: &str) {
-        self.history.push('\n');
-        self.history.push_str(line);
+        self.history.line(line);
         self.speaker = None;
     }
 
     fn chunk(&mut self, speaker: &'static str, text: &str) {
-        if self.speaker != Some(speaker) {
-            self.line(&format!("{speaker}: "));
-            self.speaker = Some(speaker);
-        }
-        self.history.extend(
-            text.chars()
-                .filter(|c| !c.is_control() || *c == '\n' || *c == '\t'),
-        );
+        self.history
+            .chunk(speaker, text, self.speaker == Some(speaker));
+        self.speaker = Some(speaker);
     }
 
     fn apply(&mut self, replay: RunReplayDto) {
@@ -395,14 +405,6 @@ impl Chat {
             self.permissions.clear();
             self.choosing = false;
         }
-        if self.history.len() > 128 * 1024 {
-            let mut keep = self.history.len() - 96 * 1024;
-            while !self.history.is_char_boundary(keep) {
-                keep += 1;
-            }
-            self.history
-                .replace_range(..keep, "[Older output trimmed]\n");
-        }
     }
 
     pub fn paste(&mut self, text: &str) {
@@ -419,6 +421,9 @@ impl Chat {
     /// Returns true when Escape closes the screen.
     pub fn key(&mut self, key: KeyEvent) -> bool {
         if key.code == KeyCode::Esc {
+            if self.picker.is_some() && self.writing {
+                return false;
+            }
             if self.choosing {
                 self.choosing = false;
                 return false;
@@ -545,10 +550,11 @@ impl Chat {
         false
     }
 
-    pub fn draw(&mut self, frame: &mut Frame) {
+    pub fn draw(&mut self, frame: &mut Frame, view: &crate::view::View) {
         let [body, footer] =
             Layout::vertical([Constraint::Min(1), Constraint::Length(2)]).areas(frame.area());
         if let Some(picker) = &mut self.picker {
+            let benches = view.live_benches(&self.client);
             let (title, action, items): (_, _, Vec<ListItem>) = if let Some(agents) = &picker.agents
             {
                 (
@@ -570,7 +576,8 @@ impl Chat {
                         .iter()
                         .map(|s| {
                             ListItem::new(format!(
-                                "{} · {} · {}",
+                                "[{}] {} · {} · {}",
+                                saved_state(benches, &picker.cwd, &s.agent_id, &s.id),
                                 display(&s.agent_id),
                                 display(s.title.as_deref().unwrap_or(&s.id)),
                                 display(s.updated_at.as_deref().unwrap_or(""))
@@ -604,7 +611,7 @@ impl Chat {
             frame,
             transcript,
             format!(" Session {title} "),
-            &self.history,
+            self.history.render(transcript.width.saturating_sub(2)),
             self.offset,
         );
         if let Some(permission) = self.permissions.front() {
@@ -626,7 +633,7 @@ impl Chat {
                 input,
             );
         } else {
-            draw_tail(frame, input, " Prompt ".into(), &self.draft, 0);
+            draw_tail(frame, input, " Prompt ".into(), self.draft.as_str(), 0);
         }
         frame.render_widget(
             Paragraph::new(format!(
@@ -636,6 +643,45 @@ impl Chat {
             footer,
         );
     }
+}
+
+fn saved_state(
+    benches: Option<&[workbench_protocol::operations::bench::BenchSummaryDto]>,
+    cwd: &str,
+    agent: &str,
+    session: &str,
+) -> &'static str {
+    let Some(benches) = benches else {
+        return "unknown";
+    };
+    let mut state = "not running";
+    for run in benches
+        .iter()
+        .filter(|b| std::path::Path::new(&b.working_directory) == std::path::Path::new(cwd))
+        .flat_map(|b| &b.runs)
+    {
+        if run.agent_id.as_deref().is_some_and(|id| id != agent)
+            || run
+                .provider_session_id
+                .as_deref()
+                .is_some_and(|id| id != session)
+        {
+            continue;
+        }
+        if run.agent_id.is_none() || run.provider_session_id.is_none() {
+            if state == "not running" {
+                state = "unknown";
+            }
+        } else {
+            match run.state.as_str() {
+                "busy" => return "busy",
+                "idle" => state = "idle",
+                _ if state == "not running" => state = "unknown",
+                _ => {}
+            }
+        }
+    }
+    state
 }
 
 fn auth_recovery(message: &str, provider: Option<&str>) -> Option<&'static str> {
@@ -650,7 +696,13 @@ fn auth_recovery(message: &str, provider: Option<&str>) -> Option<&'static str> 
     })
 }
 
-fn draw_tail(frame: &mut Frame, area: Rect, title: String, text: &str, offset: usize) -> usize {
+fn draw_tail<'a>(
+    frame: &mut Frame,
+    area: Rect,
+    title: String,
+    text: impl Into<ratatui::text::Text<'a>>,
+    offset: usize,
+) -> usize {
     let block = Block::bordered().title(title);
     let inner = block.inner(area);
     let paragraph = Paragraph::new(text).wrap(Wrap { trim: false });

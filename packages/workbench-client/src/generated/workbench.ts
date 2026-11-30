@@ -348,6 +348,8 @@ export interface components {
             runId: string;
             /** @description `busy`(진행 중 turn·대기열·권한 대기) 또는 `idle`. */
             state: string;
+            agentId?: string | null;
+            providerSessionId?: string | null;
         };
         BenchSummaryDto: {
             benchId: string;

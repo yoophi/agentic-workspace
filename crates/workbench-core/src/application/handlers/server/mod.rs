@@ -101,7 +101,11 @@ async fn bench_runs(control: &ServerControl, bench_id: &str) -> Vec<BenchRunDto>
         } else {
             "idle"
         };
+        let (agent_id, provider_session_id) =
+            services.engine.provider_session(&run_id).await.unzip();
         runs.push(BenchRunDto {
+            agent_id,
+            provider_session_id,
             run_id,
             state: state.to_owned(),
         });
