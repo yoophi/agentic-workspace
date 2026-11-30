@@ -64,6 +64,7 @@ export function App() {
   const projectsQuery = useQuery({
     queryKey: projectQueryKeys.all,
     queryFn: listProjects,
+    refetchInterval: 5000,
   });
   const projects = projectsQuery.data ?? [];
   const {

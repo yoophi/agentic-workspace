@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import { toTimelineItem } from "@/entities/agent-run/model/format";
 import { act } from "react";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -90,6 +91,8 @@ beforeEach(() => {
   loadToolCommandCandidates = async () => toolCommandCandidateResponse;
   invokeMock.mockImplementation(async (command: string, args?: Record<string, unknown>) => {
     switch (command) {
+      case "window_worktree_benches":
+        return [];
       case "list_agents":
         return loadAgents();
       case "get_agent_run_settings":
@@ -1568,3 +1571,38 @@ function invocationsFor(command: string) {
     .filter(([calledCommand]) => calledCommand === command)
     .map(([, args]) => args);
 }
+
+it("opens the CLI run in its original bench and displays retained terminal output and gaps", async () => {
+  const fallback = invokeMock.getMockImplementation()!;
+  invokeMock.mockImplementation(async (command, args) => {
+    if (command === "window_worktree_benches") return [{ benchId: "cli", owner: "local:owner", runs: [{ runId: "r", agentId: "codex", state: "idle" }] }];
+    if (command === "window_cli_replay") return { events: [{ sequence: 7, event: { type: "terminal", operation: "output", message: "one\ntwo" } }], lastSequence: 7, gapDetected: true, terminal: false };
+    return fallback(command, args);
+  });
+  const panel = await renderAgentRunPanel({ panelId: "main-agent-run", workingDirectory: "/repo" });
+  await panel.clickButton("CLI 세션 열기 · codex · r · idle");
+  await waitForAgentRunPanel(() => document.body.textContent?.includes("one\ntwo") === true);
+  expect(document.body.textContent).toContain("terminal output");
+  expect(document.body.textContent).toContain("보관 기간이 지나");
+  expect(invokeMock).toHaveBeenCalledWith("window_cli_replay", { benchId: "cli", runId: "r", afterSequence: 0 });
+});
+
+it("holds the scroll position while reading and restores following with the latest button", async () => {
+  const panel = await renderAgentRunPanel({ panelId: "scroll", workingDirectory: "/repo" });
+  const log = panel.container.querySelector('[role="log"]')!;
+  const scroller = log.closest(".overflow-auto") as HTMLElement;
+  Object.defineProperties(scroller, { scrollHeight: { configurable: true, value: 1000 }, clientHeight: { configurable: true, value: 200 } });
+  await act(async () => { scroller.scrollTop = 200; scroller.dispatchEvent(new Event("scroll")); });
+  await panel.rerender({ timelineItems: [toTimelineItem("run", { type: "agentMessage", text: "new output" })] });
+  expect(scroller.scrollTop).toBe(200);
+  await act(async () => { panel.container.querySelector<HTMLButtonElement>('button[aria-label="최신으로"]')!.click(); });
+  expect(scroller.scrollTop).toBe(1000);
+});
+
+it("limits tool location rows to three with an overflow count", async () => {
+  const panel = await renderAgentRunPanel({ panelId: "paths", workingDirectory: "/repo", timelineItems: [
+    toTimelineItem("r", { type: "tool", title: "Edit files", status: "completed", locations: ["one", "two", "three", "four", "five"] })
+  ] });
+  await waitForAgentRunPanel(() => panel.container.textContent?.includes("외 2개") === true);
+  expect(panel.container.textContent).not.toContain("four");
+});

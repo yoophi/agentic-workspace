@@ -1404,6 +1404,123 @@ pub async fn get_workbench_connection(
         .connection_for(&origin, &label)
 }
 
+fn window_sessions(
+    app: &AppHandle,
+    window: &tauri::WebviewWindow,
+) -> Result<
+    (
+        String,
+        workbench_client::infrastructure::session::SessionClient,
+    ),
+    String,
+> {
+    use workbench_client::{
+        application::admission::CallerProfile,
+        infrastructure::{locator::read_descriptor, session::SessionClient},
+    };
+    let path =
+        window_manager::session_worktree_path(window.label()).ok_or("Worktree window required")?;
+    let descriptor = app
+        .path()
+        .app_data_dir()
+        .map_err(|e| e.to_string())?
+        .join("workbench/server/server.json");
+    let endpoint =
+        read_descriptor(&descriptor, CallerProfile::Owner).map_err(|e| format!("{e:?}"))?;
+    Ok((path, SessionClient::new(Arc::new(endpoint))))
+}
+
+#[tauri::command]
+pub async fn window_worktree_benches(
+    app: AppHandle,
+    window: tauri::WebviewWindow,
+) -> Result<Vec<workbench_protocol::operations::bench::BenchSummaryDto>, String> {
+    let (path, client) = window_sessions(&app, &window)?;
+    let benches = client.benches().await.map_err(|e| format!("{e:?}"))?;
+    Ok(benches
+        .into_iter()
+        .filter(|bench| {
+            std::path::Path::new(&bench.working_directory) == std::path::Path::new(&path)
+        })
+        .collect())
+}
+
+/// Only a CLI-owned bench at the path bound to this native window may be addressed.
+async fn cli_session(
+    app: &AppHandle,
+    window: &tauri::WebviewWindow,
+    bench_id: String,
+    run_id: String,
+) -> Result<
+    (
+        workbench_client::infrastructure::session::SessionClient,
+        workbench_client::infrastructure::session::RunAddress,
+    ),
+    String,
+> {
+    use workbench_client::infrastructure::session::RunAddress;
+    let (path, client) = window_sessions(app, window)?;
+    let benches = client.benches().await.map_err(|e| e.to_string())?;
+    let owner = workbench_protocol::AuthenticatedPrincipal::owner().subject;
+    if !benches.iter().any(|b| {
+        b.bench_id == bench_id
+            && b.owner == owner.as_str()
+            && std::path::Path::new(&b.working_directory) == std::path::Path::new(&path)
+    }) {
+        return Err("CLI worktree session is no longer available".into());
+    }
+    // The server also checks that run_id belongs to bench_id.
+    Ok((client, RunAddress { bench_id, run_id }))
+}
+
+#[tauri::command]
+pub async fn window_cli_replay(
+    app: AppHandle,
+    window: tauri::WebviewWindow,
+    bench_id: String,
+    run_id: String,
+    after_sequence: u64,
+) -> Result<workbench_protocol::operations::run::RunReplayDto, String> {
+    let (client, run) = cli_session(&app, &window, bench_id, run_id).await?;
+    client
+        .replay(&run, after_sequence)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn window_cli_prompt(
+    app: AppHandle,
+    window: tauri::WebviewWindow,
+    bench_id: String,
+    run_id: String,
+    prompt: String,
+    key: String,
+) -> Result<(), String> {
+    let (client, run) = cli_session(&app, &window, bench_id, run_id).await?;
+    let key = workbench_protocol::IdempotencyKey::new(key).map_err(|e| e.to_string())?;
+    client
+        .prompt(&run, &prompt, key)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn window_cli_permission(
+    app: AppHandle,
+    window: tauri::WebviewWindow,
+    bench_id: String,
+    run_id: String,
+    permission_id: String,
+    option_id: String,
+) -> Result<(), String> {
+    let (client, run) = cli_session(&app, &window, bench_id, run_id).await?;
+    client
+        .respond(&run, &permission_id, &option_id)
+        .await
+        .map_err(|e| e.to_string())
+}
+
 /// 044: 이 앱의 Workbench 모드(`external`·`embedded`). 화면이 부팅 실패 때 호환 경로로 갈지(embedded만) 정한다.
 #[tauri::command]
 pub fn get_workbench_mode(app: AppHandle) -> String {

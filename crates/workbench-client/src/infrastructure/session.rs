@@ -73,10 +73,13 @@ impl SessionClient {
         .await
     }
 
+    pub async fn benches(&self) -> Result<Vec<BenchSummaryDto>, ClientError> {
+        self.request(CallRequest::query(OperationId::BenchList, json!({})))
+            .await
+    }
+
     pub async fn bench_for_directory(&self, cwd: &str) -> Result<String, ClientError> {
-        let benches: Vec<BenchSummaryDto> = self
-            .request(CallRequest::query(OperationId::BenchList, json!({})))
-            .await?;
+        let benches = self.benches().await?;
         let owner = workbench_protocol::AuthenticatedPrincipal::owner().subject;
         if let Some(bench) = benches.into_iter().find(|b| {
             b.owner == owner.as_str() && Path::new(&b.working_directory) == Path::new(cwd)
