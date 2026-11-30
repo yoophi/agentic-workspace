@@ -7,7 +7,12 @@ use ratatui::{
 };
 use workbench_client::ports::ClientError;
 
-use crate::{data::Snapshot, project::ProjectScreen};
+use crate::{
+    chat::{Chat, RunAddress},
+    data::Snapshot,
+    project::ProjectScreen,
+};
+use workbench_client::infrastructure::session::SessionClient;
 
 #[derive(Default)]
 struct Entry {
@@ -116,6 +121,15 @@ impl View {
         self.snapshot = snapshot;
     }
 
+    pub fn live_benches(
+        &self,
+        client: &SessionClient,
+    ) -> Option<&[workbench_protocol::operations::bench::BenchSummaryDto]> {
+        let endpoint = self.snapshot.endpoint.as_ref()?;
+        (self.error.is_none() && client.same_server(&SessionClient::new(endpoint.clone())))
+            .then_some(&self.snapshot.benches)
+    }
+
     pub fn open_project(&mut self) {
         if self.tab == 0 && self.project.is_none() {
             if let Some(project) = self.pages[0]
@@ -128,6 +142,57 @@ impl View {
                 self.project = Some(screen);
             }
         }
+    }
+
+    pub fn selected_chat(&self) -> Option<Chat> {
+        let client = SessionClient::new(self.snapshot.endpoint.clone()?);
+        let address = if let Some(screen) = &self.project {
+            screen.selected_run()?
+        } else {
+            if self.tab != 2 {
+                return None;
+            }
+            let page = &self.pages[2];
+            let id = &page.rows.get(page.state.selected()?)?.id;
+            let bench = self
+                .snapshot
+                .benches
+                .iter()
+                .find(|b| b.runs.iter().any(|r| &r.run_id == id))?;
+            RunAddress {
+                bench_id: bench.bench_id.clone(),
+                run_id: id.clone(),
+            }
+        };
+        Some(Chat::attach(client, address))
+    }
+
+    pub fn session_picker(
+        &self,
+        open: fn(SessionClient, String, Option<String>) -> Chat,
+    ) -> Option<Chat> {
+        let (cwd, bench) = if let Some(project) = &self.project {
+            let project = self
+                .snapshot
+                .projects
+                .iter()
+                .find(|p| p.id == project.project_id)?;
+            let owner = workbench_protocol::AuthenticatedPrincipal::owner().subject;
+            let bench = self.snapshot.benches.iter().find(|b| {
+                b.working_directory == project.working_directory && b.owner == owner.as_str()
+            });
+            (&project.working_directory, bench)
+        } else if self.tab == 1 {
+            let bench = self.snapshot.benches.get(self.pages[1].state.selected()?)?;
+            (&bench.working_directory, Some(bench))
+        } else {
+            return None;
+        };
+        Some(open(
+            SessionClient::new(self.snapshot.endpoint.clone()?),
+            cwd.clone(),
+            bench.map(|b| b.bench_id.clone()),
+        ))
     }
 
     pub fn back(&mut self) -> bool {
@@ -177,11 +242,13 @@ impl View {
         };
         frame.render_widget(Paragraph::new(message), status);
         let help = if self.project.is_some() {
-            "Esc back   ↑/↓ select   r refresh   q quit"
+            "n new session   s saved sessions   Enter open run   ↑/↓ select   Esc back"
         } else if self.tab == 0 {
             "Enter/o open   Tab switch   ↑/↓ select   r refresh   q quit"
+        } else if self.tab == 2 {
+            "Enter/o open run   Tab switch   ↑/↓ select   q quit"
         } else {
-            "Tab switch   ↑/↓ select   r refresh   q quit"
+            "n new session   Enter/s saved sessions   Tab switch   ↑/↓ select   q quit"
         };
         frame.render_widget(Paragraph::new(help), keys);
     }
@@ -251,6 +318,7 @@ mod tests {
         fn snapshot(ids: &[&str]) -> Snapshot {
             Snapshot {
                 projects: vec![],
+                endpoint: None,
                 benches: vec![BenchSummaryDto {
                     bench_id: "bench".into(),
                     owner: "owner".into(),
@@ -260,6 +328,8 @@ mod tests {
                         .map(|id| BenchRunDto {
                             run_id: id.to_string(),
                             state: "busy".into(),
+                            agent_id: None,
+                            provider_session_id: None,
                         })
                         .collect(),
                 }],

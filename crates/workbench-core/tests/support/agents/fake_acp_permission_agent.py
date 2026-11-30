@@ -32,6 +32,7 @@ if "--pid-file" in sys.argv:
         handle.write(str(os.getpid()))
 # 043 앱 스모크: `--echo`면 받은 prompt 본문을 `echo:<본문>` agent 메시지로 먼저 돌려보낸다(앱이 그 출력을 받는지 확인).
 ECHO = "--echo" in sys.argv
+LOAD_SESSION = sys.argv[sys.argv.index("--load-session") + 1] if "--load-session" in sys.argv else None
 END_TURN_GATE = sys.argv[sys.argv.index("--end-turn-gate") + 1] if "--end-turn-gate" in sys.argv else None
 AFTER_GATE_CHUNK = "--after-gate-chunk" in sys.argv
 RPC_ERROR_TEXT = sys.argv[sys.argv.index("--rpc-error-text") + 1] if "--rpc-error-text" in sys.argv else None
@@ -121,10 +122,16 @@ for line in sys.stdin:
             log("initialize")
         respond(message["id"], {
             "protocolVersion": 1,
-            "agentCapabilities": {},
+            "agentCapabilities": {"loadSession": True} if LOAD_SESSION else {},
             "authMethods": [],
             "agentInfo": {"name": "fake-acp", "version": "0"},
         })
+    elif method == "session/load" and LOAD_SESSION:
+        if message["params"]["sessionId"] == LOAD_SESSION:
+            log(f"loaded {LOAD_SESSION}")
+            respond(message["id"], {})
+        else:
+            send({"jsonrpc": "2.0", "id": message["id"], "error": {"code": -32002, "message": "Unknown session"}})
     elif method == "session/new":
         if "--log-session" in sys.argv:
             log("session/new")

@@ -156,6 +156,11 @@ pub trait RunEngine: Send + Sync {
     /// 세션이 붙어 살아 있는 run의 소유자.
     async fn active_owner_of(&self, run_id: &str) -> Option<String>;
 
+    /// ACP provider and its native session ID, when available.
+    async fn provider_session(&self, _run_id: &str) -> Option<(String, String)> {
+        None
+    }
+
     /// 소유자의 run을 모두 취소하고 취소한 run id를 돌려준다.
     async fn cancel_runs_owned_by(&self, owner: &str) -> Vec<String>;
 }

@@ -7,9 +7,10 @@ description = "Interactive terminal client for Agentic Workbench"
 [dependencies]
 crossterm = { version = "0.29", features = ["event-stream"] }
 futures-util = "0.3"
-ratatui = { version = "0.30", default-features = false, features = ["crossterm_0_29"] }
+ratatui = { version = "0.30", default-features = false, features = ["crossterm_0_29", "unstable-rendered-line-info"] }
 serde = "1"
 serde_json = "1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "time"] }
+tui-markdown = { version = "0.3.13", default-features = false }
 workbench-client = { path = "../../crates/workbench-client" }
 workbench-protocol = { path = "../../crates/workbench-protocol" }

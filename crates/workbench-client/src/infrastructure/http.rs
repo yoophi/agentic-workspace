@@ -172,6 +172,36 @@ impl HttpConnection {
         self.driver = None;
         Ok(upgraded)
     }
+    pub(super) async fn send_call(
+        &mut self,
+        request: &CallRequest,
+    ) -> Result<CallReply, ClientError> {
+        if !self.usable {
+            return Err(ClientError::Unavailable);
+        }
+        let limits = self.limits.clone();
+        let mut flight = Flight {
+            connection: self,
+            resolved: false,
+        };
+        let result = timeout(limits.config().request_timeout, async {
+            let (status, value) = flight
+                .connection
+                .json_request(
+                    "/v1/calls",
+                    serde_json::to_value(request).map_err(|_| ClientError::Protocol)?,
+                    true,
+                )
+                .await?;
+            decode_reply(status, value, request)
+        })
+        .await
+        .unwrap_or(Err(ClientError::Deadline));
+        if result.is_ok() || matches!(result, Err(ClientError::Fault(_))) {
+            flight.resolved = true;
+        }
+        result
+    }
     pub(crate) async fn json_request(
         &mut self,
         path: &str,
@@ -297,31 +327,7 @@ impl CallTransport for HttpConnection {
     }
     async fn call(&mut self, request: &CallRequest) -> Result<CallReply, ClientError> {
         crate::application::call::validate_request(request)?;
-        if !self.usable {
-            return Err(ClientError::Unavailable);
-        }
-        let limits = self.limits.clone();
-        let mut flight = Flight {
-            connection: self,
-            resolved: false,
-        };
-        let result = timeout(limits.config().request_timeout, async {
-            let (status, value) = flight
-                .connection
-                .json_request(
-                    "/v1/calls",
-                    serde_json::to_value(request).map_err(|_| ClientError::Protocol)?,
-                    true,
-                )
-                .await?;
-            decode_reply(status, value, request)
-        })
-        .await
-        .unwrap_or(Err(ClientError::Deadline));
-        if result.is_ok() || matches!(result, Err(ClientError::Fault(_))) {
-            flight.resolved = true;
-        }
-        result
+        self.send_call(request).await
     }
     async fn close(&mut self) -> Result<(), ClientError> {
         self.usable = false;

@@ -4,7 +4,10 @@ use serde::de::DeserializeOwned;
 use workbench_client::{
     application::admission::{admit, CallerProfile},
     domain::limits::Limits,
-    infrastructure::{http::HttpConnection, locator::read_descriptor},
+    infrastructure::{
+        http::HttpConnection,
+        locator::{read_descriptor, LocatedEndpoint},
+    },
     ports::{CallTransport, ClientError},
 };
 use workbench_protocol::{
@@ -14,6 +17,7 @@ use workbench_protocol::{
 
 #[derive(Default)]
 pub struct Snapshot {
+    pub endpoint: Option<Arc<LocatedEndpoint>>,
     pub projects: Vec<ProjectDto>,
     pub benches: Vec<BenchSummaryDto>,
 }
@@ -32,9 +36,11 @@ async fn query<T: DeserializeOwned>(
 
 pub async fn load(descriptor: &Path) -> Result<Snapshot, ClientError> {
     let endpoint = read_descriptor(descriptor, CallerProfile::Owner)?;
-    let mut client = HttpConnection::connect(Arc::new(endpoint), Limits::default()).await?;
+    let endpoint = Arc::new(endpoint);
+    let mut client = HttpConnection::connect(endpoint.clone(), Limits::default()).await?;
     let result = async {
         Ok(Snapshot {
+            endpoint: Some(endpoint),
             projects: query(&mut client, OperationId::ProjectList).await?,
             benches: query(&mut client, OperationId::BenchList).await?,
         })

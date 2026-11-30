@@ -66,6 +66,10 @@ pub struct BenchRunDto {
     pub run_id: String,
     /// `busy`(진행 중 turn·대기열·권한 대기) 또는 `idle`.
     pub state: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub agent_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provider_session_id: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
