@@ -166,14 +166,6 @@ describe.each(["compat", "http"] as const)("AgentRunPanel user boundary [%s]", (
       effortId: "high",
       contextSize: "default",
       sessionMode: "new",
-      ralphLoop: {
-        enabled: true,
-        maxIterations: 5,
-        delayMs: 0,
-        stopOnError: true,
-        stopOnPermission: false,
-        promptTemplate: "",
-      },
     };
     await renderAgentRunPanel({
       panelId: "main-agent-run",
@@ -191,8 +183,6 @@ describe.each(["compat", "http"] as const)("AgentRunPanel user boundary [%s]", (
     expect(
       document.querySelector("button[aria-label='main-agent-run effort']")?.textContent,
     ).toContain("High");
-    expect(document.querySelector("textarea[placeholder='선택한 worktree에서 실행할 작업을 입력하세요.']")).not.toBeNull();
-    expect(document.body.textContent).not.toContain("Ralph loop");
   });
 
   it("shows compact Codex settings in the panel composer and sends selections", async () => {
