@@ -15,7 +15,6 @@ import {
   ArrowDownIcon,
   ArrowUpIcon,
   CheckCircleIcon,
-  ChevronDownIcon,
   ClockIcon,
   InfoIcon,
   Loader2Icon,
@@ -31,7 +30,6 @@ import {
 
 import {
   cancelAgentRun,
-  cancelCurrentPromptAndSendToRun,
   getAgentRunSettings,
   listenRunEvents,
   listAgents,
@@ -42,7 +40,6 @@ import {
   sendPromptToRun,
   setRunPermissionMode,
   startAgentRun,
-  steerPromptToRun,
 } from "@/entities/agent-run/api/agent-run-repository";
 import { discardAgentExchangeDelivery } from "@/entities/agent-run/api/agent-exchange-repository";
 import { unsettledCall } from "@/shared/api/transport";
@@ -106,34 +103,24 @@ import type {
 import {
   dequeueRunStartQueuedPrompt,
   appendQueuedPrompt,
-  appendPendingSteer,
   promptHistoryEntries,
-  buildSteerPrompt,
-  createSteerInput,
   createQueuedPrompt,
   createRunStartQueuedPrompt,
-  acceptPendingSteer,
   initialPromptHistoryState,
   isOverrideCommandFailure,
   isPromptHistoryNavigationBoundary,
   moveQueuedPrompt as reorderQueuedPrompt,
   navigatePromptHistory,
-  moveRejectedSteerToQueue,
   partitionReplayedRunEvents,
-  prepareQueuedPromptSteer,
-  rejectPendingSteer,
-  removeRejectedSteer,
-  retryRejectedSteer,
   resolveRequestAgentLaunch,
   resolveSelectedProfileId,
-  shouldAutoDispatchQueuedPromptWithSteers,
+  shouldAutoDispatchQueuedPrompt,
   updateQueuedPrompt,
 } from "@/features/agent-run/model/run-panel-state";
 import type {
   PromptHistoryDirection,
   QueuedPrompt,
   QueuedPromptSource,
-  SteerInput,
   UsageContext,
 } from "@/features/agent-run/model/run-panel-state";
 import {
@@ -163,12 +150,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { CircularLoader } from "@/components/ui/loader";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Message, MessageAvatar, MessageContent } from "@/components/ui/message";
 import {
   PromptInput,
@@ -410,23 +391,13 @@ export const AgentRunPanel = memo(function AgentRunPanel({
   const promptLifecycleSeqRef = useRef(0);
   /** lifecycle이 말하는 현재 전역 turn 대기 상태. 멱등 응답 재생 뒤에는 새 lifecycle이 없으므로 이 값을 복원한다. */
   const lifecycleAwaitingRef = useRef(false);
-  /** 결과를 모르는 직접 prompt. 같은 run/text를 다시 보낼 때만 같은 키로 재시도하며, 다른 turn lifecycle로 성공을 추정하지 않는다. */
-  const unsettledDirectPromptRef = useRef<{
-    runId: string;
-    text: string;
-    idempotencyKey: string;
-  } | null>(null);
-  /** 같은 run에서도 앞 HTTP completion이 다음 prompt 뒤에 도착할 수 있으므로 직접 전송별 세대로 UI mutation을 가른다. */
-  const directPromptOperationSeqRef = useRef(0);
+  const [sendingRunId, setSendingRunId] = useState<string | null>(null);
   const [isPreparingRun, setIsPreparingRun] = useState(false);
   const [agentThreadStatus, setAgentThreadStatus] = useState<AgentThreadStatus>({
     type: "unknown",
   });
   const [sessionUpdatedAt, setSessionUpdatedAt] = useState<string | null>(null);
-  const [directPrompt, setDirectPrompt] = useState<string | null>(null);
   const [queuedPrompts, setQueuedPrompts] = useState<QueuedPrompt[]>([]);
-  const [pendingSteers, setPendingSteers] = useState<SteerInput[]>([]);
-  const [rejectedSteers, setRejectedSteers] = useState<SteerInput[]>([]);
   const [filter, setFilter] = useState<EventGroup | "all">("all");
   const [items, setItems] = useState<TimelineItem[]>(initialTimelineItems);
   const history = useTimelinePromptHistory(items, setPrompt);
@@ -441,24 +412,9 @@ export const AgentRunPanel = memo(function AgentRunPanel({
   const [usageContext, setUsageContext] = useState<UsageContext | null>(null);
   const activeRunIdRef = useRef<string | null>(null);
   const onRunStateChangeRef = useRef(onRunStateChange);
-  const activePromptSentRef = useRef(false);
   const queuedPromptsRef = useRef<QueuedPrompt[]>([]);
-  const pendingSteersRef = useRef<SteerInput[]>([]);
-  const rejectedSteersRef = useRef<SteerInput[]>([]);
-  /** 취소 결과를 모르는(unknown) 재시작(Codex r8): 그 run의 취소 끝 이벤트가 오면 한 번 이어 간다. 그 run이 새 turn을 받으면
-   *  (살아 있다 — 취소가 적용되지 않았다) 버린다. */
-  const unsettledRestartRef = useRef<{ attemptId: number; runId: string; resume: () => void } | null>(null);
-  /** 지금 살아 있는 재시작 의도(Codex r9): 한 번의 "Full restart" 조작이 하나의 시도 id를 갖고, 재시작은 그 id로 **한 번만**
-   *  소비된다(취소 성공 답, 결과를 몰랐던 취소의 복구된 끝 이벤트 중 먼저 온 쪽). 새 재시작·취소 조작은 앞 의도를 대체한다. */
-  const restartIntentRef = useRef<{ attemptId: number; runId: string } | null>(null);
-  const restartAttemptSeqRef = useRef(0);
-  /** 끝난 run의 끝 이벤트가 비운 대기열(Codex r9): 취소 답보다 끝 이벤트가 먼저 오면 대기열은 이미 비어 있다 — 재시작·취소
-   *  정리는 그 run의 마지막 대기열(취소를 기다리는 동안 들어온 항목 포함)로 판단한다. */
+  /** 종료 이벤트가 취소 응답보다 먼저 오면 종료 직전 대기열에서 전달을 포기할 교환을 찾는다. */
   const lastClearedQueueRef = useRef<{ runId: string; queue: QueuedPrompt[] } | null>(null);
-  /** 마지막으로 끝난 run과 그 끝(Codex r8): 취소 호출의 결과보다 run 끝 이벤트가 먼저 올 수 있다(서버가 취소를 적용하면 끝
-   *  이벤트를 먼저 보내고 답한다). 결과를 받은 쪽이 이 기록으로 run이 이미 끝났는지 본다. */
-  const lastRunEndRef = useRef<{ runId: string; status: string } | null>(null);
-  const steerSequenceRef = useRef(0);
   const usageContextRef = useRef<UsageContext | null>(null);
   const settingsHydratedRef = useRef(false);
   const timelineScrollRef = useRef<HTMLDivElement | null>(null);
@@ -740,14 +696,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
   }, [queuedPrompts]);
 
   useEffect(() => {
-    pendingSteersRef.current = pendingSteers;
-  }, [pendingSteers]);
-
-  useEffect(() => {
-    rejectedSteersRef.current = rejectedSteers;
-  }, [rejectedSteers]);
-
-  useEffect(() => {
     usageContextRef.current = usageContext;
   }, [usageContext]);
 
@@ -800,9 +748,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
         if (nextThreadStatus) {
           setAgentThreadStatus(nextThreadStatus);
         }
-        if (nextThreadStatus?.type === "idle") {
-          setAwaitingFromLifecycle(false);
-        }
         return;
       }
 
@@ -832,15 +777,10 @@ export const AgentRunPanel = memo(function AgentRunPanel({
 
       if (!active) return;
       if (timelineEvent.type === "error") {
-        if (unsettledDirectPromptRef.current?.runId === envelope.runId) {
-          unsettledDirectPromptRef.current = null;
-        }
         lastClearedQueueRef.current = { runId: envelope.runId, queue: queuedPromptsRef.current };
         setAwaitingFromLifecycle(false);
         setQueuedPrompts([]);
-        setDirectPrompt(null);
         setIsRunning(false);
-        activePromptSentRef.current = false;
         activeRunIdRef.current = null;
         setActiveRunId(null);
         onRunSettled?.();
@@ -849,75 +789,24 @@ export const AgentRunPanel = memo(function AgentRunPanel({
 
       if (timelineEvent.type === "lifecycle") {
         if (timelineEvent.status === "promptSent") {
-          activePromptSentRef.current = true;
-          if (unsettledRestartRef.current?.runId === envelope.runId) {
-            // 새 turn을 받았다: run은 살아 있고 취소는 적용되지 않았다 — 재시작을 잇지 않는다(의도도 버린다).
-            const dropped = unsettledRestartRef.current;
-            unsettledRestartRef.current = null;
-            if (restartIntentRef.current?.attemptId === dropped.attemptId) {
-              restartIntentRef.current = null;
-            }
-          }
           const activated = dequeueRunStartQueuedPrompt(queuedPromptsRef.current);
           if (activated.queuedPrompt) {
             queuedPromptsRef.current = activated.queue;
             setQueuedPrompts(activated.queue);
-            setDirectPrompt(activated.queuedPrompt.text);
           }
           setAwaitingFromLifecycle(true);
         }
         if (timelineEvent.status === "promptCompleted") {
           setAwaitingFromLifecycle(false);
         }
-        if (timelineEvent.status === "steerAccepted") {
-          const [accepted] = pendingSteersRef.current;
-          if (accepted) {
-            const next = acceptPendingSteer(pendingSteersRef.current, accepted.id);
-            pendingSteersRef.current = next;
-            setPendingSteers(next);
-          }
-          setAwaitingFromLifecycle(false);
-        }
-        if (timelineEvent.status === "steerRejected") {
-          const [rejected] = pendingSteersRef.current;
-          if (rejected) {
-            const result = rejectPendingSteer({
-              pendingSteers: pendingSteersRef.current,
-              rejectedSteers: rejectedSteersRef.current,
-              steerInputId: rejected.id,
-              reason: timelineEvent.message,
-            });
-            pendingSteersRef.current = result.pendingSteers;
-            rejectedSteersRef.current = result.rejectedSteers;
-            setPendingSteers(result.pendingSteers);
-            setRejectedSteers(result.rejectedSteers);
-          }
-          setAwaitingFromLifecycle(false);
-        }
         if (["completed", "cancelled"].includes(timelineEvent.status)) {
-          if (unsettledDirectPromptRef.current?.runId === envelope.runId) {
-            unsettledDirectPromptRef.current = null;
-          }
           lastClearedQueueRef.current = { runId: envelope.runId, queue: queuedPromptsRef.current };
           setAwaitingFromLifecycle(false);
           setQueuedPrompts([]);
-          setPendingSteers([]);
-          setRejectedSteers([]);
-          setDirectPrompt(null);
           setIsRunning(false);
-          activePromptSentRef.current = false;
           activeRunIdRef.current = null;
           setActiveRunId(null);
           onRunSettled?.();
-          lastRunEndRef.current = { runId: envelope.runId, status: timelineEvent.status };
-          const unsettledRestart = unsettledRestartRef.current;
-          if (unsettledRestart?.runId === envelope.runId) {
-            unsettledRestartRef.current = null;
-            // 결과를 몰랐던 취소가 실제로 적용됐다(취소 끝): 재시작을 한 번 이어 간다. 스스로 끝난 run은 잇지 않는다.
-            if (timelineEvent.status === "cancelled") {
-              unsettledRestart.resume();
-            }
-          }
         }
       }
     }, (runId) => {
@@ -948,9 +837,9 @@ export const AgentRunPanel = memo(function AgentRunPanel({
       !activeRunId ||
       !isRunning ||
       isAwaitingPromptResponse ||
-      unsettledDirectPromptRef.current !== null ||
+      sendingRunId === activeRunId ||
       cancelsInFlight > 0 ||
-      !shouldAutoDispatchQueuedPromptWithSteers({ queue: queuedPrompts, pendingSteers })
+      !shouldAutoDispatchQueuedPrompt(queuedPrompts)
     ) {
       return;
     }
@@ -961,13 +850,11 @@ export const AgentRunPanel = memo(function AgentRunPanel({
       setQueuedPrompts((current) => current.filter((item) => item.id !== nextPrompt.id));
       return;
     }
-    const previousDirectPrompt = directPrompt;
+    setSendingRunId(activeRunId);
     const lifecycleSeq = promptLifecycleSeqRef.current;
-    const dispatchRunId = activeRunId;
     let replayed = false;
     setIsAwaitingPromptResponse(true);
-    setQueuedPrompts((current) => current.slice(1));
-    setDirectPrompt(nextPrompt.text);
+    setQueuedPrompts((current) => current.filter((item) => item.id !== nextPrompt.id));
     void sendPromptToRun(
       activeRunId,
       nextPrompt.text,
@@ -982,31 +869,30 @@ export const AgentRunPanel = memo(function AgentRunPanel({
       nextPrompt.exchangeRequestId ? exchangeContinuation(nextPrompt.exchangeRequestId) : undefined,
     )
       .then(() => {
-        if (replayed) {
+        if (replayed && activeRunIdRef.current === activeRunId) {
           restoreAwaitingIfUnchanged(lifecycleSeq, lifecycleAwaitingRef.current);
         }
       })
       .catch((caughtError) => {
-        const unsettled = unsettledCall(caughtError);
-        // 교환 항목은 그 run에 묶인다(Codex r11): 서버가 거절했거나(서버의 답인 오류 — 다시 보내도 같다) 그 사이 run이 바뀌었으면
-        // 대기열에 다시 넣지 않는다(선두에서 계속 거절돼 뒤 prompt를 막는다). 서버에 닿지 않았거나 결과를 모르는 전달만 다시 넣는다.
-        const requeue =
-          !nextPrompt.exchangeRequestId ||
-          (unsettled !== null && activeRunIdRef.current === dispatchRunId);
-        if (requeue) {
-          setQueuedPrompts((current) => [nextPrompt, ...current]);
+        if (activeRunIdRef.current !== activeRunId) return;
+        const canRetry = unsettledCall(caughtError) !== null;
+        const retryOnce = canRetry && !nextPrompt.deliveryState;
+        if (canRetry || !nextPrompt.exchangeRequestId) {
+          const deliveryState = retryOnce ? "retrying" : "failed";
+          setQueuedPrompts((current) => [{ ...nextPrompt, deliveryState }, ...current]);
         }
-        setDirectPrompt(previousDirectPrompt);
         restoreAwaitingIfUnchanged(lifecycleSeq, false);
-        setError(String(caughtError));
+        if (!retryOnce) setError(String(caughtError));
+      })
+      .finally(() => {
+        setSendingRunId((current) => current === activeRunId ? null : current);
       });
   }, [
     activeRunId,
     cancelsInFlight,
-    directPrompt,
+    sendingRunId,
     isAwaitingPromptResponse,
     isRunning,
-    pendingSteers,
     queuedPrompts,
   ]);
 
@@ -1260,30 +1146,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
       (sessionMode === "new" || selectedSessionId),
   );
   const canQueuePrompt = Boolean(activeRunId && isRunning && prompt.trim());
-  const canRetryUnsettledDirect = Boolean(
-    unsettledDirectPromptRef.current?.runId === activeRunId &&
-      unsettledDirectPromptRef.current.text === prompt.trim(),
-  );
-  const canSteerPrompt = Boolean(
-    activeRunId && isRunning && directPrompt?.trim() && prompt.trim(),
-  );
-  const shouldQueueSendPrompt = Boolean(
-    activeRunId &&
-      isRunning &&
-      !isAwaitingPromptResponse &&
-      unsettledDirectPromptRef.current === null &&
-      queuedPrompts.length > 0,
-  );
-  const shouldSendDirectPrompt = Boolean(
-      activeRunId &&
-      isRunning &&
-      !isAwaitingPromptResponse &&
-      unsettledDirectPromptRef.current === null &&
-      queuedPrompts.length === 0,
-  );
-  const canSendPrompt = shouldQueueSendPrompt || shouldSendDirectPrompt
-    ? canQueuePrompt
-    : canRetryUnsettledDirect || canSteerPrompt;
   const canCancel = Boolean(activeRunId && isRunning);
   const isRunConfigurationLocked = isRunning || isPreparingRun;
 
@@ -1358,8 +1220,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
   async function startRun(
     goal: string,
     options: {
-      queuedPrompts?: QueuedPrompt[];
-      displayPrompt?: string;
       queuedPromptSource?: QueuedPromptSource;
       /** run 시작 멱등성 키(043: 교환 prompt의 즉시 전달). */
       idempotencyKey?: string;
@@ -1370,14 +1230,13 @@ export const AgentRunPanel = memo(function AgentRunPanel({
     }
 
     const runId = crypto.randomUUID();
-    const displayPrompt = options.displayPrompt ?? goal;
     if (onBeforeRunStart) {
       setIsPreparingRun(true);
       try {
         await onBeforeRunStart(runId);
       } catch (caughtError) {
         setError(String(caughtError));
-        setPrompt(displayPrompt);
+        setPrompt(goal);
         return false;
       } finally {
         setIsPreparingRun(false);
@@ -1385,12 +1244,10 @@ export const AgentRunPanel = memo(function AgentRunPanel({
     }
     const runStartQueuedPrompt = createRunStartQueuedPrompt({
       id: `${runId}:initial-prompt`,
-      text: displayPrompt,
+      text: goal,
       source: options.queuedPromptSource ?? "first-run",
     });
-    const nextQueuedPrompts = runStartQueuedPrompt
-      ? [runStartQueuedPrompt, ...(options.queuedPrompts ?? [])]
-      : (options.queuedPrompts ?? []);
+    const nextQueuedPrompts = runStartQueuedPrompt ? [runStartQueuedPrompt] : [];
     setError(null);
     setItems([]);
     setLiveHistoryIncomplete(false);
@@ -1400,14 +1257,8 @@ export const AgentRunPanel = memo(function AgentRunPanel({
     setAvailableCommandMetadata(null);
     queuedPromptsRef.current = nextQueuedPrompts;
     setQueuedPrompts(nextQueuedPrompts);
-    pendingSteersRef.current = [];
-    rejectedSteersRef.current = [];
-    setPendingSteers([]);
-    setRejectedSteers([]);
     setUsageContext(null);
     usageContextRef.current = null;
-    setDirectPrompt(null);
-    activePromptSentRef.current = false;
     liveCursor.current = { runId, sequence: 0 };
     activeRunIdRef.current = runId;
     setActiveRunId(runId);
@@ -1447,17 +1298,11 @@ export const AgentRunPanel = memo(function AgentRunPanel({
       return true;
     } catch (caughtError) {
       setError(String(caughtError));
-      setPrompt(displayPrompt);
+      setPrompt(goal);
       queuedPromptsRef.current = [];
       setQueuedPrompts([]);
-      pendingSteersRef.current = [];
-      rejectedSteersRef.current = [];
-      setPendingSteers([]);
-      setRejectedSteers([]);
-      setDirectPrompt(null);
       setIsAwaitingPromptResponse(false);
       setIsRunning(false);
-      activePromptSentRef.current = false;
       activeRunIdRef.current = null;
       setActiveRunId(null);
       return false;
@@ -1475,18 +1320,16 @@ export const AgentRunPanel = memo(function AgentRunPanel({
       return;
     }
 
+    const queuedPrompt = createQueuedPrompt({
+      id: crypto.randomUUID(),
+      text: nextPrompt,
+      source,
+      idempotencyKey: idempotencyKey ?? `prompt-send:${crypto.randomUUID()}`,
+      exchangeRequestId,
+      exchangeRunId: exchangeRequestId ? (activeRunIdRef.current ?? undefined) : undefined,
+    });
     setQueuedPrompts((current) => {
-      const next = appendQueuedPrompt(
-        current,
-        createQueuedPrompt({
-          id: crypto.randomUUID(),
-          text: nextPrompt,
-          source,
-          idempotencyKey: idempotencyKey ?? `prompt-send:${crypto.randomUUID()}`,
-          exchangeRequestId,
-          exchangeRunId: exchangeRequestId ? (activeRunIdRef.current ?? undefined) : undefined,
-        }),
-      );
+      const next = appendQueuedPrompt(current, queuedPrompt);
       queuedPromptsRef.current = next;
       return next;
     });
@@ -1702,23 +1545,11 @@ export const AgentRunPanel = memo(function AgentRunPanel({
     }
   }
 
-  /** 재시작 의도를 그 시도 id로 한 번만 소비한다(Codex r9). 대체됐거나 이미 소비됐으면 false. */
-  function claimRestart(attemptId: number) {
-    if (restartIntentRef.current?.attemptId !== attemptId) {
-      return false;
-    }
-    restartIntentRef.current = null;
-    unsettledRestartRef.current = null;
-    return true;
-  }
-
   /** 그 run의 지금 대기열: 끝 이벤트가 이미 비웠으면 비우기 직전의 대기열(Codex r9). */
   function queueOfRun(runId: string) {
     const cleared = lastClearedQueueRef.current;
-    if (cleared?.runId === runId && activeRunIdRef.current !== runId) {
-      return cleared.queue;
-    }
-    return queuedPromptsRef.current;
+    if (activeRunIdRef.current === runId) return queuedPromptsRef.current;
+    return cleared?.runId === runId ? cleared.queue : [];
   }
 
   async function cancel() {
@@ -1726,9 +1557,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
       return;
     }
 
-    // 사용자가 취소를 골랐다: 살아 있는 재시작 의도(결과를 몰랐던 앞 재시작 포함)는 버린다(Codex r9).
-    restartIntentRef.current = null;
-    unsettledRestartRef.current = null;
     const runIdToCancel = activeRunId;
     try {
       await trackCancel(() => cancelAgentRun(runIdToCancel));
@@ -1741,21 +1569,13 @@ export const AgentRunPanel = memo(function AgentRunPanel({
         return;
       }
     }
-    if (unsettledDirectPromptRef.current?.runId === runIdToCancel) {
-      // 사용자가 명시적으로 취소했고 서버가 결과를 확정했다. 늦은 promptSent를 기다리지 않아도 이 run에 새 prompt가 적용될 수 없다.
-      unsettledDirectPromptRef.current = null;
-    }
     // 취소로 버리는 대기열의 교환 항목은 서버에서도 끝낸다 — 서버가 거절해 run이 살아 있으면 확인된 미소비 교환이 남아
     // wait-stop을 막는다(Codex r7). 대기열은 답을 받은 지금의 것이다(기다리는 동안 들어온 교환 포함, Codex r9).
     const droppedExchanges = exchangeRequestIdsOf(queueOfRun(runIdToCancel));
+    void discardExchangeDeliveries(droppedExchanges);
+    if (activeRunIdRef.current !== runIdToCancel) return;
     queuedPromptsRef.current = [];
     setQueuedPrompts([]);
-    void discardExchangeDeliveries(droppedExchanges);
-    pendingSteersRef.current = [];
-    rejectedSteersRef.current = [];
-    setPendingSteers([]);
-    setRejectedSteers([]);
-    setDirectPrompt(null);
     setIsAwaitingPromptResponse(false);
     setIsRunning(false);
     activeRunIdRef.current = null;
@@ -1784,397 +1604,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
     } finally {
       setIsChangingPermissionMode(false);
     }
-  }
-
-  async function steer() {
-    const steerPrompt = prompt.trim();
-    const targetRunId = activeRunId;
-
-    if (
-      !targetRunId ||
-      !directPrompt?.trim() ||
-      !steerPrompt ||
-      unsettledDirectPromptRef.current !== null
-    ) {
-      return;
-    }
-
-    const steerInput = createSteerInput({
-      id: crypto.randomUUID(),
-      targetRunId,
-      text: steerPrompt,
-      createdAtSequence: ++steerSequenceRef.current,
-    });
-    if (!steerInput) {
-      return;
-    }
-
-    setError(null);
-    setPrompt(defaultPrompt);
-    pendingSteersRef.current = appendPendingSteer(
-      pendingSteersRef.current,
-      steerInput,
-    );
-    setPendingSteers(pendingSteersRef.current);
-
-    try {
-      await steerPromptToRun(targetRunId, steerPrompt);
-      const next = acceptPendingSteer(pendingSteersRef.current, steerInput.id);
-      pendingSteersRef.current = next;
-      setPendingSteers(next);
-    } catch (caughtError) {
-      const result = rejectPendingSteer({
-        pendingSteers: pendingSteersRef.current,
-        rejectedSteers: rejectedSteersRef.current,
-        steerInputId: steerInput.id,
-        reason: String(caughtError),
-      });
-      pendingSteersRef.current = result.pendingSteers;
-      rejectedSteersRef.current = result.rejectedSteers;
-      setPendingSteers(result.pendingSteers);
-      setRejectedSteers(result.rejectedSteers);
-      if (!isSteerUnsupportedError(caughtError)) {
-        setError(String(caughtError));
-      }
-    }
-  }
-
-  function sendPrompt() {
-    const unsettled = unsettledDirectPromptRef.current;
-    if (unsettled !== null) {
-      if (unsettled.runId === activeRunIdRef.current && unsettled.text === prompt.trim()) {
-        void sendDirectPrompt();
-      }
-      return;
-    }
-    if (activeRunIdRef.current && !activePromptSentRef.current) {
-      enqueuePrompt();
-      return;
-    }
-    if (shouldQueueSendPrompt) {
-      enqueuePrompt();
-      return;
-    }
-    if (shouldSendDirectPrompt) {
-      void sendDirectPrompt();
-      return;
-    }
-
-    void steer();
-  }
-
-  async function sendDirectPrompt() {
-    const nextPrompt = prompt.trim();
-    const runId = activeRunId;
-    const previousDirectPrompt = directPrompt;
-    if (!runId || !nextPrompt) {
-      return;
-    }
-
-    setError(null);
-    setPrompt(defaultPrompt);
-    const lifecycleSeq = promptLifecycleSeqRef.current;
-    const unsettled = unsettledDirectPromptRef.current;
-    const idempotencyKey =
-      unsettled?.runId === runId && unsettled.text === nextPrompt
-        ? unsettled.idempotencyKey
-        : `prompt-send:${crypto.randomUUID()}`;
-    const operationSeq = ++directPromptOperationSeqRef.current;
-    let replayed = false;
-    setIsAwaitingPromptResponse(true);
-    setDirectPrompt(nextPrompt);
-
-    try {
-      await sendPromptToRun(runId, nextPrompt, {
-        idempotencyKey,
-        onReply: (reply) => {
-          replayed = reply.replayed;
-        },
-      });
-      if (activeRunIdRef.current !== runId || directPromptOperationSeqRef.current !== operationSeq) {
-        return;
-      }
-      if (unsettledDirectPromptRef.current?.idempotencyKey === idempotencyKey) {
-        unsettledDirectPromptRef.current = null;
-      }
-      if (replayed) {
-        restoreAwaitingIfUnchanged(lifecycleSeq, lifecycleAwaitingRef.current);
-      }
-    } catch (caughtError) {
-      // Cancel/terminal 뒤 replacement가 시작된 동안 old request가 늦게 settle돼도 현재 composer와 복구 표지를 건드리지 않는다.
-      if (activeRunIdRef.current !== runId || directPromptOperationSeqRef.current !== operationSeq) {
-        return;
-      }
-      const unsettledResult = unsettledCall(caughtError);
-      if (unsettledResult === "unknown") {
-        unsettledDirectPromptRef.current = { runId, text: nextPrompt, idempotencyKey };
-      } else if (
-        unsettledResult !== "notApplied" &&
-        unsettledDirectPromptRef.current?.idempotencyKey === idempotencyKey
-      ) {
-        unsettledDirectPromptRef.current = null;
-      }
-      setPrompt(nextPrompt);
-      setDirectPrompt(previousDirectPrompt);
-      restoreAwaitingIfUnchanged(lifecycleSeq, false);
-      setError(String(caughtError));
-    }
-  }
-
-  async function steerQueuedPrompt(queuedPrompt: QueuedPrompt) {
-    const targetRunId = activeRunId;
-    if (!targetRunId || !directPrompt?.trim()) {
-      return;
-    }
-    // 교환 prompt는 steer로 보내지 않는다: steer는 교환 소비(이어 가기 표지)를 싣지 못해, 서버에는 미소비 교환이 남는다
-    // (Codex r7). 대기열 전송(`run.sendPrompt` + continuation)으로만 전달한다.
-    if (queuedPrompt.exchangeRequestId) {
-      setError("에이전트 메시지는 즉시 전송할 수 없습니다. 차례가 되면 전달됩니다.");
-      return;
-    }
-
-    const result = prepareQueuedPromptSteer({
-      queue: queuedPrompts,
-      queuedPromptId: queuedPrompt.id,
-      targetRunId,
-      steerInputId: crypto.randomUUID(),
-      createdAtSequence: ++steerSequenceRef.current,
-    });
-    if (!result.removedPrompt || !result.steerInput) {
-      setError("전송하려던 prompt가 이미 queue에서 제거되었습니다.");
-      return;
-    }
-
-    setError(null);
-    setQueuedPrompts(result.queue);
-    queuedPromptsRef.current = result.queue;
-    pendingSteersRef.current = appendPendingSteer(
-      pendingSteersRef.current,
-      result.steerInput,
-    );
-    setPendingSteers(pendingSteersRef.current);
-    if (editingPrompt?.id === result.removedPrompt.id) {
-      closeQueuedPromptEditor();
-    }
-
-    try {
-      await steerPromptToRun(targetRunId, result.steerInput.text);
-      const next = acceptPendingSteer(pendingSteersRef.current, result.steerInput.id);
-      pendingSteersRef.current = next;
-      setPendingSteers(next);
-    } catch (caughtError) {
-      const rejected = rejectPendingSteer({
-        pendingSteers: pendingSteersRef.current,
-        rejectedSteers: rejectedSteersRef.current,
-        steerInputId: result.steerInput.id,
-        reason: String(caughtError),
-      });
-      pendingSteersRef.current = rejected.pendingSteers;
-      rejectedSteersRef.current = rejected.rejectedSteers;
-      setPendingSteers(rejected.pendingSteers);
-      setRejectedSteers(rejected.rejectedSteers);
-      if (!isSteerUnsupportedError(caughtError)) {
-        setError(String(caughtError));
-      }
-      setPrompt(defaultPrompt);
-    }
-  }
-
-  function queueRejectedSteer(steerInput: SteerInput) {
-    const result = moveRejectedSteerToQueue({
-      queue: queuedPromptsRef.current,
-      rejectedSteers: rejectedSteersRef.current,
-      steerInputId: steerInput.id,
-    });
-    queuedPromptsRef.current = result.queue;
-    rejectedSteersRef.current = result.rejectedSteers;
-    setQueuedPrompts(result.queue);
-    setRejectedSteers(result.rejectedSteers);
-    setError(null);
-  }
-
-  function removeRejectedSteerInput(steerInput: SteerInput) {
-    const next = removeRejectedSteer(rejectedSteersRef.current, steerInput.id);
-    rejectedSteersRef.current = next;
-    setRejectedSteers(next);
-  }
-
-  async function retryRejectedSteerInput(steerInput: SteerInput) {
-    const targetRunId = activeRunId;
-    if (!targetRunId || !isRunning || unsettledDirectPromptRef.current !== null) {
-      return;
-    }
-
-    const retry = retryRejectedSteer({
-      pendingSteers: pendingSteersRef.current,
-      rejectedSteers: rejectedSteersRef.current,
-      steerInputId: steerInput.id,
-      nextId: crypto.randomUUID(),
-      createdAtSequence: ++steerSequenceRef.current,
-    });
-    if (!retry.steerInput) {
-      return;
-    }
-
-    pendingSteersRef.current = retry.pendingSteers;
-    rejectedSteersRef.current = retry.rejectedSteers;
-    setPendingSteers(retry.pendingSteers);
-    setRejectedSteers(retry.rejectedSteers);
-    setError(null);
-
-    try {
-      await steerPromptToRun(targetRunId, retry.steerInput.text);
-      const next = acceptPendingSteer(pendingSteersRef.current, retry.steerInput.id);
-      pendingSteersRef.current = next;
-      setPendingSteers(next);
-    } catch (caughtError) {
-      const rejected = rejectPendingSteer({
-        pendingSteers: pendingSteersRef.current,
-        rejectedSteers: rejectedSteersRef.current,
-        steerInputId: retry.steerInput.id,
-        reason: String(caughtError),
-      });
-      pendingSteersRef.current = rejected.pendingSteers;
-      rejectedSteersRef.current = rejected.rejectedSteers;
-      setPendingSteers(rejected.pendingSteers);
-      setRejectedSteers(rejected.rejectedSteers);
-      if (!isSteerUnsupportedError(caughtError)) {
-        setError(String(caughtError));
-      }
-    }
-  }
-
-  async function cancelCurrentPromptAndSendRejectedSteer(steerInput: SteerInput) {
-    const originalPrompt = directPrompt?.trim();
-    const targetRunId = activeRunId;
-    if (!targetRunId || !originalPrompt || unsettledDirectPromptRef.current !== null) {
-      return;
-    }
-
-    const nextGoal = buildSteerPrompt(originalPrompt, steerInput.text);
-    const nextRejected = removeRejectedSteer(rejectedSteersRef.current, steerInput.id);
-    rejectedSteersRef.current = nextRejected;
-    setRejectedSteers(nextRejected);
-    setError(null);
-    const lifecycleSeq = promptLifecycleSeqRef.current;
-    setIsAwaitingPromptResponse(true);
-    setDirectPrompt(nextGoal);
-
-    try {
-      await cancelCurrentPromptAndSendToRun(targetRunId, nextGoal);
-    } catch (caughtError) {
-      rejectedSteersRef.current = [...rejectedSteersRef.current, steerInput];
-      setRejectedSteers(rejectedSteersRef.current);
-      if (promptLifecycleSeqRef.current === lifecycleSeq) {
-        // 그 사이 run lifecycle이 바꾸지 않았을 때만 이 조작이 바꾼 것을 되돌린다(Codex r10).
-        setDirectPrompt(originalPrompt);
-      }
-      setError(String(caughtError));
-      restoreAwaitingIfUnchanged(lifecycleSeq, false);
-    }
-  }
-
-  async function fullRestartWithRejectedSteer(steerInput: SteerInput) {
-    const originalPrompt = directPrompt?.trim();
-    const runIdToCancel = activeRunId;
-    if (!runIdToCancel || !originalPrompt) {
-      return;
-    }
-    // 이 조작의 재시작 의도(Codex r9): 앞 의도(결과를 몰랐던 앞 재시작의 보류 포함)를 대체한다. 재시작은 이 id로 한 번만 한다.
-    restartAttemptSeqRef.current += 1;
-    const attemptId = restartAttemptSeqRef.current;
-    restartIntentRef.current = { attemptId, runId: runIdToCancel };
-    unsettledRestartRef.current = null;
-
-    const nextGoal = buildSteerPrompt(originalPrompt, steerInput.text);
-    const nextRejected = removeRejectedSteer(rejectedSteersRef.current, steerInput.id);
-    rejectedSteersRef.current = nextRejected;
-    setRejectedSteers(nextRejected);
-    setError(null);
-    // 취소를 기다리는 동안은 취소 진행(`trackCancel`)이 자동 전송을 막는다. 응답 대기는 건드리지 않는다 — run lifecycle이
-    // 정하는 값이라, 기다리는 동안 turn이 끝나면(`promptCompleted`) 그 최신 값이 남아야 한다(Codex r10).
-
-    // 취소가 끝난 뒤: 버린 교환을 서버에서도 끝내고 새 run을 시작한다 — 이 시도의 의도가 아직 살아 있을 때 한 번만. 대기열은
-    // 호출 전 스냅샷이 아니라 취소한 run의 지금 대기열이다(기다리는 동안 들어온 항목 포함, Codex r9). 교환 항목은 취소한 run이
-    // 대상이라 새 run으로 옮기지 않고(서버가 다른 run으로의 전달을 거절한다) 버린 뒤 서버에서도 끝낸다(Codex r7·r8).
-    async function restartAfterCancel() {
-      if (!claimRestart(attemptId)) {
-        return;
-      }
-      const queue = queueOfRun(runIdToCancel!);
-      const queuedPromptsToKeep = queue.filter((item) => !item.exchangeRequestId);
-      void discardExchangeDeliveries(exchangeRequestIdsOf(queue));
-      if (unsettledDirectPromptRef.current?.runId === runIdToCancel) {
-        // 확정된 취소 뒤에는 옛 run의 늦은 lifecycle이 replacement run의 composer를 조정해서는 안 된다.
-        unsettledDirectPromptRef.current = null;
-      }
-      try {
-        const started = await startRun(nextGoal, {
-          queuedPrompts: queuedPromptsToKeep,
-          displayPrompt: steerInput.text,
-        });
-        if (!started) {
-          rejectedSteersRef.current = [...rejectedSteersRef.current, steerInput];
-          setRejectedSteers(rejectedSteersRef.current);
-          setQueuedPrompts(queuedPromptsToKeep);
-        }
-      } catch (caughtError) {
-        rejectedSteersRef.current = [...rejectedSteersRef.current, steerInput];
-        setRejectedSteers(rejectedSteersRef.current);
-        setQueuedPrompts(queuedPromptsToKeep);
-        setError(String(caughtError));
-        setIsAwaitingPromptResponse(false);
-      }
-    }
-
-    try {
-      await trackCancel(() => cancelAgentRun(runIdToCancel));
-    } catch (caughtError) {
-      // 취소가 적용되지 않았거나(서버가 거절, 보내지 않음) 결과를 모른다(Codex r8): 원래 run이 살아 있을 수 있으므로 지금은
-      // 새 run을 시작하지 않고 거절된 steer를 되돌린다. 대기열은 건드리지 않는다 — 재시작은 호출 전에 아무것도 빼지 않았고,
-      // 기다리는 동안 들어온 항목(이미 확인된 새 교환 포함)을 호출 전 스냅샷으로 덮어쓰면 잃는다(Codex r9). 결과를 모르면 실제
-      // run 상태를 복구된 run 이벤트로 맞춘다: 그 run의 취소 끝이 오면 재시작을 한 번 잇고, 새 turn을 받으면(살아 있다)
-      // 버린다 — 그때는 turn 끝에 교환이 전달된다.
-      const unsettled = unsettledCall(caughtError);
-      if (restartIntentRef.current?.attemptId !== attemptId) {
-        // 그 사이 다른 조작(새 재시작·취소)이 이 시도를 대체했다: 화면 상태는 그 조작이 맡는다.
-        return;
-      }
-      const endedMeanwhile =
-        lastRunEndRef.current?.runId === runIdToCancel ? lastRunEndRef.current.status : null;
-      if (unsettled === "unknown" && endedMeanwhile === "cancelled") {
-        // 결과는 몰랐지만 그 run의 취소 끝이 이미 왔다: 취소가 적용됐다 — 재시작을 잇는다.
-        await restartAfterCancel();
-        return;
-      }
-      rejectedSteersRef.current = [...rejectedSteersRef.current, steerInput];
-      setRejectedSteers(rejectedSteersRef.current);
-      setError(String(caughtError));
-      if (unsettled !== "unknown" || endedMeanwhile) {
-        // 재시작하지 않는다: 이 시도의 의도를 끝낸다.
-        restartIntentRef.current = null;
-      }
-      if (endedMeanwhile) {
-        // run은 이미 끝났다(끝 이벤트가 패널을 정리했다): 대기열을 되살리지 않는다.
-        return;
-      }
-      if (unsettled === "unknown") {
-        unsettledRestartRef.current = {
-          attemptId,
-          runId: runIdToCancel,
-          resume: () => {
-            const next = removeRejectedSteer(rejectedSteersRef.current, steerInput.id);
-            rejectedSteersRef.current = next;
-            setRejectedSteers(next);
-            setError(null);
-            void restartAfterCancel();
-          },
-        };
-      }
-      return;
-    }
-
-    await restartAfterCancel();
   }
 
   async function respondToPermission(permissionId: string, optionId: string) {
@@ -2484,30 +1913,15 @@ export const AgentRunPanel = memo(function AgentRunPanel({
                   scrollParentRef={timelineScrollRef}
                   onLayoutChange={handleTimelineLayoutChange}
                 />
-                {pendingSteers.length > 0 && (
-                  <PendingSteerTimeline pendingSteers={pendingSteers} />
-                )}
-                {rejectedSteers.length > 0 && (
-                  <RejectedSteerTimeline
-                    rejectedSteers={rejectedSteers}
-                    isRunning={isRunning}
-                    onQueueSteer={queueRejectedSteer}
-                    onRetrySteer={(steerInput) => void retryRejectedSteerInput(steerInput)}
-                    onCancelAndSendSteer={(steerInput) =>
-                      void cancelCurrentPromptAndSendRejectedSteer(steerInput)
-                    }
-                    onFullRestartSteer={(steerInput) =>
-                      void fullRestartWithRejectedSteer(steerInput)
-                    }
-                    onRemoveSteer={removeRejectedSteerInput}
-                  />
-                )}
                 {queuedPrompts.length > 0 && (
                   <QueuedPromptTimeline
                     queuedPrompts={queuedPrompts}
-                    activeRunId={activeRunId}
-                    directPrompt={directPrompt}
-                    onSteerPrompt={(queuedPrompt) => void steerQueuedPrompt(queuedPrompt)}
+                    onRetryPrompt={(id) => {
+                      setError(null);
+                      setQueuedPrompts((current) => current.map((item) =>
+                        item.id === id ? { ...item, deliveryState: "retrying" } : item,
+                      ));
+                    }}
                     onEditPrompt={openQueuedPromptEditor}
                     onMovePrompt={moveQueuedPrompt}
                     onRemovePrompt={(queuedPromptId) => void removeQueuedPrompt(queuedPromptId)}
@@ -2547,7 +1961,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
           onValueChange={updatePromptDraft}
           onSubmit={() => {
             if (isRunning || activeRunIdRef.current) {
-              sendPrompt();
+              enqueuePrompt();
               return;
             }
             if (!isRunning && canStartRun) {
@@ -2725,47 +2139,16 @@ export const AgentRunPanel = memo(function AgentRunPanel({
               </Popover>
               {isRunning ? (
                 <>
-                  <div className="inline-flex shrink-0 items-center">
-                    <PromptInputAction tooltip="Send">
-                      <Button
-                        type="button"
-                        size="sm"
-                        disabled={!canSendPrompt}
-                        className="rounded-r-none border-r border-primary-foreground/20"
-                        onClick={sendPrompt}
-                      >
-                        Send
-                      </Button>
-                    </PromptInputAction>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          type="button"
-                          size="icon-sm"
-                          disabled={!canSteerPrompt && !canQueuePrompt}
-                          className="rounded-l-none"
-                          aria-label="Send 옵션"
-                          onClick={(event) => event.stopPropagation()}
-                        >
-                          <ChevronDownIcon className="size-3" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="min-w-32">
-                        <DropdownMenuItem
-                          disabled={!canSendPrompt}
-                          onSelect={sendPrompt}
-                        >
-                          Send
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          disabled={!canQueuePrompt}
-                          onSelect={() => enqueuePrompt()}
-                        >
-                          Queue
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
+                  <PromptInputAction tooltip="대기열에 추가">
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={!canQueuePrompt}
+                      onClick={() => enqueuePrompt()}
+                    >
+                      Send
+                    </Button>
+                  </PromptInputAction>
                   <PromptInputAction tooltip="Cancel run">
                     <Button
                       type="button"
@@ -3441,111 +2824,6 @@ function RunEventItem({ item }: { item: TimelineItem }) {
   );
 }
 
-function PendingSteerTimeline({ pendingSteers }: { pendingSteers: SteerInput[] }) {
-  return (
-    <div className="mt-3 flex flex-col gap-2" aria-label="Pending steer inputs">
-      {pendingSteers.map((steerInput, index) => (
-        <Message key={steerInput.id} className="justify-end">
-          <div className="min-w-0 max-w-[80%] rounded-lg border border-primary/30 bg-primary/10 p-2 text-foreground">
-            <div className="mb-1.5 flex items-center gap-2 text-xs text-muted-foreground">
-              <Loader2Icon className="size-3 animate-spin text-primary" />
-              <span>Steer pending #{index + 1}</span>
-            </div>
-            <div className="whitespace-pre-wrap break-words text-sm">{steerInput.text}</div>
-          </div>
-        </Message>
-      ))}
-    </div>
-  );
-}
-
-function RejectedSteerTimeline({
-  rejectedSteers,
-  isRunning,
-  onQueueSteer,
-  onRetrySteer,
-  onCancelAndSendSteer,
-  onFullRestartSteer,
-  onRemoveSteer,
-}: {
-  rejectedSteers: SteerInput[];
-  isRunning: boolean;
-  onQueueSteer: (steerInput: SteerInput) => void;
-  onRetrySteer: (steerInput: SteerInput) => void;
-  onCancelAndSendSteer: (steerInput: SteerInput) => void;
-  onFullRestartSteer: (steerInput: SteerInput) => void;
-  onRemoveSteer: (steerInput: SteerInput) => void;
-}) {
-  return (
-    <div className="mt-3 flex flex-col gap-2" aria-label="Rejected steer inputs">
-      {rejectedSteers.map((steerInput, index) => (
-        <Message key={steerInput.id} className="justify-end">
-          <div className="min-w-0 max-w-[80%] rounded-lg border border-destructive/30 bg-destructive/10 p-2 text-foreground">
-            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-2 text-xs text-destructive">
-                <XCircleIcon className="size-3 shrink-0" />
-                <span>Steer rejected #{index + 1}</span>
-              </div>
-              <div className="flex shrink-0 items-center gap-1">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="xs"
-                  onClick={() => onQueueSteer(steerInput)}
-                >
-                  Queue
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="xs"
-                  disabled={!isRunning}
-                  onClick={() => onRetrySteer(steerInput)}
-                >
-                  Retry
-                </Button>
-                <Button
-                  type="button"
-                  variant="default"
-                  size="xs"
-                  disabled={!isRunning}
-                  onClick={() => onCancelAndSendSteer(steerInput)}
-                >
-                  Cancel & send
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="xs"
-                  disabled={!isRunning}
-                  onClick={() => onFullRestartSteer(steerInput)}
-                >
-                  Full restart
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  aria-label={`${index + 1}번 rejected steer 제거`}
-                  onClick={() => onRemoveSteer(steerInput)}
-                >
-                  <XIcon className="size-3" />
-                </Button>
-              </div>
-            </div>
-            <div className="whitespace-pre-wrap break-words text-sm">{steerInput.text}</div>
-            {steerInput.errorMessage && (
-              <div className="mt-1.5 text-xs text-muted-foreground">
-                {steerInput.errorMessage}
-              </div>
-            )}
-          </div>
-        </Message>
-      ))}
-    </div>
-  );
-}
-
 /** 대기열 항목이 그 run의 대기열에 있을 수 있는가(Codex r11): 교환 항목은 묶인 run에만 속한다(묶인 run이 없으면 제한 없음). */
 function queuedPromptBelongsToRun(item: QueuedPrompt, runId: string | null) {
   return !item.exchangeRequestId || !item.exchangeRunId || item.exchangeRunId === runId;
@@ -3557,17 +2835,13 @@ function exchangeRequestIdsOf(queue: QueuedPrompt[]) {
 
 function QueuedPromptTimeline({
   queuedPrompts,
-  activeRunId,
-  directPrompt,
-  onSteerPrompt,
+  onRetryPrompt,
   onEditPrompt,
   onMovePrompt,
   onRemovePrompt,
 }: {
   queuedPrompts: QueuedPrompt[];
-  activeRunId: string | null;
-  directPrompt: string | null;
-  onSteerPrompt: (queuedPrompt: QueuedPrompt) => void;
+  onRetryPrompt: (id: string) => void;
   onEditPrompt: (queuedPrompt: QueuedPrompt) => void;
   onMovePrompt: (fromIndex: number, toIndex: number) => void;
   onRemovePrompt: (queuedPromptId: string) => void;
@@ -3579,26 +2853,31 @@ function QueuedPromptTimeline({
           <div className="min-w-0 max-w-[80%] rounded-lg border border-border bg-muted-foreground p-2 text-background">
             <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
-                <CircularLoader size="sm" className="shrink-0 border-background border-t-transparent" />
+                {queuedPrompt.deliveryState === "failed" ? (
+                  <XCircleIcon className="size-4 shrink-0" aria-label="전송 실패" />
+                ) : (
+                  <CircularLoader size="sm" className="shrink-0 border-background border-t-transparent" />
+                )}
                 <span className="shrink-0 text-xs text-background/75">#{index + 1}</span>
               </div>
               <div className="flex shrink-0 items-center gap-0.5">
+                {queuedPrompt.deliveryState === "failed" && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="xs"
+                    aria-label={`${index + 1}번 대기 prompt 재시도`}
+                    onClick={() => onRetryPrompt(queuedPrompt.id)}
+                  >
+                    재시도
+                  </Button>
+                )}
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon-xs"
                   className="text-background hover:bg-background/15 hover:text-background"
-                  disabled={!activeRunId || !directPrompt?.trim() || Boolean(queuedPrompt.exchangeRequestId)}
-                  aria-label={`${index + 1}번 대기 prompt 즉시 전송`}
-                  onClick={() => onSteerPrompt(queuedPrompt)}
-                >
-                  <PlayIcon className="size-3" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  className="text-background hover:bg-background/15 hover:text-background"
+                  disabled={queuedPrompt.dispatchAfterRunStart || Boolean(queuedPrompt.deliveryState)}
                   aria-label={`${index + 1}번 대기 prompt 편집`}
                   onClick={() => onEditPrompt(queuedPrompt)}
                 >
@@ -3609,7 +2888,7 @@ function QueuedPromptTimeline({
                   variant="ghost"
                   size="icon-xs"
                   className="text-background hover:bg-background/15 hover:text-background"
-                  disabled={index === 0}
+                  disabled={index === 0 || queuedPrompts[index - 1].dispatchAfterRunStart}
                   aria-label={`${index + 1}번 대기 prompt 위로 이동`}
                   onClick={() => onMovePrompt(index, index - 1)}
                 >
@@ -3620,7 +2899,7 @@ function QueuedPromptTimeline({
                   variant="ghost"
                   size="icon-xs"
                   className="text-background hover:bg-background/15 hover:text-background"
-                  disabled={index === queuedPrompts.length - 1}
+                  disabled={queuedPrompt.dispatchAfterRunStart || index === queuedPrompts.length - 1}
                   aria-label={`${index + 1}번 대기 prompt 아래로 이동`}
                   onClick={() => onMovePrompt(index, index + 1)}
                 >
@@ -3631,6 +2910,7 @@ function QueuedPromptTimeline({
                   variant="ghost"
                   size="icon-xs"
                   className="text-background hover:bg-background/15 hover:text-background"
+                  disabled={queuedPrompt.dispatchAfterRunStart}
                   aria-label={`${index + 1}번 대기 prompt 제거`}
                   onClick={() => onRemovePrompt(queuedPrompt.id)}
                 >
@@ -4027,15 +3307,6 @@ function lifecycleStatusClassName(status: string) {
 
 function isLifecycleTerminal(status: string) {
   return status === "completed" || status === "promptCompleted" || status === "cancelled";
-}
-
-function isSteerUnsupportedError(error: unknown) {
-  const message = String(error).toLowerCase();
-  return (
-    message.includes("steer unsupported") ||
-    message.includes("steer is not supported") ||
-    message.includes("does not support active-turn steer")
-  );
 }
 
 function toolStatusLabel(status: string) {

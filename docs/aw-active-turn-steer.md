@@ -1,5 +1,7 @@
 # AW Active-Turn Steer 설계
 
+이 문서는 이전 설계를 기록한다. 현재 AW 탭에서 후속 프롬프트는 대기열을 통해 전송한다. [에이전트 탭 사용법](agent-run-tile-workspace.md#프롬프트-보내기)
+
 ## 배경
 
 GitHub issue #143은 Agentic Workbench의 기존 steer 동작이 사용자의 기대와 다르다는 점을 정리한다. 현재 UI의 steer 흐름은 실행 중인 run을 `cancelAgentRun`으로 종료한 뒤, 원래 prompt와 steering instruction을 합친 새 goal로 `startRun`을 호출한다. 따라서 사용자는 "현재 작업에 추가 지시를 넣었다"고 생각하지만 실제로는 기존 agent process와 run timeline이 끊긴다.
