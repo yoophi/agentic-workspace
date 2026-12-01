@@ -120,3 +120,4 @@ button:disabled {
 [data-element="Chat"] :is([data-slot="code-block"], [data-slot="bubble-content"], [data-slot="trace-collapsible-content-inner"]) {
   border: 0; box-shadow: none; outline-offset: 2px;
 }
+.activity-filename { font-size: .6875rem; line-height: 1.45; overflow-wrap: anywhere; }

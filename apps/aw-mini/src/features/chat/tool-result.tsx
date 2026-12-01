@@ -38,7 +38,7 @@ export function ToolResult({ tool }: { tool: ToolEvent }) {
     >
       {tool.locations.map((path) => (
         <p key={path}>
-          <code>{path}</code>
+          <code className="activity-filename">{path}</code>
         </p>
       ))}
       {delegated && (

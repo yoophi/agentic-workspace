@@ -59,7 +59,7 @@ export function Progress({ items }: { items: Activity[] }) {
               </Detail>
             );
           case "fileSystem":
-            return <Terminal key={i} text={item.operation + " " + item.path} />;
+            return <code key={i} className="block">{item.operation} <span className="activity-filename">{item.path}</span></code>;
           default:
             return <ErrorOutput key={i} text={item.message} />;
         }
