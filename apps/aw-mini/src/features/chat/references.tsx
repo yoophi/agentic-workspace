@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { MermaidDiagram } from "@yoophi/markdown-annotation-react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { File, Folder, Globe } from "lucide-react";
@@ -57,6 +58,15 @@ export function MarkdownText({ text }: { text: string }) {
     <Markdown
       remarkPlugins={[remarkGfm]}
       components={{
+        pre: ({ node, children }) => {
+          const code = node?.children[0];
+          if (code?.type === "element" && code.tagName === "code" &&
+              Array.isArray(code.properties.className) && code.properties.className.includes("language-mermaid")) {
+            const source = code.children.map(part => part.type === "text" ? part.value : "").join("");
+            return <MermaidDiagram blockId={String(node?.position?.start.offset ?? 0)} source={source}/>;
+          }
+          return <pre>{children}</pre>;
+        },
         table: ({ children }) => (
           <div className="table-scroll">
             <table>{children}</table>

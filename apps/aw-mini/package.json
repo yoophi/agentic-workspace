@@ -16,6 +16,7 @@
     "@shadcn/react": "^0.3.1",
     "@tailwindcss/vite": "^4.3.1",
     "@tauri-apps/api": "^2.0.0",
+    "@yoophi/markdown-annotation-react": "workspace:^",
     "@yoophi/workbench-agent-client": "workspace:*",
     "@yoophi/workbench-client": "workspace:*",
     "class-variance-authority": "^0.7.1",

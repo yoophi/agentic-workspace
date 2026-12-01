@@ -259,6 +259,9 @@ importers:
       '@tauri-apps/api':
         specifier: ^2.0.0
         version: 2.11.1
+      '@yoophi/markdown-annotation-react':
+        specifier: workspace:^
+        version: link:../../packages/markdown-annotation-react
       '@yoophi/workbench-agent-client':
         specifier: workspace:*
         version: link:../../packages/workbench-agent-client
