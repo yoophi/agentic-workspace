@@ -1,1 +1,20 @@
-{"$schema":"https://ui.shadcn.com/schema.json","style":"base-nova","rsc":false,"tsx":true,"tailwind":{"config":"","css":"src/app/styles.css","baseColor":"neutral","cssVariables":true},"iconLibrary":"lucide","aliases":{"components":"@/components","ui":"@/components/ui","utils":"@/shared/utils","lib":"@/shared","hooks":"@/shared/hooks"}}
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "base-nova",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/app/styles.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "iconLibrary": "lucide",
+  "aliases": {
+    "components": "@/components",
+    "ui": "@/components/ui",
+    "utils": "@/shared/utils",
+    "lib": "@/shared",
+    "hooks": "@/shared/hooks"
+  }
+}

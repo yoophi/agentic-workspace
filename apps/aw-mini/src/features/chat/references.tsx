@@ -1,37 +1,178 @@
-import { useEffect,useState } from "react";
+import { useEffect, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { File, Folder, Globe } from "lucide-react";
-import { HoverCard,HoverCardContent,HoverCardTrigger } from "@/components/ui/hover-card";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
-import { Collapsible,CollapsibleTrigger,CollapsibleContent } from "@/components/ui/collapsible";
-import { listFolder,type Entry } from "@/entities/session/workspace";
+import {
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent,
+} from "@/components/ui/collapsible";
+import { listFolder, type Entry } from "@/entities/session/workspace";
 import { Detail } from "./trace";
-function http(url:string|undefined):url is string {return !!url && /^https?:\/\//i.test(url);}
-export function Answer({text}:{text:string}){
-  const links = [...new Set(text.match(/https?:\/\/[^\s<>)\]]+/g)?.map(x=>x.replace(/[.,;!?]+$/,"")))];
-  return <div className="answer"><MarkdownText text={text}/>{links.length>0 && <Detail title={`참조 링크 ${links.length}개`} element="Sources" icon={Globe}>{links.map(url=><a className="block break-all" key={url} href={url} target="_blank" rel="noreferrer">{url}</a>)}</Detail>}</div>
+function http(url: string | undefined): url is string {
+  return !!url && /^https?:\/\//i.test(url);
 }
-export function MarkdownText({text}:{text:string}){
-  return <Markdown remarkPlugins={[remarkGfm]} components={{
-    table:({children})=><div className="table-scroll"><table>{children}</table></div>,
-    img:({alt})=><span>{alt}</span>,
-    a:({href,children})=>http(href)?<HoverCard><HoverCardTrigger data-element="Inline Citation" render={<a href={href} target="_blank" rel="noreferrer"/>}>{children}</HoverCardTrigger><HoverCardContent>{href}</HoverCardContent></HoverCard>:<span>{children}</span>
-  }}>{text}</Markdown>;
+export function Answer({ text }: { text: string }) {
+  const links = [
+    ...new Set(
+      text
+        .match(/https?:\/\/[^\s<>)\]]+/g)
+        ?.map((x) => x.replace(/[.,;!?]+$/, "")),
+    ),
+  ];
+  return (
+    <div className="answer">
+      <MarkdownText text={text} />
+      {links.length > 0 && (
+        <Detail
+          title={`참조 링크 ${links.length}개`}
+          element="Sources"
+          icon={Globe}
+        >
+          {links.map((url) => (
+            <a
+              className="block break-all"
+              key={url}
+              href={url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {url}
+            </a>
+          ))}
+        </Detail>
+      )}
+    </div>
+  );
 }
-export function Context({used,size}:{used:number;size:number}){
-  return <HoverCard><HoverCardTrigger data-element="Context" render={<Button variant="ghost" size="xs"/>}>컨텍스트 {size>0 ? Math.round(used/size*100)+"%" : used.toLocaleString()}</HoverCardTrigger><HoverCardContent>{used.toLocaleString()} 토큰 사용{size>0 && <> / {size.toLocaleString()}<Progress value={Math.min(100,used/size*100)} aria-label="컨텍스트 사용량"/></>}</HoverCardContent></HoverCard>
+export function MarkdownText({ text }: { text: string }) {
+  return (
+    <Markdown
+      remarkPlugins={[remarkGfm]}
+      components={{
+        table: ({ children }) => (
+          <div className="table-scroll">
+            <table>{children}</table>
+          </div>
+        ),
+        img: ({ alt }) => <span>{alt}</span>,
+        a: ({ href, children }) =>
+          http(href) ? (
+            <HoverCard>
+              <HoverCardTrigger
+                data-element="Inline Citation"
+                render={<a href={href} target="_blank" rel="noreferrer" />}
+              >
+                {children}
+              </HoverCardTrigger>
+              <HoverCardContent>{href}</HoverCardContent>
+            </HoverCard>
+          ) : (
+            <span>{children}</span>
+          ),
+      }}
+    >
+      {text}
+    </Markdown>
+  );
 }
-export function FileTree({relative="",onFile}:{relative?:string;onFile:(path:string)=>void}){
-  const [entries,setEntries]=useState<Entry[]>([]);
-  const [error,setError]=useState("");
-  useEffect(()=>{let active=true; listFolder(relative).then(list=>{if(active)setEntries(list)},e=>{if(active)setError(String(e))});return()=>{active=false}},[relative]);
-  return <div data-element="File Tree" className="pl-2">{error && <p role="alert">{error}</p>}{entries.map(entry=>entry.directory?
-    <Directory key={entry.path} path={entry.path} onFile={onFile}/>:
-    <Button key={entry.path} className="flex" size="sm" variant="ghost" onClick={()=>onFile(entry.path)}><File/>{entry.path.split("/").at(-1)}</Button>)}</div>
+export function Context({ used, size }: { used: number; size: number }) {
+  return (
+    <HoverCard>
+      <HoverCardTrigger
+        data-element="Context"
+        render={<Button variant="ghost" size="xs" />}
+      >
+        컨텍스트{" "}
+        {size > 0
+          ? Math.round((used / size) * 100) + "%"
+          : used.toLocaleString()}
+      </HoverCardTrigger>
+      <HoverCardContent>
+        {used.toLocaleString()} 토큰 사용
+        {size > 0 && (
+          <>
+            {" "}
+            / {size.toLocaleString()}
+            <Progress
+              value={Math.min(100, (used / size) * 100)}
+              aria-label="컨텍스트 사용량"
+            />
+          </>
+        )}
+      </HoverCardContent>
+    </HoverCard>
+  );
 }
-function Directory({path,onFile}:{path:string;onFile:(p:string)=>void}){
-  const [open,setOpen]=useState(false);
-  return <Collapsible open={open} onOpenChange={setOpen}><CollapsibleTrigger render={<Button size="sm" variant="ghost"/>}><Folder/>{path.split("/").at(-1)}</CollapsibleTrigger><CollapsibleContent>{open && <FileTree relative={path} onFile={onFile}/>}</CollapsibleContent></Collapsible>
+export function FileTree({
+  relative = "",
+  onFile,
+}: {
+  relative?: string;
+  onFile: (path: string) => void;
+}) {
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let active = true;
+    listFolder(relative).then(
+      (list) => {
+        if (active) setEntries(list);
+      },
+      (e) => {
+        if (active) setError(String(e));
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [relative]);
+  return (
+    <div data-element="File Tree" className="pl-2">
+      {error && <p role="alert">{error}</p>}
+      {entries.map((entry) =>
+        entry.directory ? (
+          <Directory key={entry.path} path={entry.path} onFile={onFile} />
+        ) : (
+          <Button
+            key={entry.path}
+            className="flex"
+            size="sm"
+            variant="ghost"
+            onClick={() => onFile(entry.path)}
+          >
+            <File />
+            {entry.path.split("/").at(-1)}
+          </Button>
+        ),
+      )}
+    </div>
+  );
+}
+function Directory({
+  path,
+  onFile,
+}: {
+  path: string;
+  onFile: (p: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Collapsible open={open} onOpenChange={setOpen}>
+      <CollapsibleTrigger render={<Button size="sm" variant="ghost" />}>
+        <Folder />
+        {path.split("/").at(-1)}
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        {open && <FileTree relative={path} onFile={onFile} />}
+      </CollapsibleContent>
+    </Collapsible>
+  );
 }
