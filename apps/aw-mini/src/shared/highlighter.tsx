@@ -8,6 +8,13 @@ import { createJavaScriptRegexEngine } from "shiki/engine/javascript"
 
 // Add the languages you need. Each one loads the first time it is used.
 const languages = {
+  rust: () => import("shiki/langs/rust.mjs"),
+  toml: () => import("shiki/langs/toml.mjs"),
+  go: () => import("shiki/langs/go.mjs"),
+  swift: () => import("shiki/langs/swift.mjs"),
+  java: () => import("shiki/langs/java.mjs"),
+  cpp: () => import("shiki/langs/cpp.mjs"),
+  c: () => import("shiki/langs/c.mjs"),
   bash: () => import("shiki/langs/shellscript.mjs"),
   css: () => import("shiki/langs/css.mjs"),
   diff: () => import("shiki/langs/diff.mjs"),
@@ -24,6 +31,10 @@ const languages = {
 }
 
 const aliases: Record<string, keyof typeof languages> = {
+  rs: "rust",
+  mjs: "javascript",
+  cjs: "javascript",
+  mts: "typescript",
   js: "javascript",
   md: "markdown",
   py: "python",

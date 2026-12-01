@@ -1,6 +1,7 @@
 import { Bot, Bug, CheckCheck, TerminalSquare, Wrench } from "lucide-react";
 import { CodeBlock, CodeBlockContent } from "@/components/ui/code-block";
 import { TraceLine, TraceTitle } from "@/components/ui/trace";
+import { FileContent } from "./file-content";
 import { Detail } from "./trace";
 import { testAssertions, type ToolEvent } from "@/entities/session/timeline";
 
@@ -26,6 +27,10 @@ export function ErrorOutput({ text }: { text: string }) {
   );
 }
 export function ToolResult({ tool }: { tool: ToolEvent }) {
+  const changes = tool.fileChanges ?? [];
+  const readPath = /^(?:read(?:ing)?(?:[ _-]file)?|cat)\s/i.test(tool.title)
+    ? tool.locations[0] ?? tool.title.match(/(?:read(?:ing)?(?:[ _-]file)?|cat)\s+(.+?\.[a-z0-9]+)(?:$|[:\s])/i)?.[1]
+    : undefined;
   const tests = testAssertions(tool.output);
   const delegated = /\b(spawn_agent|subagent|delegate_task|agent task)\b/i.test(
     tool.title,
@@ -36,11 +41,15 @@ export function ToolResult({ tool }: { tool: ToolEvent }) {
       icon={Wrench}
       element="Tool"
     >
-      {tool.locations.map((path) => (
+      {tool.locations.filter(path => !changes.some(change => change.path === path)).map((path) => (
         <p key={path}>
           <code className="activity-filename">{path}</code>
         </p>
       ))}
+      {changes.map((change,i)=><div key={i}>
+        <code className="activity-filename">{change.path}</code>
+        {!change.binary && (change.diff || change.content) && <FileContent path={change.path} diff={!!change.diff} text={change.diff || change.content || ""}/>}
+      </div>)}
       {delegated && (
         <Detail title={tool.title} icon={Bot} element="Subagent">
           <p>{tool.status}</p>
@@ -67,7 +76,7 @@ export function ToolResult({ tool }: { tool: ToolEvent }) {
         tool.status === "failed" ? (
           <ErrorOutput text={tool.output} />
         ) : (
-          <Terminal text={tool.output} />
+          readPath ? <FileContent path={readPath} text={tool.output}/> : <Terminal text={tool.output} />
         )
       ) : null}
     </Detail>

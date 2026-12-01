@@ -53,6 +53,7 @@ export function timeline(session: ChatSession) {
                 ? prev.title
                 : event.title || prev.title,
               output: event.output ?? prev.output,
+              fileChanges: event.fileChanges?.length ? event.fileChanges : prev.fileChanges,
               locations: event.locations.length
                 ? event.locations
                 : prev.locations,
