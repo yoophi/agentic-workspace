@@ -15,6 +15,7 @@ export function Answer({text}:{text:string}){
 }
 export function MarkdownText({text}:{text:string}){
   return <Markdown remarkPlugins={[remarkGfm]} components={{
+    table:({children})=><div className="table-scroll"><table>{children}</table></div>,
     img:({alt})=><span>{alt}</span>,
     a:({href,children})=>http(href)?<HoverCard><HoverCardTrigger data-element="Inline Citation" render={<a href={href} target="_blank" rel="noreferrer"/>}>{children}</HoverCardTrigger><HoverCardContent>{href}</HoverCardContent></HoverCard>:<span>{children}</span>
   }}>{text}</Markdown>;
