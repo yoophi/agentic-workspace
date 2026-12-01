@@ -1,3 +1,4 @@
+import { HorizontalScrollFade } from "@/shared/ui/horizontal-scroll-fade";
 import { CodeBlock, CodeBlockContent, CodeBlockLine } from "@/components/ui/code-block";
 import { useHighlightedCode } from "@/shared/hooks/use-highlighted-code";
 
@@ -6,6 +7,6 @@ export function FileContent({path,text,diff=false}:{path:string;text:string;diff
   const language = diff ? "diff" : extension;
   const lines = useHighlightedCode(text, language);
   return <CodeBlock size="sm" data-language={language}>
-    <CodeBlockContent>{lines.map((line,index)=><CodeBlockLine key={index}>{line}</CodeBlockLine>)}</CodeBlockContent>
+    <HorizontalScrollFade><CodeBlockContent>{lines.map((line,index)=><CodeBlockLine key={index}>{line}</CodeBlockLine>)}</CodeBlockContent></HorizontalScrollFade>
   </CodeBlock>;
 }

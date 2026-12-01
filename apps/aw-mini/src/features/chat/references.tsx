@@ -1,3 +1,4 @@
+import { HorizontalScrollFade } from "@/shared/ui/horizontal-scroll-fade";
 import { useEffect, useState } from "react";
 import { MermaidDiagram } from "@yoophi/markdown-annotation-react";
 import Markdown, { type Components } from "react-markdown";
@@ -62,12 +63,12 @@ const markdownComponents: Components = {
             const source = code.children.map(part => part.type === "text" ? part.value : "").join("");
             return <StreamingDiagram blockId={String(node?.position?.start.offset ?? 0)} source={source}/>;
           }
-          return <pre>{children}</pre>;
+          return <HorizontalScrollFade><pre>{children}</pre></HorizontalScrollFade>;
         },
         table: ({ children }) => (
-          <div className="table-scroll">
+          <HorizontalScrollFade><div className="table-scroll">
             <table>{children}</table>
-          </div>
+          </div></HorizontalScrollFade>
         ),
         img: ({ alt }) => <span>{alt}</span>,
         a: ({ href, children }) =>

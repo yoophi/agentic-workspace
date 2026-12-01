@@ -1,3 +1,4 @@
+import { HorizontalScrollFade } from "@/shared/ui/horizontal-scroll-fade";
 import { Bot, Bug, CheckCheck, TerminalSquare, Wrench } from "lucide-react";
 import { CodeBlock, CodeBlockContent } from "@/components/ui/code-block";
 import { TraceLine, TraceTitle } from "@/components/ui/trace";
@@ -8,9 +9,9 @@ import { testAssertions, type ToolEvent } from "@/entities/session/timeline";
 export function Terminal({ text }: { text: string }) {
   return (
     <CodeBlock data-element="Terminal" size="sm">
-      <CodeBlockContent wrap>
+      <HorizontalScrollFade><CodeBlockContent wrap>
         <code>{text}</code>
-      </CodeBlockContent>
+      </CodeBlockContent></HorizontalScrollFade>
     </CodeBlock>
   );
 }

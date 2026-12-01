@@ -1,3 +1,4 @@
+import { HorizontalScrollFade } from "@/shared/ui/horizontal-scroll-fade";
 import type { ChatSession } from "@yoophi/workbench-agent-client";
 import { useMemo } from "react";
 import {
@@ -62,9 +63,9 @@ export function Thread({
           <ItemContent>
             <ItemTitle>{p.title}</ItemTitle>
             {p.input != null && (
-              <pre className="max-h-40 overflow-auto whitespace-pre-wrap">
+              <HorizontalScrollFade><pre className="max-h-40 overflow-auto whitespace-pre-wrap">
                 {JSON.stringify(p.input, null, 2)}
-              </pre>
+              </pre></HorizontalScrollFade>
             )}
           </ItemContent>
           <ItemActions>
