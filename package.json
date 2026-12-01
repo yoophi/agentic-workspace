@@ -44,7 +44,7 @@
     "tauri:build:annotator": "turbo run tauri:build --filter=@yoophi/markdown-annotator"
   },
   "devDependencies": {
-    "openwiki": "0.1.0",
+    "openwiki": "0.9.0",
     "turbo": "^2.5.8"
   }
 }

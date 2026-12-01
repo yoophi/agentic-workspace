@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:9338d3447029580577bd305701bbb616fda875efbf3b70218038325264483d6b",
+  "claims": [
+    {
+      "id": "claim_548933da89a3476c826971b702b13324",
+      "statement": "`acp-agent-core` keeps application orchestration independent of app adapters: `StartAgentRunUseCase` reserves a run, launches asynchronously, attaches the session, drives the commander, and emits/cleans up on launch or attach failure through `SessionRegistry`, `SessionLauncher`, and `RunEventSink` ports.",
+      "evidence": [
+        {
+          "resource": "repo://crates/acp-agent-core/src/application/start_agent_run.rs#L13-L115",
+          "version": "repo-lines-v1:sha256:4f7f67f23a7d741f706323bfca9dc9d2f8683b9234ea41428110109a17d01506:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1OWMxMzU5MDY2NTYzMjNkMWM1ZWE0MTY1NGVlNjZhZmI1ODVhY2RjZmFlYWNhMTIxZDVlMzBiZjE5M2VlZGQ3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhMThkNDA5YWE0ZDUzYzIyNjFhYjRjNGRhMTg0NGJkNzBiYTg0NDcyNzk5ZmM1MzMwYjVhYThjODA3NWE4Yzc1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwOTFmYmEzOTU4YWE0NzVlMjBhYTU1OGM0OGRiYzlhOTM4N2VmMTExMDAyMDhiN2Q3YTcyODhmZjA4N2E3ODk5In0"
+        },
+        {
+          "resource": "repo://crates/acp-agent-core/src/ports/event_sink.rs#L1-L5",
+          "version": "repo-lines-v1:sha256:7c7b26620668ac755672def33ae3d6b21226782ae306b3b1d3ceda1d0cde6a69:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjQ4ZjFiMWViMTM0Njg0Y2IzZDY5YTUyMmEyZDkwN2U1ZmJhNTY4YTZhZDhjMGUyNzk3NzJjNmE3MGU3ZGMzNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://crates/acp-agent-core/src/ports/session_launcher.rs#L19-L54",
+          "version": "repo-lines-v1:sha256:925dc38b99241229658ff062ed1ea75feee1c70883dce577f647567310afb7a7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxNTM2ZmVkMzM1NTY1ZDJiNGVhYjE0NjBkYmI0MmYwYTg2NGU4NmJjMzczMWRkMDU2NzAzMDAyZWQ0ZGY5NmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiNGNkNWQ4NWQ5YWZjYTAwODQ5ZTQzOWI2NWQ4MDI5MjIwZjhjMDc3N2JhYWVmYzI1MThlNzE5ZWNiNTkyZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://crates/acp-agent-core/src/ports/session_registry.rs#L25-L64",
+          "version": "repo-lines-v1:sha256:66252ecb3ab40fd63c55e836df957d900b864593f5cdd3798639faf9738ae0ec:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0YTM2NWE5MGVjMTFlOTA0MzI3NTJjZjkzNzZlYzVlZDM2YjgwYmE1ZThlNjg1NGZjZjk4OTcwZDMwNDQ0NjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b72f93c143ed44e9a89295d832c0e454",
+      "statement": "The production `AcpAgentRunner` chooses a nonempty request command before the catalog command, injects configured environment plus an enriched PATH into the subprocess, and passes requested MCP servers to ACP sessions only when the initialized agent advertises HTTP MCP support.",
+      "evidence": [
+        {
+          "resource": "repo://crates/acp-agent-core/src/infrastructure/acp/runner.rs#L116-L167",
+          "version": "repo-lines-v1:sha256:a90916b63779de3f4e2c3e3ce41164bc6da7b0a2e40da67bc2beaeb494be0583:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiZDE1OGZjMDNlNDc2NDRjNzQzYmI2MWMyNjljODU1YzkzNjgwNDQ0NjJjZDg1ZjJjYzVhYTc5MTU5N2JjNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiMWMxYWY0MDE4ZTJkODBkMTNiZWE5ZmMzOWExOTIzODEwMzczOWFkNDcyNDMwNTk0YzQzN2I2NGUzYTQ4ZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2MzJjMTE4MzA2ZTk0NDQxMGI1Mjc5NWQzZDdhZGI0ZGZhYjRmZDk3ZTJmMmU4ODU2ZTU3YzY2ODM4YzljYjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhOGU0MzE3YTUzZjAzMWZiMGNkYzhiNDI0YzQxNzQ2NGFhMjI2ZTI4MjIwMzE3ZjQ1OGI5OTMzMTA1NjUwNDkifQ"
+        },
+        {
+          "resource": "repo://crates/acp-agent-core/src/infrastructure/acp/runner.rs#L218-L269",
+          "version": "repo-lines-v1:sha256:3d8644a5c0d79f8d0eb568d52d1a36aa356e8d92670980ff50f307234ab1cd24:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1NGZmY2I3ZWRmYWQ3NWYwY2IxMzI1Y2Y1OWY5Zjc1OTliYjhkYzk5MjQ0ODFlMTA3YjM3Nzc1OWM5MTQ4NzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYmEzZWFmZGZmYjRjOTE5YjA4NDQwMDAyMTQ5ZmE4NWU1MWM0NmJjODc3ODIxMTU4YjY5MDc0M2ZhMTRjMzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmOWJjNDBlYjVlYzFlOWFiMzliNjhhNTFiMGQyNzJkNThiM2U3MjEwMzg2MDk4ZjQ4ZWEwMDFlNTljNTM0MTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4M2Q1YTRlODc5YTIzMjViYjczZWZjZDI1ODI1NzQ2ZWJhYWYxOWU5YzkzMzRhOWRmODk5ZTA3MjQwYmYyZGEifQ"
+        },
+        {
+          "resource": "repo://crates/acp-agent-core/src/infrastructure/acp/runner.rs#L342-L366",
+          "version": "repo-lines-v1:sha256:c5d1333966fd3fe671a23f29a83212eb4eda63bdc5492484f80d04b05890d9fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkZDEyNzEwOWNhMjM1YWM1YjdmMjQ2MTk2OGMwOTE1ODU1NDgwZmZjNzkzYzgwYzgyZDRjOTk0N2E0MDFiYzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyNmU3N2Y4MzdmZWNlN2JlMmUzNTFkOTRmZjNkMGQwNmNjNzVkMGMwZWM1ZmJjMjIwOTU0MmUzNmVjNWQxNTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjOGVjYzQyM2VkYjBjMmVkNmVmMjlkYjc1YmY3OTRiNDYwN2Y3ODY5NTVjNzNhNWI3Y2I3OTJmNWE0OTgzYTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2b93ef74c49c48eda6f39e742dcbfa7b",
+      "statement": "`ConfigurableAgentCatalog` reads agent descriptors from `ACP_AGENT_CATALOG_PATH` and falls back to the static catalog when the file is unreadable, invalid, or empty; Kiro is explicitly identified as receiving model and effort selections as launch CLI flags.",
+      "evidence": [
+        {
+          "resource": "repo://crates/acp-agent-core/src/infrastructure/agent_catalog.rs#L166-L188",
+          "version": "repo-lines-v1:sha256:bdebe99647823bc78b934eb086287214746ffd08b5a77d199f6a8ac26bdceee9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkNTUyMWYwZTk4YThjYTFkNDZhMmQ4OWFhYjMzYTVjNWM1ZTJhMmZkNGZhMzIwNzc1NWQwZmU0MDE5YTU0ZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlOTA2YzE2NjkzN2JkODhhYmFkNzU1ZTZhOTIwNDlkYTlkYWJjYWM4NzAyMmIwZGRmNTFhZDBmN2QzNzE3NjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyMjc1YzZkOGQ0ZjFkMzRhZTQ4YTJlNDg5MDhlZmRmODc2NGY3MzQzODY4ZGFiMWExYzI3MTUxNzM0ZTlmYmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5OTdkNDY1YjA5YWU4ODcwZTVhYzM2OTllOTk2YzhhMDczMzJlMzVjNDIwZmE4MmEwNzUxNTVjMmE1YTAxZTQifQ"
+        },
+        {
+          "resource": "repo://crates/acp-agent-core/src/infrastructure/agent_catalog.rs#L7-L51",
+          "version": "repo-lines-v1:sha256:b2fb4efda5aeca7609e4c76ac5ce1b0ceaffa9411253cf55845ee30257c8fb28:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiY2ZkYjhkN2MxM2Q3MmMyNGRmMTA2MDJiZDIyNWI1MGMwZjAyOGIwNzRiMzFkYjNjMzlkOWQ0OGQ0YWQ2ODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhNDUyNWZiZmRlMzA0ZmVlZTNhODc3YTY0OWY0ZTkxNzMxNTZjMjViYWM4N2FhZjQwMTUwMDRiZTczYTg3MTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxYzY2YjlmMWIyNDE1NTgxZjk0NTBmZGNiZThkMTg0YTAxZWJkNDAzYzllNDg4NDJmZjRlYzM3NTE3MWRiYmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b21ae8f086d546f2b55399ec03ef712a",
+      "statement": "Hushline is a thin Tauri adapter: it validates goal and a home-contained absolute cwd, assigns the requesting window label as owner, emits shared run events on `agent-run-event`, and authorizes prompt, cancellation, and permission response by that owner.",
+      "evidence": [
+        {
+          "resource": "repo://apps/hushline/src-tauri/src/adapters/agent.rs#L109-L190",
+          "version": "repo-lines-v1:sha256:cad779e01a8470b20d1e986651391b2278bb15c071d57ecc6637f00873fd3d6d:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3MmU4MThiZGUwN2EzMWQzYzdhNDljZmY0NTQzZjk1MGU0MTZkYTBmYTViZjYxODA4YmJhOGU5NzFlMmJkNmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkM2Q3MDdmODlhZGNhYjA0NDQ5YWMwYTZlNTZjZGQ4NGRlMjM2ZjIwOGUzNWE3YWRmZGZmMmI1MzgwODM1NTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiZmNmYThiNmRmYWIyOWE5ODhjZTdkMDBiZDcyYzQ5YjJmOTIwNzE4ODZiMjYzN2ZlOWQxMjYwN2NmYjdmMzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM1ZjZmNDY2ZTU5Y2ZjMzA3MDNjNDVmNzJhZjY1ZGU1NGFjMzYzZDM1NGNjMWEzMzMwMzUwYWNkNDUyNDM0YzQifQ"
+        },
+        {
+          "resource": "repo://apps/hushline/src-tauri/src/adapters/agent.rs#L47-L88",
+          "version": "repo-lines-v1:sha256:3ccb1c579fd7c6ad4da74187d3b62692e60e47e40f449a12e70e051cb5d2d148:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5YWQwMGY0Y2EwNzI3Y2MxNzk5OTRhMzUyYjhlZDJjYjNmYmI5ZDgzNGRmMjNhZjYwOGVjZWMwYWQwMTY2ZWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2YTBlOThhMTk5Y2MyZjExYzJhNjg3MWU5MThkNzY4ODZkZGViOTlkNmEwYWRjYzIxNDI0MTBkYTcyYTk3NDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiZGI1ZTJlOWYzMTYyZDYwZDFmMjMwNTY5ZmE2NDYwNGZjZDYyNGM5NTMzYmE1MjExYThkNTdiMmQ0ZjAyZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiZGRkZDg4MjVhZDA1NzVhNDk5MmI0MDE1ODBlMTkxZjExODc4MGZiMmI0MmYyNGMwNDIzMGU5NDA5YmEyMzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a1ef9712b7fe471aabd0f607eb0e596f",
+      "statement": "Hushline deliberately supplies `NoopAcpSessionStore` to `AcpAgentRunner`; that implementation records nothing retrievable, returns no latest sessions, lists none, and never clears a stored session, so it does not persist ACP sessions for resumption.",
+      "evidence": [
+        {
+          "resource": "repo://apps/hushline/src-tauri/src/adapters/agent.rs#L115-L122",
+          "version": "repo-lines-v1:sha256:8cef6b5efcd0d1e590571afb919cd21f5b2c684ef8a803b73490d7e0954ffa7f:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2I0NDUyYTBjMjUwNThkZDU1ZThhODJhYTAxNzE3NDg0YTQ3NGQ3MmMzMWVjMzM2ODY5NzFkZjUxZmE2ODMzMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2Q1NTM5NTVjZDlhNDkxMWY0OTIzNmQyZTI1ZDNiN2E1NzA1M2MwODI3ZThiNzE5NWM5ZTYyNjc3MmNjNWM0OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWE5YzJlNTg1ZWI1YzJlOWM0NDdjNTc0YjBiOTA3MzI2OWE0YTRjOGM5ZjJhMjRiYTg5MjhlZmM5MTdlMTc4NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjYwMzcxYmFiZWE5MmQ0ZjY1ZjAwN2Y1ODFiZDhkMzcyZmYwYzI5MTUwNzYzOTM3N2UyZDlhNDIwZmZiZGU4MSJ9"
+        },
+        {
+          "resource": "repo://crates/acp-agent-core/src/infrastructure/noop_acp_session_store.rs#L10-L39",
+          "version": "repo-lines-v1:sha256:6ce8b40cce8930f8e136dc3df5be36c42ba4c31796c7f858e365f34f05455859:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkYmI5YTMyMGQzNTQ4Y2NiMTBmY2M2ZmFkMTJmMzAzMmRlZDc5NDE3ZmM4MDAxMzA2NDA0M2FhY2FhZTY3ZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzNDNiMjVkNzQ1NjUyMDc2ODM4ZjkwY2Y0NWRjNzNkMWUyNDY5NWU0ZGE0NjMxOGNiOTY1NjU3MWIwMzliYmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://crates/acp-agent-core/src/ports/acp_session_store.rs#L7-L28",
+          "version": "repo-lines-v1:sha256:13160bd62ed6ff488662b3e735ad3ecb79fda0952e921b4895ae2e72d0b566a7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3ZWMzZDBlMGVkMjgyZDU4NDg3NjMyMTQyZmIyNGE2MTQzNDBjMDNmNDc1OTI3OGIwZjVlNmJkMDI0YmNkNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2640cb0e67f64b108eebb34441509adf",
+      "statement": "Workbench assembly installs `McpLaunchDecorator` before bootstrapping the runtime, starts a loopback MCP server, and binds it afterward; each decorated run receives MCP URL, token, run ID, HTTP server configuration, and instructions, while revocation removes the run's capabilities.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-host/src/assembly.rs#L112-L124",
+          "version": "repo-lines-v1:sha256:51d87b6b8c3acb5b9a33cc43a06d0013239cf745a16535cc22b7ef38eb364e27:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4MzFkZjA2YWZmYzJmODMwYTk3NzkxNzE5NGU5OTNkOWIxMGE4ODI1YTM0MmE2Y2NkOWZjZTgyMjhhMThlOTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFhMzMxZGQ3YWRmODk3ZDUwMGM4YjZhMzZkZmZhZjdjMDVlMWEwZmJjZTFjYzc2Mzk2N2MwOTFjZDI1NmY1NDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2NDE5MTU4Y2ZmOGZmZWQxM2RiYjRjNzg2NDIxMWI0NjA4NjlmZTBmZjIyMmRlNGNhN2NiODQ3Nzg5NTFlNTQifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-host/src/launch.rs#L31-L62",
+          "version": "repo-lines-v1:sha256:974b6c51c2f723e711f18d616a4107c31404dc9a61f6bb8b5e47a7e6f0855019:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwOWNiYTc0N2E0MDc5ODc0ZjI0NzY3NDhhZTUwNTQ5YmEwYTE4ODE4NmI2ZWU3Y2QxNDY0Y2ZkZTJlOGNjYjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1YWRiZWNiZjdkZmFkNjlhNjBiNDAxNGU0YmY5NGE1YWIzZjg0NmMxYTBkZjMzMTUyOGQ2ZTcyNDRmYWZiY2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIxNjQ4YTYyYTVlMjhkZjg4MDYzMTQ3MmViYTljOWI4NTM4OTcyNDRlOTRjZWQwMDgzMTk0MjYyY2JkNTljYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1YzA0ZGZlMGE1NTVlNmM1MDg5OTI1N2UxMDE4N2IyZThiNDFhOTIxYWYzNzI1ZjFhMmQzZDYxMDZkNWI5MmIifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-host/src/mcp/mod.rs#L142-L180",
+          "version": "repo-lines-v1:sha256:b23f74fce41faa19e345d14e532ed2fc00b2b5f15e1120a4d42fcbd891df8574:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4MGM3MzM0M2Q1ZDVlM2Y5MzMxMDc0Zjg4YWM3N2Q5NzI2NmUzODQwM2M3MTU1NjljNGFkOWY3Y2I1ZGY3MmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxZDI2Yzg3ZGIyNmUyMWYxZmUwMmVjMzZmMDM2YTI1ZTE2NzQzZTVkNzYxZWU3NDVhY2Q0MmZmMmJiNjA4NGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzNTJhYzYyYTM2ZjI4NDQ4MjAwMjAwZTY5M2E1ZTMxZjVlYzgzOGM5NzAzNGYzYjc5ZjdkYjdlZjliMTY1ZDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_baf4d8b243724780a5c9c846edecc210",
+      "statement": "The MCP security boundary authenticates a random capability token to a `CapabilityPrincipal` bound to exactly one run, not a raw run ID; non-initialize requests require that bearer token, and title and exchange tools reject an argument run ID that differs from the authenticated principal before calling Workbench as that agent.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-host/src/mcp/agent_exchange_tool.rs#L120-L196",
+          "version": "repo-lines-v1:sha256:db21e776250b57dcf7e8acc7a1ca8201f98ac47d295ccd95a892f4168386a7c7:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3ZmI3ZGYyNjYxOGM4Zjc2MTE2MDFlODMyMGI0ZTZjZDYyZGMxOTg1NGViMGEzZWFkMDRmYzU3OTdhMjYwNzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhZmNlN2VhZThlNGMyMDMwNjYyNzk3NDE0ODY0MGNmNWQyYWRlOGQ4NzcyNjdhZTkzY2RiZDhkZTVlNzI4NzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllZWRmODE0OWQyZTI1YzA0MmRkMzM4NWMwNzcyOGZiOTc0MjA5MWJiZTU4MTgxOTdiZjdhYTk0MDk5MTVmNjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxYTYwMDk3NTRhZGEwYzMyNDQ0YTU2NTk4OWI3NDg2ZjJiMThlMmRhOWY3ZjY4NzM5ODRkODQxZmU4MTIzOWQifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-host/src/mcp/capability_registry.rs#L10-L58",
+          "version": "repo-lines-v1:sha256:69f89aabed53648e9c28338b6b31b96bc29407a6d057631ca240393ffb0e4a3a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiNDBlYjUzOWY2ZWQyNDAwZWRiNmYwYzViYzkwZjNkZTUxN2I1Yjg5ZmYxNjRmYTY1YzcwYjMzYTA3ZGM3MTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzOTA2ZWYyYmU5YWRmZTRkOTIzNDUwMTNmZDkxM2VjNmYzODVlNDRmMzNhYWUwYjEyZDJlYWQxMGRmYjE1N2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1MjE2MDRiMzVmYzQwYWYwMGNiYTRlZWEyZmQ1ZTJjM2FmMTg2M2IzOTExODVkN2JmNGJiMDllNzJkMGM4YjMifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-host/src/mcp/mod.rs#L199-L230",
+          "version": "repo-lines-v1:sha256:9f4ee8c1bdbf77be5028a64cce8b254e06705abb3be5d2d7631da51bd3aeb5b2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwYzY3YzZjYTk0ZGJjNzQ0NmJjODE5ZmJhZTdlZDQ5NWFkYTRjZDAzY2RjN2FiYzU0NTM2YTg5MzQ3OTk0ZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzYzU0NTBmZDc0YjM1MDlmYWQ1MzljZGNlOWMwNDdlNThmYjY5OTMyMTM1OWYwYjQzZGU2ZTMwNWRmZjVmNGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjNTdiN2FlNmZjM2M4ZDNjOGZjNmZjZWFjZGE0YmE2MmQyODMxZjY0ODBkN2I3YzY1OTQ2MzhiNmI3OWE1ZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhMTYzYzk3NThiYTc5MzlhMjZlYzc2YTZkMGYyNGYxZjcwNWFiNzExNDU2MjA3MjExZTY1Y2E5ODcyODlmM2UifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-host/src/mcp/mod.rs#L311-L344",
+          "version": "repo-lines-v1:sha256:9445a13871452c3dd319a9500d1e3221612d8e9fbcaa3be17c34ee62f1db0e58:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkM2YwMzljNjUxNWNmYWVlODUzODE3MWMzMzRjMjlmNWQ3MTIwOWQ1NDdmNmJjYTNlMTFmNDhjYmU5M2Y2ZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwZDk1M2YyYzMxZmMyNGJkNDU2YzNmZjRkMDFkN2MzNjE0M2U4MWIyMTYwMDVjZGJiNTEyMDA4N2QzNTk0ZmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmMDJmMWI0NDlkNzc2N2EyMDlhMDdiMzc0ZDUzNDEwNjAyNTkwM2Q1NzJiMTc5NmJjNDk3NTI4YzkwNTAwY2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxNmU5NDRiMDllYTcxN2Q4ZjZkNDVjY2ZiODBlMTBhMTY0NmNjZDllZDQyNDlmNmQwNmEyODUxMTA5ZDRiZWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_90e057d3abf042a3a3200115bee5b88a",
+      "statement": "MCP tool exposure is role-sensitive rather than token-claim-sensitive: `tools/list` resolves the authenticated run's current role from the Workbench runtime and adds coordinator or child orchestration tools accordingly, while handlers execute operations as the authenticated agent principal.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-host/src/mcp/mod.rs#L238-L253",
+          "version": "repo-lines-v1:sha256:f42b742686ad88392b5efc84f757db14ae255a1db1a1a6a0f8fa8053d4c8d2ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwYTlkMDlmNDMwNGNjZWU4MjIyYzQ2ODI3NzNkMDhhYjU2NmYxN2EyMGUxZTEwYjI3MjMxZDhjYzgzNzQ2MWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5YWM2NjM4MzdhYjcxODA0MTc4Y2JhYjZkNTA2N2Y2NGI2Yzg0MDQ1YmJiNTJjZmQ5YzEwYjRhOTQ3MjUxNTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5MjAyNzkzZGNjMTkwYWZiMThlYWRhYjdiNDA1MTllY2MzN2JhMzliNGVlODVjMzQyNWI2YWNhZDNhOGYyMGIifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-host/src/mcp/orchestration_tool.rs#L122-L171",
+          "version": "repo-lines-v1:sha256:5d2366b524e114ae045371221309f4f09a76696e92c5643cdbf67841049299b4:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkOWRjYTk2ZWY3NTE3M2IwNjc3YTdhMTUyMzI0NTFhMjdiNDdkYzQ0OWQ0NjYwMzQ4NTIwOGE3ZWE3ZDczNzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkMmRmMjUyNTBhNjkxNDViODA0MTQ5NjMxYTFmN2JiNDE0ZTU3YjQ0ZTc4YTEzOWE3MDdlZmUyZGQxYmUyMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYyYzg5Y2Y5MWExNDU1MjUyOTlmYjgxYTdlNmQ0OTViYWFkMGIyMTgwZGNhM2ZiODUyMzA4NWE2NWQyZWMyNzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmOThhMmEyZmZlY2JkOTQ0ZTUxNjA5NWQ2YjAwZGY2ZGVmZjRjZDBiMmQ0Mzg3MjljMDdjNTYxZTQ2N2UwN2MifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-host/src/mcp/orchestration_tool.rs#L43-L74",
+          "version": "repo-lines-v1:sha256:0539f4b6f4f428c4e87bc7375c86a42a2b1216f27a585ae92b5ad4ae781c1191:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0Mzc0YzczMmUyZDljZTI2ZGYyMDYwZjhhMTExNTI0NTJlODZjYjYxZGI0ZDk0ODBiOTEzM2ZiYTVjMTg3YWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwNTQwMTQ0Yzk5MmMzODJjNTdlYmI0MmNjOGY0NzlkYzJhZDVmOTRiN2E0YWZkMjhhMDgxNmRkODg4MGQ1MzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhZjA4ZTEzNmFiNzFmN2FiOGRiZjAyMTk0YjllYzcxN2VjMDRlMDQzMTkyY2I3ZTlkZTY4MDBhZTU1NTRmZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlMmMyNWJkNTc2ODQzODJjYjVkODQzZGU2MDRhNDcxNjMyODJhOTg4OTNjY2Y3NGE3MGY1ZDI1ZTFhY2NmOTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1b8cc6dd7cfd44869661a557024175fa",
+      "statement": "Accepted MCP tool calls run as server-owned detached work so client disconnection does not cancel their effect; shutdown drains those calls, and a server that stops accepting calls returns service unavailable.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-host/src/assembly.rs#L127-L135",
+          "version": "repo-lines-v1:sha256:4368bd6465dfbc0c8456e41ce9d6cd17643a07c9f7adbb627155d9654a7924d4:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjliMTk4MmU4ZGQ3NDgxMTgxNDZiMzlhMmQwMDYyZjQwODFlMzQ3NzliODY3NWMyMzRjNGZiMTI0ZGMzOTM5MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGVlZmI3YTExM2E4ZDE5ZjMwNDA5MTBiMWIwZGU1Njc5MzAzOGEwY2IwZWNmMjc4NTNlNDliMGYzOWE1MDM5OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2MzMDU5NTZlM2Q2YTE3ODEzMjlhNmJmN2U5NGM2YjZjZGVhMzk1NjhlYjNkZDE1YjljMGIyZmYzN2ZjNmFlNyJ9"
+        },
+        {
+          "resource": "repo://crates/workbench-host/src/mcp/mod.rs#L254-L281",
+          "version": "repo-lines-v1:sha256:b7bc719f577c0b16d12efc902406d1494bb2afe4606b2a9699c2f3c6d64e68e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhYjBiYWE0MTBlNDY3YTI4MTc5MzBmMzNmNTRkM2YxN2Y3NDcwMDNhZWRkMzU2NzZmMzUxNDM1N2RjYTRkMjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhMTQxYTM2NzViOTE3MzY4N2M2MDYwYzhjZDBjZTJkZDczYzdiMWVmNmU5ZjRmMmUxNDM0N2JhYzVjMmQzZWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_db6b2902c57043a0a8a23beee8a90f49",
+      "statement": "The shared TypeScript agent client is a Tauri command/event wrapper using camelCase ACP run contracts, including subscription disposal for `agent-run-event`, rather than an HTTP Workbench client.",
+      "evidence": [
+        {
+          "resource": "repo://crates/acp-agent-core/src/domain/run.rs#L38-L65",
+          "version": "repo-lines-v1:sha256:940c3d17084371152ec68a8593929d41039ccc525b36628f59a00bacf35004b8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmYzQ2NGFmOTZjMTRlMmM1YjQ2ZmQ3ZGU3MDczY2U0ZDIzYjk5ZGFlOWUyZTYwZWI5NmNiMjhmNmQ3MmM3YjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiNDI5YzlkYzJmYmU0ODZkOWNkNTAyNTg3ZTA4MDM3NTgxZTgyYjViMDM0YTZhZTFmNjkzNjgyZjQ4NzdiYWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1MDliMTBmZTI5MjQ2ZjcxM2Q3YzAwOGFhZDhhMDMwNWZkMTlhZmQxMDRlNjBmOGVkMGM1YTk5NDMxYWI5N2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlOTM0YzU4ZDhmNzA1ZTdkOGZiMTRlMjc3MjU5YWRhNWZjNjRjZjYwNjdjYTYyY2QzMTIxNmZjNDE0YmU1ZGEifQ"
+        },
+        {
+          "resource": "repo://packages/agent-client/src/repository.ts#L1-L76",
+          "version": "repo-lines-v1:sha256:da1f47356420e5ffcb140f81b824155b299acb07120c4a9ba7c0b6ef40facfa3:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyZmE3Yzc1ZTQ4MzBjOGUzMjFlMjI0NmUyNDBiOThjZWZmNWI5ZWI4ZDM4MGE1OTkzMTk1ZjcxNGM2ZTM0YzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://packages/agent-client/src/types.ts#L1-L47",
+          "version": "repo-lines-v1:sha256:601c7407b8d1465e0d1b69ca2c98fbb6849fbf723a0ebccfc22ddd60a757fd4d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmODY2NGVmZGMzODJjYjQwZTRmN2NkNzExMjk1MDI4ZDg0NmE1OGViMWUwNTFlYzYxN2JkNjcyODhkZTQxNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiNmU2YzQ5MzRjNjIwMTg3ODYzOWZiMWI3M2E2NDhjNDU2MTNkMGJiY2U5NjVhOWY5ODE2NDg1MDUxNTAwYzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjOWY1ZDJiNTk2OWVkZjE0MmZmOGNmOWE1NTYwMTY4YTMyZWU0MjFjMGNkNTNlMDE0N2FmMDM5OWNhNWYwNTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T15:21:58.637Z"
+  }
+}

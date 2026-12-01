@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:208cdf1f65673875624b5b961bff445a762ccb20f067982dae42fd291d936900",
+  "claims": [
+    {
+      "id": "claim_4f45f6b64b544bdcb19ceb65c7ef78f6",
+      "statement": "Workbench stores project, saved-prompt, goal, and agent-run-settings aggregates as separate JSON files directly under the app-data directory, while its server-owned SQLite ledger is placed at `workbench/ledger.sqlite` beneath that directory.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/infrastructure/data_paths.rs#L19-L52",
+          "version": "repo-lines-v1:sha256:b1066ed901b972a9aba80ecb10329e7e5ec4d771a9229974cff53bfb8f4654b2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjNzk5ZWI2YzcxNzk0OWY5YWJmZTA1ZmFhN2QxNTAxN2ZhMDgyODk4YWI0MmY3MDNlMmMyYmUzYzNhN2Q3NDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyYjI5NTJhMTg5NDZjYTZkZmVkODk4YjA4NmY3ZmNhM2Y1MmZjNzcxNzQyMmJiY2QyMGU5MWQ5NzAxYjZmZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzNmViOTk5Mjc4M2EyYjYwNTEwYWQ1ODUyYmEyYWExYzM4YWVmZTc5YmU0OTAzMGNkMGQzY2UwNGQyY2FjOWMifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/infrastructure/storage_coordinator.rs#L23-L67",
+          "version": "repo-lines-v1:sha256:2b7f7686515d47690a2e6fff0b88f8468321c094a4990f0544f22f09b9008378:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwNGE1ZWQ1NTlmODdmMzdmOGE4ZjcwNzI0ZWZkMjZlMmQxY2I1ZWUzN2UxNzEwZWY2OTY0NTYxYjdjYTZkNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxZjMzMzU3NzFkNDNlODE3NTk2YTJhYTdkNTAxOWI0NTIyY2E4NjcyNDFiMGNkYjY3Mjk4MmQ0YjZhMDIyMjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2e243bc614554fd694c158ea589c0908",
+      "statement": "JSON aggregate access is coordinated per aggregate: reads, writes, and backup recovery share the same lock; a typed-corrupt primary is recovered from a validated `.bak` file and retried once, while writes use a temporary file, backup, flush, and rename.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/infrastructure/json_store.rs#L141-L190",
+          "version": "repo-lines-v1:sha256:4f345a041a33b8b68b2a39a7688f91132c5f82e15e768ed88c3c978a047e694f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmMzU5NGVjY2Y3ODUzMWRkMWI2ZTY4Yjc0MWNhYWYyMjlmZmQyMzAxYjY2MDUxNDlkOTEzOTdmYmQ3N2ZhYWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhYzcxN2NjY2FkYmNlZTdkMjY1OWFiZDg0ODUyZWY5M2YzNTljZjcwZDc1NmQzMTg5NWZhN2I1ZTQ3Nzc0MzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0ZDlmM2E1ODgxODE1Mzc1YzM3Y2M3NDVjZTg5NjJmOGU2MzBjNGRlODcxOTdkZTcyMWJmODc1YzZhYjJiZWQifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/infrastructure/json_store.rs#L45-L126",
+          "version": "repo-lines-v1:sha256:1a113d0de38bca574c5783aef0f45fdbbdedf0c10d2ee73f3e7f746796dece56:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNDI0YTE4ZDRhNGNlYzhiZDQxMTRkZjRkOWIyM2VmMzhkZTRlNzFiZTYxYWNhMzAyMWI0OTFjMDkyNDU2ZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxNDEzMmU0YmJkMzY3NmIwYWY2ZmE5MTA4YjMzNDY3NzMyMGMxYzJkODk2NzM1MDk1NDE5NmU2Mjk0YjQ3ZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhZDM5NTY3OWQ2Y2Y3ZTk3YTc3NmQ0ZWJlYjM3YWI4ZDIwY2ZlMWY1ZDY5YWNmMzY3YTBhMmViYjM3N2EwNzUifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/infrastructure/storage_coordinator.rs#L144-L205",
+          "version": "repo-lines-v1:sha256:511396886d55a9634187924fa0993408368e8c4c661d25072bd96e2c7ebacdec:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkMjAyMjA0NDQyNzY3MDc3NjUzZDkxOGNmMWRjODVjOGVjMzI0YjU2YTE5ZDJiZjFmZTUwNjdlOTc3ZDE5ZTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyNWRmZTY4NGQ0OGJjMmVlOWYxMGFiMjNjMGJlMWQ5MzA2MmMxMTFjNzY1YTIwZTZhMDgwNzk1ZDU1NzY5OTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5ZDBkMDhmODNiMmY3OTEwYWQyYjI5ZWZjZjUzMGIyNWRmNzBlM2Y2ZDg2NmM0NWJhN2M0MjlmZTVmNjM5ZjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_880dd2c0492445918c78ea8c718d41c9",
+      "statement": "The SQLite operation ledger uses one mutex-protected connection configured for WAL mode and models command records as `pending`, `applied`, `failed`, or `unknown`; completing a pending record increments its aggregate revision in the same transaction.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/infrastructure/sqlite_ledger.rs#L1-L8",
+          "version": "repo-lines-v1:sha256:3cdf2674a6e60689b0c43daf02346a12bccb0c3ede96d0ad8ca62c338cd53f97:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTJlOTEzMjJkNTQwYzg0YWYzNDFiZGUxN2RjNDUxOTNlZjcwNGE4ZjUwY2I2YTA4MmE4OTRkMmIyN2MzOGUxMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODhhODY5ZjUwOGRhZWY2Yjg2YTA2OTkzNzM2NTg5MzM1NmI5N2MxZTk2ODExMDkzYTk0ZDVlMmIzNzIyMDdhZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmRhYmRiMGExYTI4Y2RlYWQ3OWI3MTk3NDAxOTQ2ZTYzMzk2MmRmOTdkYmQxMjE3MmZjMjg3NTRhYzMwNDk4NiJ9"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/infrastructure/sqlite_ledger.rs#L143-L169",
+          "version": "repo-lines-v1:sha256:ec170c56a6e72eec60f8f308061463d60c05abbe0c556bb76bfb2811749c6f0b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyYTUyNGNiNGZmMDQyMGJjOWE4ZGI5ZDVmMDUxZWNhYjUyYzRiMWYwY2ViZTI3NGMzMDllZmUwNzZkYjA4Y2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiODlhODQyZjk1MzRhZDYxOWQzY2MzZTFmNDZkZDQzZGM4NjMzMWQzMjNhZWRkM2U2NjUwNDUzYzk5MDEyNWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlNDFkNWJiYjYxMTdjMmQ0NjQwNDA1ZDQ2NDE4NWZhYzJlNzQ2YjBjZGVlMDRiYWY0MzI1MTNmMTRkMzkzYWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiMzQ1ZGJlNTQzNzJkNDcwMTI4YjhjNjA1OGI5NzBjZmFhYWNkZGJiYjYyMjNjMmFkZWM3ODVhYzFlNzlmMjMifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/infrastructure/sqlite_ledger.rs#L237-L267",
+          "version": "repo-lines-v1:sha256:ef72bf694ef2b1b2474a8a596a135fe6a41cc1f3585b239563cc21947bcc4f76:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkMTNjMjgzNTY1ZTA0MzhkNDk3ZWFlNDcwYjNkY2RiMzJmMzIxZDg3YjdiOWNjMTVjMzc5NjI0MjIyNmU3MTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkZGRmZWY4MzIyNWJmOWFhNzk1OTg3YTE2NWJjNDZjNGRkOWFmZjg3ZDYxNjc5NDE4M2NlMTM2ODM2OTZmOTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4NWJkMDZiMjI5NzZhMzFhMjQxMjI0NGVlOWVmYTFmZTdjNGNmMjRkZTJlMTA0YmE3NmUzMDdjMWE3YWE4NTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmY2IyY2JkMTA0ZGNhMTAyZjc3MWMyMjFiMTgxMTI3YjcxYjM0MDM3MjkzNTE5MmI3MWQ5YTY4NDRhYjRiZWMifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/ports/operation_ledger.rs#L7-L31",
+          "version": "repo-lines-v1:sha256:959db654d0f13581b4bf57c82a3c3baeb484d49c14ef88b83389714980721dc4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4YTM4OTMxZGVmOGEzZjFlMjYwNzQ4YzcyOWU5NjM2OWJkNDE2NzNiYTA2Zjg5MzY4NjkyNzBiNzY0OTljZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3NjUxNmZmMDI5M2NmNzVmMWFkODUwOWE0YjA4MTg4Njg1ZWNhYzE0ZmM2MDJhMGEzMjQ4NTNhMTNkYmZlNjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/ports/operation_ledger.rs#L97-L120",
+          "version": "repo-lines-v1:sha256:9d79580276cf37fa7d7fcca0b1d5572bed1ead580dfa61429883d5189ce063ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExNzA2N2U1OTk1YmFlMGY0ZTVjYjI2NTYzMzJiM2Q0ZTkzMzY1OTRlNzU2ZGFiYmJhM2FlNDU2MmIxYjdhOWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmNjdjODlmMjcwMDM4Nzg3OTFjZDIwZDk2YjljNzA1YTcxODU0ZDM1ZTIyMTU1YTc3NjFkOThkMGQwOTlmYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9c9d6b0f156e4e608d1e653affdb65bb",
+      "statement": "Terminal ledger results are retained for 24 hours: `applied` and `failed` records receive expiry, while garbage collection deletes only expired terminal rows and preserves pending rows, unknown rows, and aggregate revisions.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/infrastructure/sqlite_ledger.rs#L20-L22",
+          "version": "repo-lines-v1:sha256:1152a2df9f6105268777ab3df4f9c5ba3697e13345c288943e1808a12d7ad9c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjVmN2NkYzVlZmZlNmFkOWE1ODcwNDExZThiZGQ0NzljMTFhYzA1NmY3NGY2Yjk5YTNlOTA4ODc0ZGRiY2MwMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTg1M2RhOGM1MjZhNGFkYzcyNjMzNDU5NDJhOWRiMmRiZmQ3N2UyMmE2YWY4MTRlNThjNzJhYzNhZTFlZmQxNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGEyNDNlNDQxZDA4MWE0YjViZDBlMDMxNmEzN2ZjNDc1ZjE2ZGE3YmI5OTJlMjkyNDYwMjJkMzBiMzAyN2U5NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGI5YzIwYTVmYTY1NjVlMTQ4OTZlODU5YzNkYjE5YzFjOTYxZTU1Njk0MWJkM2Q5ZWE4OGJlNDM3MWQ4NGJiZCJ9"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/infrastructure/sqlite_ledger.rs#L248-L267",
+          "version": "repo-lines-v1:sha256:b21a5656f4ea7cce394f5dbdc24fc4beb18e60cbf91b3e50253e30f0e27746bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkZGRmZWY4MzIyNWJmOWFhNzk1OTg3YTE2NWJjNDZjNGRkOWFmZjg3ZDYxNjc5NDE4M2NlMTM2ODM2OTZmOTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyYjcxMzJhOTdlNjc0ZTY5M2E5Yzk5MjRhNWMyYTVjOTliMTdjMTcwMzliNzdkYWE0MWYyMzc3OTllOTBjMWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmY2IyY2JkMTA0ZGNhMTAyZjc3MWMyMjFiMTgxMTI3YjcxYjM0MDM3MjkzNTE5MmI3MWQ5YTY4NDRhYjRiZWMifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/infrastructure/sqlite_ledger.rs#L467-L486",
+          "version": "repo-lines-v1:sha256:4205f33d6028ac32aed63bbf6b03268eaecf19015f42f9480cb184b8c2f10dbe:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhMmI0MTM1Y2M2OTRjYzU2MWIxN2EyNWU5MGZjZGE5YmJkNDE2MDcwOTIyZjU1ODQzM2FiZmM2NWEzYzRmOGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjYTU2MjA0OGQ5MDM1MTJkNjk2OTliNDQ1NDQ0Mjc1NmI4ODZjMjc4ZGE4Njg2NGE5YWZjMWY5NzgyMjc2NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI5OTA2ZmFjY2U1YmE5NWZlNTgxNTA1NmI2NzFkNzk0MzY1YTE4MTNlM2JmNzczNDAxYmFmOTY4ZjlmOWViMjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3ZDNiZGI3MzI3ZTNhZDA0ZjdmZjg0ODQzNzE2OTJhMTI5Nzg4ZmZmMDg1ZGNkOGI1MDMyYzVmNTJhZTNlYTMifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/ports/operation_ledger.rs#L112-L117",
+          "version": "repo-lines-v1:sha256:0d2b2130261d4c2e1dc80a505255049287f53bffd5d374c3c0baa108a9ccba91:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDBmMzBiYzhhZTZiYzVkZDdiOTExNGMyMDBlMWEyNDVlNzBhNWI4NmQ2MzA3MDFjODBmNDAzNWNkNDQ3ZDI1NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTJlYmRmNzg3ZTg3MDAwYmRjZjBmOTI3ZWMxNTk4YWZlZTM5ZGFmYWU5ZTQ2Yzk5NDk5NDk4NmM3MGFlNDNmMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDRjZDljYTlkN2RmMzIxMGE1N2NkMGEzMjIzOTBhMmRkNmNjMWU4NmZiYTM1ZjVmNjE3MTk4NGM2MjdlYjhjMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmM3OWY0ODRlN2JlZGQ5ZDJmYjBiNGE5MTNmMDk0MDVjNGE2YmFiY2FmZjVmMjFjMmYxMTUwNGZkMWU0MDNiYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_567e78b26109423f8d9290a3641458e8",
+      "statement": "Ledger-backed mutations commit `pending` before the side effect, apply the effect and ledger completion while holding the aggregate lock, and leave the row pending with an unknown outcome if the effect was saved but `complete` cannot be confirmed, preventing a same-key retry from re-executing it.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/application/idempotency.rs#L53-L108",
+          "version": "repo-lines-v1:sha256:368888cf6eb2c6919a376a90a0c164657a33e6c9c19d8852333ac95aa35cbee4:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzZTRhYjQ2Y2JhY2QxZDgxOWRjMTFjNDE1NTRiOWRlNzRiYjJjNmIxY2YwNmEwYjI4MzdmNjU2NmMwMjg4NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1Y2Y1ZmMyM2YyYTZkMjNjM2VhNTFlNzJmNWU4OTZjNzU1NWZiYWEwNWNkNWIxZWExODJiZjk2MThhOGU4MWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2NzhhNmFmNzgwZDQxNDZkZGNjOWJiZWVhMzA4Yzc4Y2RkNzZjMGY2MjhmYTNkNmM4YzA4YmI3OGJhNTg2YzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0OTIxN2ZiNTZkMWRhMGRkZjZlZjJjMTY0ZmI0YTUzZWFlNTljYjI5NGZlMDY0ZWZkZjY1YWJmNjU1ZjVhZWYifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/application/intent_first.rs#L1-L9",
+          "version": "repo-lines-v1:sha256:136ef5896d48432ca1db742aa4254bfe4a2f43035c00592c902282c69d0b2483:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjU3ZGEwNmI1YjU2ZTMwYTMyZjc1M2UwMTgwMTIyZjk5OWMzMjUwMzIxYzk4NDFhOWM5MTliMWYxZGU4OTZmOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTI5YWQ5YzNkMzg0NTcwMzQxOTcyNTU2ZGJmZDRhNzk3ZTk3YWIwYmUzNGExM2YxMWQwYTVkYTFmZGRkYTM3YiJ9"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/application/intent_first.rs#L229-L350",
+          "version": "repo-lines-v1:sha256:03ab303d6ac4b0d8faad4301b07a465ee8832916917c6419e6235acfefb2360d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlZjAyZWYwOGVlYjYyZTQ3NjJkOWNjYzEyZjQ5ZjZmMjMwNTdjNWVhYmQwOGJjODI0ODdiMmU1Yzk1NDdhMWM4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiZmMzNjJlMDNiZjk3MzdiZmJhZDZiZGY1NmQ5N2RkZDY3Mzg2MDA0ZDJjMDBkZjBlNThlMTVhMThlYmEyZGQ2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5YTA5MTE0ODZiMGMzOWExZTQ1ZDhlMDU1YjU2NDczMTY0YWYwODJlMzRlOTA2ZWJhMmI1NjczNjJkZDZmNGZkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxNzU3ZjJjNTcxN2FhOTVmMzgyYjI2ZTQxYTZlOGQ0ZmI0ZmI1NDg1NWI4YjRkYzI5ZDNkZTYxOGRmN2E4NWZlIn0"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/application/intent_first.rs#L351-L384",
+          "version": "repo-lines-v1:sha256:038b4b176ec210470d537ec96aff967a8cefdd119d6be7f7af6215f67c5d3a7d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzYjA1OTc4OTYyMWM0YjJhYTk2NTk3ZGJkNTQ0MWY1MjEwNmU0OWY1YmZiN2FiZjVlNzdjODlhNDQ0M2VjMDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiZjg2YzhiZjYyNjk0OTg2Mzk0OWJjZDgyZGJkMDVlYjYzY2VhOWEwZDZiOTJmZTJjOGM0NWQyNWI0NDA1YTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliY2I0NjZiMjdjMzc2MDc4OTk1M2RjZjBmNmNhNWUwODEzZjQ0MmQ1OTdlMmIzNWU2Y2U5OWExNzQxNjc2MGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0781d2fc0bd1407a9cc070e5bed92baa",
+      "statement": "During bootstrap, Workbench migrates and garbage-collects the ledger, initializes cached aggregate revisions, creates a new event epoch and in-memory services, then reconciles pending records; reconciliation only marks evidence-proven effects applied or otherwise unknown and never reruns the original command.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/application/reconcilers/mod.rs#L1-L46",
+          "version": "repo-lines-v1:sha256:c3d94b93bc9937c50262311fa673215b69695ce786fa30b58e949c0c6f5e2ba8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwMDNiYmJkYzJmZWU5NDQ2YmE0OWVkNGJkMGU2YWRhZGEzNjRlMWMxMGUxYzVmZTg5N2ViZmMyYWEzOGJiMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4ZDBjODk1ZmU5ZTU4ZjdjNDVhYjUzNjM3M2Q1OGFkNjRjYjY3YzQ1MjcyNzA5YWY1M2JiNWFmZTlhZmQ3NzgifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/application/workbench_runtime.rs#L280-L384",
+          "version": "repo-lines-v1:sha256:f8c18cab7c4a1c0e69323ebc84ca330f9562d8e0d330451c518e97e8e4598a2b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2MTQ3NjYzYzdlYTAwN2M3NGU1ZTM0ODY3MGJmNTIwZWU1YjEzYTc4ZjUyN2ZiZThjMTk0NzI3YTkyODFiYjM3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiMDEzZDhlMmE1NTY4NGJhODhjMTE3MDg2NzhkOTQ4M2VjMjMwMmYzNTEwMjM2ODk5MDI3NzBlODc4Y2EyMDVhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3N2ZhN2Y3MmZhNGQ1ZjMxZDcxMGZlYThhZDk4YzFkYmZlNTAxM2U2NWQ2YjliOGZhNGQ5NzM1MDlkYzU3NmFmIn0"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/infrastructure/sqlite_ledger.rs#L491-L525",
+          "version": "repo-lines-v1:sha256:8bd5e59d8b28eb799cb4ac86f716b60d06dc29e298eb5a4e24d06e22f29e81ee:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4YWZjNTllZDMwYzA5MmI1ZTUzODk4MGIzNjlkZDJkNzk4Y2VlNDE1NWQyNDU3MDU2NjMyY2MyMmYwOTRjNDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyMzUxMWZjNTRkZDEwNmY2NzZkM2JiOWI3MTVkNGZhMjMxYTZmYjMwZWQ0NWE2MGU5NWFlZjBhNzc0ZTFmYTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjYmM1NmFiZmQxMzYxOTk2MGQ5NDI3N2ZkMGViMGNhODIzY2Q1N2NkZjkzNWVkNjVhZjdlM2MzZGMxY2FkZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4MmVlNWI4NzNiZTE4MGU3NGU4NTU3MDk0YjJiNTFjNjNkNjZlOGI3N2Q5OWM3MmY2MmFlZGNlNjMzZmI4MGYifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/ports/operation_ledger.rs#L105-L111",
+          "version": "repo-lines-v1:sha256:f3268515c6ab012872c8223b3fe15df1f9e19fb898b17689468a8f2616f6a4f2:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2JhNmI0MmU2NGE1OWZhZTRkNTZiOGZiOWVlOWFiMzU5YWMyNWNhMDZkOWEyYjlkZmEwMDE0YTc3NDI5NTQ2NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTRjNDcyMGU3MmViZWFkZTNiMWUyZTVkZjgzMjkyY2ZlZDRhNGViODM2ZGZlNGFiZWQxMGYyMzE5MjRlZDM3OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjViZjYxMWFkNmE3NjFhOWYwMWU0ZWJhYmVhZWI5ODEyNjU2OGJjZWFhMmQzOWZkYjQ4YTlkOWFkOWFlNmM0OSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f5b9e49622134e09a40ac10a03f3f42c",
+      "statement": "Bench, run, exchange, and epoch-idempotency state is memory-only: closing a bench waits for admissions, cancels owned runs, removes exchange and event state, drops its idempotency scopes, and removes the registry entry; the registry itself is lost on restart.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/application/bench_service.rs#L230-L383",
+          "version": "repo-lines-v1:sha256:3becd164a64bd2cffcdd0f04c931c570c2c14c96570e90ba9e19a90cb78ce7fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkYTVmODUzOTM4YWMyYTRlYmVjNTExZjZkYWViMDQyNzQ0MWIwMWU3YmUyZDhlMGQwYTcwOGE3ODYxMzdlNzE5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5NzE5NjFhNjQ0ZjE3NGMxNTMxZjMzNDQ0MTNlMzY5ZjFiNzc1YzMzYmFmYTYyOWUzODQzOGIyMzlkYjA4YjhiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/application/epoch_idempotency.rs#L211-L241",
+          "version": "repo-lines-v1:sha256:6460f2fafeaf802310327777ebc8ff5e598bdcab0c42026c91ed24e6906c640f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5ZGVlMzhlMDNjM2ZhN2ZmOGY0MjUyNWMxMTljMjRkZDUzOTk4NTU4NjE0MTQ2ODJjOWRiOTU3ZmJlMmQzNmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxMWI5ZTM2ZmEyODY2OWYzMWUyNmQzYjlhYzRkNzBkMDhlYTBjNzQ3MWE1OTE0MWRkNGU5MjQ1OWRiZjNhYjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwZTMxZWYwZWU4NjZjYjcwMTU3ODgyMzVhNTA2NTE4ZWE5ODg2NjcwODIyNzg4NTE4YzY4ZTM1MzYwZWY4ZjYifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/infrastructure/bench/in_memory_bench_registry.rs#L1-L12",
+          "version": "repo-lines-v1:sha256:f3cd5641bc2898515dc951669879b45ea65638e0960fe3f4d08848015e37622f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmNTMyNjMxYjczOTMzZWUwYTJkOTAwNmU2Mjc1MTVjMGNiYTlmODdhNGQzZTMyOGVhY2I1ZjNmYzhiMjI4OGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhNzMyZGZkN2U1MjQ3NWE0OTg1M2Q1OTk5MDM0MGRmZGQ1MzM5MzQ1MDVkNzEwNGVkZDZhMDlkOWRjMzZhY2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjMTM3NjcwOGMwYWYxN2Q0M2E4NDNkMjc0YmRmNDE4ZTI5MTQ0ZjQ4MmNlYjVjYmMwYmQyZWNjNDljZTlmZGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fec1bc9dfc3645378dfea4ad4148a5b0",
+      "statement": "Epoch idempotency serializes equal in-flight keys, records only successful replies by bench/run/subject scope, converts evicted replies to non-executing applied conflicts, rejects new keys when summary capacity is exhausted, and is discarded when the bench closes or the process restarts.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/application/epoch_idempotency.rs#L1-L39",
+          "version": "repo-lines-v1:sha256:d782350508aac6309ecce0fcff6b62ce8f37540decf7eebca2bca8873a5b7d14:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2MTkwYjVlNzIyOTQzZjUxODY2OGRjNzJlMmQzNzNlNTkzNjI4M2FmZjU1MmI5MWNkMTY5NDExYzhiNWIwOGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0NzhjMzY1YTc1MWRkZDFlYTQxNDQ2YTE2M2U4Y2VkZTEwNmI5NjUwMDRmZGZjNDM4NTZjM2Q1YjE2ZGQ1MzQifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/application/epoch_idempotency.rs#L128-L210",
+          "version": "repo-lines-v1:sha256:c9e04ab0fd5a66feaecded79cc915b17fa5e22251c27b10fa21514594c30e7bd:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViNWQxOWRkMWQ0NDcyN2QxNzVkODE0YjlmMGNjNGYwNjNiMzE3YjQ4YmJhMjM5MmMwYWUzODdiNDc5ZWFmMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiZTNkMDJhNTg5OWRjYWM2NDRjMTQ0YWUzNjg4MDUwNTNhOTJjMjMxMTdhYThkMDQzM2YyZTY5NzNkOTM1ZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/application/epoch_idempotency.rs#L211-L253",
+          "version": "repo-lines-v1:sha256:c001cef7e177998b7d2547e488fe08cd1c7f5fde8b5ee775c70f4aebda7de77a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0ZmU4OWJlOTE3Y2M4ZGM5YjZkOGI1MTZiZWQ0N2M3ZjY1ZDg4MmVhYTY4NzNiMzRiNzY2ZmU2MDVkZDhhMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxMWI5ZTM2ZmEyODY2OWYzMWUyNmQzYjlhYzRkNzBkMDhlYTBjNzQ3MWE1OTE0MWRkNGU5MjQ1OWRiZjNhYjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhNzYxM2YxYWZlMmQ4MWJjMTFiMjRkMTk3M2Q1MTIwNDViZmY3NDIxYWM2ZjgyMjVhOGI0MGM3MzU3ZjUyMTcifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/tests/restart_retry.rs#L1-L14",
+          "version": "repo-lines-v1:sha256:42bb1ebd5fac7a3267464a34c41e1a4a82fbf8ccb9b50a0fead3973ef5c59f50:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjMDI3OGEzYzhkNmQzZGZiMjY3ZTJiMTJjZTY3NTE1ZGFjMGJmYTFiZWRmNTQyODMzYmNjZDJmZDNlMzAwNjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmYTlkMjkyYzY5ZDZhYzk1OGM2NzkwYWI2MDJlZWQ4YTM3ZTY3M2Q5MWU5MGM5MDUyNDkyYjNmNDgzZjNjNzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmYjk2MDA3MjliNGFkMTFmODA2OTBiMmMxMDdkYWIxMzc5NDhiMjk5MzJmNTM2NDkxYjM1ODYwMWIwYWEyMDAifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/tests/restart_retry.rs#L55-L158",
+          "version": "repo-lines-v1:sha256:8f4aa8d8e18fc0f2538727293d4e5ede8a554c011e43324ffb57b88cdfa21dcb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NTQzNTVjOGEyOWI5NzM3ZTJhN2M2YWM1Y2YzNWZkMzYzMmRhYThlYjQ5NzdmNjFkMzI1NjI2OTcwN2IyYzJlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0YjhjMzA1YmQ2ODMyNWM1OWZjMjhhOWZjNWE4NWZhYWQ5ZWE2NzViZWJhNjEzYzNhZjUzNWFhNmUyOWExMTgxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzOTJmZDk1NTcxNGRmMGU3YmMwYTI4OGM5OGFiOWVlY2U1MzQ5MTI2MDIzYzY1OTE2MDI3YzAzZWE1MjM4NTQ0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxMmIwNjIxZmIzMWUzNGUxNjc4NjE1YTlhZWJkZTlkYzJjZjE5NDcxMTc4YzM1MzE0NTM3NDMzMmIzMGU3YjcxIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_760a0f151edd4df0bf181c4756e82937",
+      "statement": "WorkGate keeps server state and live-work reservations under one mutex, uses drop-released reservations for calls, turns, deliveries, task starts, and notifications, and refuses new reservations after stopping; exchange delivery consumption is likewise an in-memory, bench-scoped guard.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/application/work_gate.rs#L1-L12",
+          "version": "repo-lines-v1:sha256:947a23cab0d5353e55a591feb67c5f818e19d3a0c28179a840f7b2411831521d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlODQzN2I0MTVmYzk0MDNjZGI4MDBkZGNkNjM2ZTg0MDIxMzViYmY2Y2I4NTc1NzM5ZmM0MTcyNzBiODczY2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyZGI0ODhkMTlkODZkMmU2ZTE0OTJlNmRlZDUwMjFlODQ0NGYzOWEyZmQyOWUxYjg1NDUxY2NlMmVjNjNmOGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxNzU4YTdlZmFhOTcxOGRiM2IzMTg5MDRkMDI4Zjg5MzhhYmI0ODgyYTQ4YjljNWQwOTQ4ZWE1MDg5NDdiMTIifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/application/work_gate.rs#L271-L328",
+          "version": "repo-lines-v1:sha256:8a3d2c9b47b017c217840bdebec4247cfb697f735e6b3e96a366ad3d709b5d09:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmNDk2Y2ZhYTZmNGZjOGE4MjVjZDY5MzM0MDYyNWYyYjUzYWI0MDdlNzg1MmUwMzFhYzBjNDMzNDYxMDZhYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlMzk0MTNiNzU5NmZjZjVmY2Y1MzYxOGRiYjcyZjMxZGQ0MTYwYzUxZTU5YzEyZjQ2YzVhZjYzZWNkODg2ZWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxNmM4N2Q5Mjc5YmQ0ZjcyOTQ0ZWFmNDczNTVlOTljNDc0ZDVlM2E3NWI1YmRlNzg3ZGNiY2Q5ZTk2ZDQxNDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5ZmMxYjUyOTA4ZDVlM2ExNDYzYTc2ODdkOTk0ODRlMjY4Y2UxOTFmZDFiYzM1YTc1YTdmNDA0YjUyYmExNGYifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/application/work_gate.rs#L29-L48",
+          "version": "repo-lines-v1:sha256:8bab9b1ab18c13a1e445fda7bda1d40d71dbcd45c3bb897d83ea2f62c3f7b23b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzMzAxMWMzOGI5ZjhkYmMzNWVhMjY5MWQyYTZiYzJkZGJjMzBjMmQzYTkwMTk1OTcwMTRlMTgwOTUxYTlkOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzNzBmZTIzODIyZjM4ZWZkMWIwZTIxNmEzOTI4YTU0NjA3ZmNhMDMxZjg5ZDg2YjEyZTg5YzI2MTFkOThmYTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVhZGJjZDIxM2M4MjE2MWM2M2YwZGZkMWM5OGY1YzUyNTc3ZjQ0NzQxYzE4YzM4YjMyZDNjYjZjMzI5Y2I1NWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzZTkyNDJmODA4MmQ1MzM0NmYwMmIzODk0MGI5NDU1ZDIzMjI4MGFlZjA4MDlkZGRmNzhhNDE3YmVkMjRiMDkifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/application/work_gate.rs#L569-L669",
+          "version": "repo-lines-v1:sha256:87d95f7744241a62db23e97f7bebe1084bd3a1aace7108762e9ebe8c24cbca54:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4YzA4ZTgyMTczYzgxZGQ0NDY1NGRlOWQ5ODBiMjUyYzBlMTUzZTQ3NDRiMDlkYTkyN2IxODJlMWM5Mjg5MWI5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MmM2NDRjODkwOTU2NWEzMzQyZDhiMTBkNGU4NDVmZDQ0ZGQ5YzVhZDhmOWM2ZDQ2ZDUwMTE4ZTJjNDljMzdhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhNjkwODk4YjNmZjdhNjVkN2Y4ZWVhY2M4NWI5MTIzMmFmZDQ4MDQ1MDc0ZjhlMGNlZWQxZjkxYjc5NTRmN2FhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5ZjU1MjYyMjMxOTNkNWMzNjY1NDgxZjBjMjEzNjgzNjQyYTc2OGI1YzhjMzBjNmRiZWMyZWM2MWE1NzZkNGRhIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_961078c57f4a48c9b79b8ab13c3f46d4",
+      "statement": "EventHub is an in-memory epoch-scoped, bounded journal: bootstrap creates a UUID epoch, default run/exchange/orchestration retention capacities are 512/512/256, and retained-range or eviction failures are surfaced as gaps rather than replaying an invented history.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/application/workbench_runtime.rs#L291-L297",
+          "version": "repo-lines-v1:sha256:7c12ff26afdf51d99153269a86d88bba4d5c9f3075c1736d79ed443ba84cdfbf:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjU3ODBhZDFmZmY4MGVmZTI2YTg5OTMyZWEwMTZhN2ZkNzJjNDkyODQ1YmY3MDk0ZWRiNzEyYTk1NDBiMDBjNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGQ3YWNkZTlhOTVkMzEyNGU2Y2JmMTJhYzQ3N2VkZTA5YzdhYmZmNzY5MzVmOTZiOTVhN2JkYWVjMDI2YzVjMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmIwNDQzZDI0ZjZkMmE3YzA4ZWI2NGY5Y2RiMzI0MmQ5MGZkNjAyZDA3ZmYzYzU2YWNjZGViZmNjNjRmOTBhMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODU1ZDg1MjdjYTc5Y2EyYzY5ZjQ3Mjk2OTVkYzkwN2NkNmNlNWY0Mjg2MmZkZTNkMDNiZTQ1M2EzN2ZhZjlkZiJ9"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/infrastructure/event_hub/mod.rs#L221-L321",
+          "version": "repo-lines-v1:sha256:86a8f124fd87f9fe93bf0a95deb159e2a8e23413a7cdbbefc59adfcbd6b372eb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjNTk4MGMzNzJhZDM4OGNlZDFhNGJiYzRjMzQ3ZWNmNTE1MzNhY2RkNjQ1ZjJjMDBkNDExMGMyYjNkODIxYWUzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4M2ExNzMwOGU5NmM1OWExNWU1ZjhiZmU3MGVlMjU2OTc0NDc4ODA4ODllYWYxZTZkYWZiODllNzU2MzU1YTdjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjY2UxN2IzMDlkNDgyYmFkOGQ0NmU3ZWNiZWVlZjk1NGU2MDU5ZmNkNGE3YmE1MmIwMjdjYzViNzM3OTA1Nzc1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5OWU4NGM0NjQzZGUwNGU1OTJhNzQxOWVmMDFhZTdhYTc0NTg1NmJhN2ZmOWQwMDgwMTY1YWYzZWQ2NzM0Njk4In0"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/infrastructure/event_hub/mod.rs#L44-L79",
+          "version": "repo-lines-v1:sha256:78ae4509bef0f84872523fcf02124b5faecaafa412fcb4b5ec7073fd1516a5e9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NTg4ODE5OTEyZWJkZjlkZmJlNzBkNDg4NTYxZTA1Y2FjZDQ2NDZjOTMyODkxMGViYzJmZmIyMzk2ZDM1Y2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxNWZkOWYxMDUxZDI3ZjcwNjZhZDMwYzc5MmY3MjBkOTI5MmJiOGQ0YWYwZDZlMmMzNmFiMDVkNWI1Y2E0MmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2ZjY4OTg3NWFmNDAyMGQ2Njk0OTMyNmU0OTFlZjU5ZjI5YzZiODQyZWNhZmEwMDNmNDBlODFhZGY3ODRhODkifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/tests/retention_resubscribe.rs#L1-L104",
+          "version": "repo-lines-v1:sha256:7e914f30adb20c30acbe9ec31948d7861c3f39805a4c43fb2f4df0fe129fd113:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ODY3Y2U5YTJkNjQ5ZGFiNjM2Y2VjOTgyMGE4MTgyZTRjYzUxOTY0MjU0ODY4ZmNiODQ4OWE0MDJiNmEzOTc5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_1c5675fca8e24ee2a3556aa666b8f075",
+      "statement": "Orchestration persists session topology, tasks, commands, and notification state in `orchestration-sessions.json`, but its runtime recovery is explicit for a current bench and reconciles live run ownership, scheduler state, pending commands, and orphaned notifications rather than resurrecting an old run process.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/application/orchestration/runtime.rs#L1441-L1521",
+          "version": "repo-lines-v1:sha256:3573f4c2b070b4faa387744b7fd592f97feaea3a15f8e627aca678998460cfa4:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlNTNhNmZhYTUyMjE4MGU3OTgzMzk2NmQzOWFlMTRiYmQ0NWZkMTNkMDNkMmI4NWFkNDgxMDgyNDg0MjMyZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1NmY4Mzk3ZDAyYmY4MDI4NjhhNzMzOTQ1ZTIwNjEzZDAxZDliMzMxZGVjNGIwMjdkY2NhMjk1ZDI1ZGNhNWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjZWJiOGE2ZmU3NTNlYTJiMTBlODI5M2IxZjc5MjU2NjM1MjM3YzdkMTQwOGFmOTg0ZjRhZjllN2M3MWUzODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmZWJjMGVlOTkwOTBjMmY0ZTRiNmMwNDFhZTBkYjkyOWMwZGJjNjM4YTI1ZmM1YWFiNmNiMjQ1MWVjMDI4NmUifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/infrastructure/fs/orchestration_store.rs#L19-L72",
+          "version": "repo-lines-v1:sha256:91d1b1f0e5dc7c2190883cf691ba668828b73d3e0f8dfcf9501cce4f9746d054:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzY2VhNWY5MzJkMGIxYmE5ZDY1NTZhZmVlODZmNmY4NTdiNTdmZWRmNjRlODhjODRiNDVkODllNWY0ZmY3MDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjMDRjNmYxMmQ4YWE2N2YzZGQ5ZGRhYzQ0OTgwNmRiYmU4YjljNzU1YTI5MWIxYmRjYmY4NzU5NTdkOGVlYmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzNGEyMWQyNWEyOWU0YzM0OTBhMzY1MzE5NTQzYzhlZmU3NmQxYmViMTg5Yzk1NDBhMzUyNGNjNTY0MGFiYWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQzNTIxNTk1MmUxNjk2ODJjZDZhY2U0ZmMxNzhmZTViNjZlYzZjMDAzYjU3NGZkODlmNWYyYWUyMzQ0NGQ5MjcifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/infrastructure/fs/orchestration_store.rs#L87-L140",
+          "version": "repo-lines-v1:sha256:7245b709a48460a239603e332ecdc2a3c24a3a7544ee444f934639dffaffea66:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxYmExMmE3Y2QwYTQ5OTlmN2U2MzhkNzA2YjViYWMyNzBkZTM2NDQ2ZGFkZmZkMzQ0MmFjZjhkNDY4YTQwYzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1Y2Y1ZmMyM2YyYTZkMjNjM2VhNTFlNzJmNWU4OTZjNzU1NWZiYWEwNWNkNWIxZWExODJiZjk2MThhOGU4MWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3NGM2NWI1NWFmYWU5MmQ4MTQ1NTFjYmRlZGYyMzA2ZmE5ZDBhZWRmOTM1ZGM5MzQ3NmQwYjQ3Y2IzMWQ3YjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5ZDdlZDA2NmE4MDU5NDY1ZjcxMzQyMDM5YTk4ZTNiN2ViYzNhMGVmYTZlNzhiYmQwZWU1YWQ4ZGE3OTFhYTYifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T15:21:58.637Z"
+  }
+}
