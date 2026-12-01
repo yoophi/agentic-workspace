@@ -1,7 +1,6 @@
 import {
   Activity as ActivityIcon,
   Bookmark,
-  Brain,
   Check,
   Circle,
   ListChecks,
@@ -10,7 +9,6 @@ import { Marker, MarkerContent } from "@/components/ui/marker";
 import { Button } from "@/components/ui/button";
 import { TraceLine, TraceTitle, TraceIcon } from "@/components/ui/trace";
 import type { Activity } from "@/entities/session/timeline";
-import { MarkdownText } from "./references";
 import { Detail } from "./trace";
 import {
   CommandResult,
@@ -64,15 +62,6 @@ export function Progress({ items }: { items: Activity[] }) {
             return <ErrorOutput key={i} text={item.message} />;
         }
       })}
-    </Detail>
-  );
-}
-export function Reasoning({ text }: { text: string }) {
-  return (
-    <Detail element="Reasoning" title="에이전트 진행 설명" icon={Brain}>
-      <div className="answer">
-        <MarkdownText text={text.replace(/^(?:[ \t]*\r?\n)+/, "")} />
-      </div>
     </Detail>
   );
 }

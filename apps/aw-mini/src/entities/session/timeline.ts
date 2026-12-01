@@ -6,7 +6,7 @@ export type Activity = Extract<
   { type: "tool" | "terminal" | "fileSystem" | "diagnostic" | "error" | "plan" }
 >;
 export type Row =
-  | { kind: "user" | "answer" | "reasoning"; key: number; text: string }
+  | { kind: "user" | "answer"; key: number; text: string }
   | { kind: "activity"; key: number; items: Activity[] }
   | { kind: "checkpoint"; key: number; anchor: number };
 
@@ -25,11 +25,9 @@ export function timeline(session: ChatSession) {
         userCount++;
         rows.push({ kind: "user", key, text: event.text });
         break;
-      case "thought":
       case "agentMessage": {
-        const kind = event.type === "thought" ? "reasoning" : "answer";
-        if (last?.kind === kind) last.text += event.text;
-        else rows.push({ kind, key, text: event.text });
+        if (last?.kind === "answer") last.text += event.text;
+        else rows.push({ kind: "answer", key, text: event.text });
         break;
       }
       case "lifecycle":

@@ -15,7 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { timeline } from "@/entities/session/timeline";
 import { Answer } from "./references";
-import { Checkpoint, Progress, Reasoning } from "./progress";
+import { Checkpoint, Progress } from "./progress";
 export function Thread({
   session,
   onPermission,
@@ -35,8 +35,6 @@ export function Thread({
             <Progress items={row.items} />
           ) : row.kind === "checkpoint" ? (
             <Checkpoint anchor={row.anchor} />
-          ) : row.kind === "reasoning" ? (
-            <Reasoning text={row.text} />
           ) : (
             <Message
               data-element="Message"

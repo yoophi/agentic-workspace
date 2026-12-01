@@ -66,12 +66,6 @@ button:disabled {
   background: var(--color-muted);
 }
 
-[data-element="Reasoning"] [data-slot="trace-collapsible-content-inner"] {
-  margin-top: 0;
-}
-[data-element="Reasoning"] .answer > :first-child {
-  margin-top: 0;
-}
 [data-element="Chain of Thought"]
   [data-slot="trace-collapsible-content-inner"] {
   font-family: var(--font-mono);
@@ -130,4 +124,31 @@ button:disabled {
 
 footer [data-element="Queue"] {
   margin-bottom: 0.75rem;
+}
+
+.progress-ticker {
+  flex: 1;
+  min-width: 0;
+  height: 1.5rem;
+  overflow: hidden;
+  text-align: center;
+  line-height: 1.5rem;
+}
+.progress-ticker-line {
+  display: block;
+  animation: ticker-in 180ms ease-out both;
+}
+.progress-ticker-line[data-leaving="true"] {
+  animation: ticker-out 400ms ease-in both;
+}
+@keyframes ticker-in {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes ticker-out {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(-100%); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-ticker-line, .progress-ticker-line[data-leaving="true"] { animation: none; }
 }

@@ -1,3 +1,4 @@
+import { ProgressTicker } from "@/features/chat/progress-ticker";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUp,
@@ -310,6 +311,7 @@ export function ChatPage() {
            ws.connection === "disconnected" ? "서버 연결 끊김" :
            session ? statusLabel[session.status] : loading ? "연결 중" :
            ws.workspace ? "대화 준비" : "폴더 선택 대기"}</span>
+          {session && <ProgressTicker key={session.id} events={session.events} />}
           <span aria-label="컨텍스트 사용량" className="ml-auto">
             {usage?.type === "usage" ? <Context used={usage.used} size={usage.size}/> :
               session ? "컨텍스트 · 집계 대기" : "컨텍스트 —"}

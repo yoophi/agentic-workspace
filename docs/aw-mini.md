@@ -22,7 +22,7 @@ open target/debug/bundle/macos/aw-mini.app
 | Model Selector · Prompt Input | 작업 폴더를 고른 뒤 서버 카탈로그의 에이전트와 모델을 선택하고 첫 메시지를 보낸다. |
 | Suggestion · File Tree | 제안 문구를 초안에 채우고 선택한 폴더 안의 파일 경로를 추가한다. |
 | Queue · Confirmation | 실행 중에 다음 요청을 입력하고, 권한 요청 이벤트의 선택지로 승인하거나 거절한다. |
-| Chain of Thought · Reasoning | 도구 호출과 파일 접근을 펼친다. 공급자의 진행 설명은 Markdown으로 렌더링한다. |
+| Chain of Thought · Reasoning | 도구 호출과 파일 접근을 펼친다. 진행 설명은 상태줄 가운데에 일반 텍스트로 잠시 나타났다가 위로 사라진다. |
 | Plan · Task · Subagent | 계획 업데이트의 항목별 상태, 위임 도구의 실행 상태를 확인한다. |
 | Checkpoint · Context | 완료된 턴의 시작 위치로 이동하고 사용량 이벤트에 따라 상태줄 수치가 바뀌는지 확인한다. |
 | Inline Citation · Sources | 답변에 담긴 웹 링크를 확인하고 응답별 참조 목록을 펼친다. |
