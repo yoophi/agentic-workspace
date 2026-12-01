@@ -235,6 +235,7 @@ export function ChatPage() {
             className="rounded-2xl bg-card p-1 shadow-sm"
           >
             <InputGroupTextarea
+              className="text-neutral-950 placeholder:text-neutral-600"
               ref={input}
               value={draft}
               aria-label="메시지"
