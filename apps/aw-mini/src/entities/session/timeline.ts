@@ -12,7 +12,6 @@ export function timeline(session: ChatSession) {
   const pending = session.messages.filter(m => m.role === "user");
   let userCount = 0;
   let anchor = 0;
-  let usage: Extract<RunEvent,{type:"usage"}> | undefined;
   const tools = new Map<string, {items:Activity[]; index:number}>();
   for (const {sequence:key,event} of session.events) {
     const last = rows.at(-1);
@@ -33,7 +32,6 @@ export function timeline(session: ChatSession) {
       case "lifecycle":
         if(event.status === "promptCompleted" && anchor) rows.push({kind:"checkpoint",key,anchor});
         break;
-      case "usage": usage = event; break;
       case "tool": case "fileSystem": case "plan": case "terminal": case "diagnostic": case "error": {
         if(event.type === "tool" && event.toolCallId) {
           const earlier = tools.get(event.toolCallId);
@@ -52,7 +50,7 @@ export function timeline(session: ChatSession) {
     }
   }
   for (const [i,m] of pending.slice(userCount).entries()) rows.push({kind:"user",key:-(i+1),text:m.text});
-  return {rows,usage};
+  return {rows};
 }
 
 // Vitest/Jest JSON reporters publish assertionResults per test file.

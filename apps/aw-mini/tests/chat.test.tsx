@@ -58,6 +58,9 @@ it("replays the 21 elements in one conversation, denies permission and drains a 
   for(const name of ["Chat","Message","Prompt Input","Reasoning","Chain of Thought","Checkpoint","Confirmation","Plan","Task","Subagent","Tool","Terminal","Test Results","Stack Trace","Inline Citation","Sources","Context"]){
     expect(document.querySelector(`[data-element="${name}"]`),name).toBeTruthy();
   }
+  const context = document.querySelector('[aria-label="컨텍스트 사용량"]')!;
+  expect(context.closest("footer")).toBeTruthy();
+  expect(context.nextElementSibling?.tagName).toBe("FORM");
   expect(screen.getByRole("button",{name:"모델"})).toBeTruthy();
   fireEvent.change(screen.getByRole("textbox"),{target:{value:"queued task"}});await click("메시지 보내기");
   expect(await screen.findByText("대기 중인 메시지 1개")).toBeTruthy();

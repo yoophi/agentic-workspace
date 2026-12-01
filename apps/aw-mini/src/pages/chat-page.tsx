@@ -6,7 +6,7 @@ import { MessageScroller,MessageScrollerProvider,MessageScrollerViewport,Message
 import { TraceLine,TraceTitle } from "@/components/ui/trace";
 import { output } from "@/entities/session/workspace";
 import { ModelSelector } from "@/features/chat/model-selector";
-import { FileTree } from "@/features/chat/references";
+import { Context, FileTree } from "@/features/chat/references";
 import { Thread } from "@/features/chat/thread";
 import { Detail } from "@/features/chat/trace";
 import { useWorkspace } from "@/features/chat/use-workspace";
@@ -40,6 +40,7 @@ export function ChatPage(){
     if(!run && !(await ws.start())){setDraft(text);return}
     setQueue(list=>[...list,{id:crypto.randomUUID(),text}]);
   }
+  const usage = session?.events.findLast(({event}) => event.type === "usage")?.event;
   const agent=ws.agents.find(a=>a.id===ws.agent);
   const message=ws.error || session?.error || session?.streamError;
   return <main className="flex h-dvh min-h-0 flex-col">
@@ -47,7 +48,7 @@ export function ChatPage(){
       <h1 className="flex items-center gap-2 text-base font-semibold tracking-tight"><TerminalIcon className="size-5 text-primary"/>aw-mini</h1>
       {run && <Button size="sm" variant="ghost" disabled={loading} onClick={()=>void ws.end()}><Plus/>새 대화</Button>}
     </header>
-    <MessageScrollerProvider><MessageScroller data-element="Chat" className="flex-1">
+    <MessageScrollerProvider autoScroll><MessageScroller data-element="Chat" className="flex-1">
       <MessageScrollerViewport><MessageScrollerContent className="mx-auto w-full max-w-3xl px-7 py-7">
         {!session && <div className="my-auto py-12"><h2 className="text-3xl font-semibold tracking-tight">{ws.workspace?"어떤 작업을 할까요?":"어느 폴더에서 작업할까요?"}</h2>
           <p className="mt-2 text-sm text-muted-foreground">{ws.workspace?"에이전트와 모델을 선택하고 메시지를 보내세요.":"작업 폴더를 선택하면 코딩 에이전트와 대화할 수 있습니다."}</p>
@@ -60,6 +61,9 @@ export function ChatPage(){
       {message && <p className="mb-2 text-sm text-destructive" role="alert">{message}</p>}
       {queue.length>0 && <Detail title={`대기 중인 메시지 ${queue.length}개`} icon={ListOrdered} element="Queue">{queue.map(item=><TraceLine key={item.id}><TraceTitle>{item.text}</TraceTitle><Button aria-label="대기 메시지 제거" size="icon-xs" variant="ghost" onClick={()=>setQueue(q=>q.filter(i=>i.id!==item.id))}><X/></Button></TraceLine>)}</Detail>}
       {browse && <div className="max-h-52 overflow-auto rounded-lg border bg-card p-2"><FileTree key={ws.workspace} onFile={path=>{setDraft(s=>s+(s?" ":"")+path);setBrowse(false);input.current?.focus()}}/></div>}
+      {session && <div className="mb-1 flex min-h-6 items-center justify-end px-1" aria-label="컨텍스트 사용량">
+        {usage?.type==="usage" ? <Context used={usage.used} size={usage.size}/> : <span className="text-xs text-muted-foreground">컨텍스트 · 집계 대기</span>}
+      </div>}
       <form onSubmit={e=>{e.preventDefault();void submit()}}><InputGroup data-element="Prompt Input" className="rounded-2xl bg-card p-1 shadow-sm">
         <InputGroupTextarea ref={input} value={draft} aria-label="메시지" placeholder="에이전트에게 메시지 보내기…" rows={2} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{
           if(e.key==="Enter" && !e.shiftKey && !e.nativeEvent.isComposing && e.nativeEvent.keyCode!==229){e.preventDefault();void submit()}
