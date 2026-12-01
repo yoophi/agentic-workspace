@@ -117,3 +117,6 @@ button:disabled {
 .answer .table-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
 .answer table { width: max-content; min-width: 100%; }
 .answer :is(th,td) { white-space: nowrap; }
+[data-element="Chat"] :is([data-slot="code-block"], [data-slot="bubble-content"], [data-slot="trace-collapsible-content-inner"]) {
+  border: 0; box-shadow: none; outline-offset: 2px;
+}
