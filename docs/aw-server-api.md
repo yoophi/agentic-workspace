@@ -2,6 +2,8 @@
 
 `agentic-workbench-server`가 작업대(bench), 에이전트 실행(run), 실행 이벤트를 관리한다. AW와 `aw-tui`는 같은 로컬 서버의 HTTP API를 사용한다. 두 화면에서 동일한 대화를 보려면 같은 서버의 같은 작업대와 실행을 선택해야 한다.
 
+일반 브라우저에서 같은 서버의 ACP 에이전트와 대화하는 기능은 [AW 서버가 제공하는 ACP 웹 채팅 설계](aw-server-web-chat-design.md)에 제안했다.
+
 ## AW와 aw-tui의 차이
 
 | 구분 | AW 데스크톱 | aw-tui |
