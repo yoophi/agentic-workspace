@@ -1,0 +1,14 @@
+[package]
+name = "aw-mini"
+version = "0.1.0"
+edition = "2024"
+[build-dependencies]
+tauri-build = { version = "2" }
+[dependencies]
+tauri = { version = "2" }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+uuid = { version = "1", features = ["v4"] }
+workbench-desktop-client = { path = "../../../crates/workbench-desktop-client" }
+[features]
+custom-protocol = ["tauri/custom-protocol"]
