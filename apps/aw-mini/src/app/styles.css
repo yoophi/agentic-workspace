@@ -33,3 +33,6 @@ button:disabled { cursor: default; }
 .answer a { color: var(--color-primary); text-decoration: underline; }
 .answer :is(h1,h2,h3,strong) { font-weight: 650; }
 .answer pre { overflow-x: auto; padding: .8em; border-radius: .5em; background: var(--color-muted); }
+
+[data-element="Reasoning"] [data-slot="trace-collapsible-content-inner"] { margin-top: 0; }
+[data-element="Reasoning"] .answer > :first-child { margin-top: 0; }

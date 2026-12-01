@@ -11,10 +11,13 @@ import { Detail } from "./trace";
 function http(url:string|undefined):url is string {return !!url && /^https?:\/\//i.test(url);}
 export function Answer({text}:{text:string}){
   const links = [...new Set(text.match(/https?:\/\/[^\s<>)\]]+/g)?.map(x=>x.replace(/[.,;!?]+$/,"")))];
-  return <div className="answer"><Markdown remarkPlugins={[remarkGfm]} components={{
+  return <div className="answer"><MarkdownText text={text}/>{links.length>0 && <Detail title={`참조 링크 ${links.length}개`} element="Sources" icon={Globe}>{links.map(url=><a className="block break-all" key={url} href={url} target="_blank" rel="noreferrer">{url}</a>)}</Detail>}</div>
+}
+export function MarkdownText({text}:{text:string}){
+  return <Markdown remarkPlugins={[remarkGfm]} components={{
     img:({alt})=><span>{alt}</span>,
     a:({href,children})=>http(href)?<HoverCard><HoverCardTrigger data-element="Inline Citation" render={<a href={href} target="_blank" rel="noreferrer"/>}>{children}</HoverCardTrigger><HoverCardContent>{href}</HoverCardContent></HoverCard>:<span>{children}</span>
-  }}>{text}</Markdown>{links.length>0 && <Detail title={`참조 링크 ${links.length}개`} element="Sources" icon={Globe}>{links.map(url=><a className="block break-all" key={url} href={url} target="_blank" rel="noreferrer">{url}</a>)}</Detail>}</div>
+  }}>{text}</Markdown>;
 }
 export function Context({used,size}:{used:number;size:number}){
   return <HoverCard><HoverCardTrigger data-element="Context" render={<Button variant="ghost" size="xs"/>}>컨텍스트 {size>0 ? Math.round(used/size*100)+"%" : used.toLocaleString()}</HoverCardTrigger><HoverCardContent>{used.toLocaleString()} 토큰 사용{size>0 && <> / {size.toLocaleString()}<Progress value={Math.min(100,used/size*100)} aria-label="컨텍스트 사용량"/></>}</HoverCardContent></HoverCard>

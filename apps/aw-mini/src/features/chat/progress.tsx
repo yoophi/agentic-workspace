@@ -3,6 +3,7 @@ import { Marker,MarkerContent } from "@/components/ui/marker";
 import { Button } from "@/components/ui/button";
 import { TraceLine,TraceTitle,TraceIcon } from "@/components/ui/trace";
 import type { Activity } from "@/entities/session/timeline";
+import { MarkdownText } from "./references";
 import { Detail } from "./trace";
 import { CommandResult, ErrorOutput, ToolResult } from "./tool-result";
 
@@ -21,7 +22,7 @@ export function Progress({items}:{items:Activity[]}){
   </Detail>;
 }
 export function Reasoning({text}:{text:string}){
-  return <Detail element="Reasoning" title="에이전트 진행 설명" icon={Brain}><p className="whitespace-pre-wrap">{text}</p></Detail>
+  return <Detail element="Reasoning" title="에이전트 진행 설명" icon={Brain}><div className="answer"><MarkdownText text={text.replace(/^(?:[ \t]*\r?\n)+/,"")}/></div></Detail>
 }
 export function Checkpoint({anchor}:{anchor:number}){
   return <Marker data-element="Checkpoint"><MarkerContent><Button size="xs" variant="ghost" onClick={()=>document.getElementById(`row-${anchor}`)?.scrollIntoView({block:"center"})}><Bookmark/>이 요청으로 이동</Button></MarkerContent></Marker>;
