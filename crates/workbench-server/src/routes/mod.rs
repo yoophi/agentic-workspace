@@ -6,6 +6,7 @@ pub mod handshake;
 pub mod health;
 pub mod identify;
 pub mod openapi;
+pub mod swagger_ui;
 
 use std::time::Instant;
 

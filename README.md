@@ -180,6 +180,8 @@ Project governance:
 - `.specify/memory/constitution.md`
 - `AGENTS.md`
 
+[Workbench server API, Swagger UI, and desktop/TUI clients](docs/aw-server-api.md)
+
 Key design notes:
 
 - `docs/portable-architecture-plan.md`

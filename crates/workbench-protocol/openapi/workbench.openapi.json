@@ -2,13 +2,125 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Agentic Workbench — Workbench API",
-    "description": "Agentic Workbench 서버-클라이언트 Seam의 v1 계약. `POST /v1/calls` 하나로 모든 operation을 호출한다. 이 문서는 `crates/workbench-protocol`의 registry에서 생성된다(수정 금지).",
-    "license": {
-      "name": ""
-    },
+    "description": "로컬 Workbench 서버의 HTTP 및 WebSocket 인터페이스. 업무 명령과 조회는 POST /v1/calls의 operation으로 구분한다. 이벤트 구독은 HTTP로 티켓을 발급받은 뒤 WebSocket으로 연결한다.",
     "version": "1"
   },
   "paths": {
+    "/health/live": {
+      "get": {
+        "summary": "서버 프로세스 응답 확인",
+        "operationId": "getLiveness",
+        "responses": {
+          "200": {
+            "description": "서버가 응답함",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "live"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "summary": "서버의 요청 처리 가능 상태 확인",
+        "operationId": "getReadiness",
+        "responses": {
+          "200": {
+            "description": "요청 처리 가능",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ready",
+                    "state",
+                    "serverEpoch"
+                  ],
+                  "properties": {
+                    "ready": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "serverEpoch": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer 인증 필요"
+          },
+          "503": {
+            "description": "서버가 종료를 준비 중임",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ready",
+                    "state",
+                    "serverEpoch"
+                  ],
+                  "properties": {
+                    "ready": {
+                      "type": "boolean"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "serverEpoch": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "summary": "실행 중인 서버의 OpenAPI 3.1 명세",
+        "operationId": "getOpenApi",
+        "responses": {
+          "200": {
+            "description": "이 서버의 계약 문서",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer 인증 필요"
+          }
+        }
+      }
+    },
     "/v1/calls": {
       "post": {
         "summary": "Workbench.call",
@@ -20,6 +132,12 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CallRequest"
+              },
+              "example": {
+                "input": {},
+                "operation": "project.list",
+                "protocolVersion": 1,
+                "requestId": "list-projects"
               }
             }
           },
@@ -47,6 +165,278 @@
             }
           }
         }
+      }
+    },
+    "/v1/event-tickets": {
+      "post": {
+        "summary": "WebSocket 구독용 일회용 티켓 발급",
+        "description": "구독할 스트림과 마지막으로 반영한 순번을 보낸다. 티켓은 발급 당시의 Origin과 인증 주체에 연결되며 30초 동안 유효하다.",
+        "operationId": "issueEventTicket",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "cursors"
+                ],
+                "properties": {
+                  "cursors": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/StreamCursor"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "cursors": [
+                  {
+                    "afterSequence": 0,
+                    "epoch": "SERVER_EPOCH",
+                    "streamId": "run:RUN_ID"
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "티켓과 만료 시각",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ticket",
+                    "expiresAt"
+                  ],
+                  "properties": {
+                    "ticket": {
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "본문 형식 또는 커서 개수 오류"
+          },
+          "401": {
+            "description": "유효한 인증 필요"
+          },
+          "503": {
+            "description": "발급 용량 초과 또는 종료 중"
+          }
+        }
+      }
+    },
+    "/v1/events": {
+      "get": {
+        "summary": "WebSocket으로 이벤트 구독",
+        "description": "발급받은 ticket을 쿼리에 넣어 WebSocket으로 업그레이드한다. 서버가 hello 뒤에 event, gap 또는 fault 프레임을 보낸다. 스트림과 커서는 티켓 발급 시 지정한다.",
+        "operationId": "subscribeEvents",
+        "responses": {
+          "101": {
+            "description": "WebSocket 연결 수립. 이후 JSON 프레임 형식은 components.schemas.EventFrame에 정의되어 있다."
+          },
+          "401": {
+            "description": "티켓 누락·만료·사용 완료"
+          },
+          "403": {
+            "description": "티켓의 Origin 불일치"
+          },
+          "503": {
+            "description": "서버 종료 중"
+          }
+        },
+        "security": [
+          {
+            "eventTicket": []
+          }
+        ]
+      }
+    },
+    "/v1/system/handshake": {
+      "post": {
+        "summary": "프로토콜 버전 협상과 서버 세대 확인",
+        "operationId": "negotiateProtocol",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "supportedProtocolVersions"
+                ],
+                "properties": {
+                  "supportedProtocolVersions": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "client": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "version"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "version": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "supportedProtocolVersions": [
+                  1
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "협상 결과와 서버 정보",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "selectedProtocolVersion",
+                    "supportedProtocolVersions",
+                    "serverVersion",
+                    "apiMajor",
+                    "contractHash",
+                    "instanceId",
+                    "serverEpoch",
+                    "storageSchemaVersion",
+                    "state",
+                    "features"
+                  ],
+                  "properties": {
+                    "selectedProtocolVersion": {
+                      "type": "integer"
+                    },
+                    "supportedProtocolVersions": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      }
+                    },
+                    "serverVersion": {
+                      "type": "string"
+                    },
+                    "apiMajor": {
+                      "type": "integer"
+                    },
+                    "contractHash": {
+                      "type": "string"
+                    },
+                    "instanceId": {
+                      "type": "string"
+                    },
+                    "serverEpoch": {
+                      "type": "string"
+                    },
+                    "storageSchemaVersion": {
+                      "type": "integer"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "features": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "유효하지 않은 요청 본문"
+          },
+          "401": {
+            "description": "Bearer 인증 필요"
+          },
+          "409": {
+            "description": "지원하는 프로토콜 버전이 겹치지 않음"
+          }
+        }
+      }
+    },
+    "/v1/system/identify": {
+      "post": {
+        "summary": "서버 인스턴스의 신원 확인",
+        "description": "클라이언트가 nonce를 보내고 응답을 검증한 뒤 소유자 자격 증명을 사용한다. nonce의 UTF-8 길이는 16~256바이트다.",
+        "operationId": "identifyServer",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nonce"
+                ],
+                "properties": {
+                  "nonce": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "인스턴스 식별자와 신원 증명",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "instanceId",
+                    "proof"
+                  ],
+                  "properties": {
+                    "instanceId": {
+                      "type": "string"
+                    },
+                    "proof": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "유효하지 않은 nonce 또는 본문"
+          },
+          "404": {
+            "description": "이 인스턴스에서 신원 증명을 제공하지 않음"
+          }
+        },
+        "security": []
       }
     }
   },
@@ -13035,6 +13425,22 @@
           }
         }
       }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "eventTicket": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "ticket"
+      }
     }
-  }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
 }

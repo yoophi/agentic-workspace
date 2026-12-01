@@ -51,8 +51,6 @@ async fn health_and_contract_endpoints() {
             .join("../workbench-protocol/openapi/workbench.openapi.json"),
     )
     .unwrap();
-    let served: Value = serde_json::from_str(&served).unwrap();
-    let committed: Value = serde_json::from_str(&committed).unwrap();
     assert_eq!(
         served, committed,
         "served contract equals the committed file"

@@ -1,0 +1,110 @@
+{
+  "/health/live": {
+    "get": {
+      "operationId": "getLiveness", "summary": "서버 프로세스 응답 확인", "security": [],
+      "responses": {
+        "200": {"description": "서버가 응답함", "content": {"application/json": {"schema": {
+          "type": "object", "required": ["status"], "properties": {"status": {"type": "string", "enum": ["live"]}}
+        }}}}
+      }
+    }
+  },
+  "/health/ready": {
+    "get": {
+      "operationId": "getReadiness", "summary": "서버의 요청 처리 가능 상태 확인",
+      "responses": {
+        "200": {"description": "요청 처리 가능", "content": {"application/json": {"schema": {
+          "type": "object", "required": ["ready", "state", "serverEpoch"], "properties": {
+            "ready": {"type": "boolean"}, "state": {"type": "string"}, "serverEpoch": {"type": "string"}
+          }
+        }}}},
+        "401": {"description": "Bearer 인증 필요"},
+        "503": {"description": "서버가 종료를 준비 중임", "content": {"application/json": {"schema": {
+          "type": "object", "required": ["ready", "state", "serverEpoch"], "properties": {
+            "ready": {"type": "boolean"}, "state": {"type": "string"}, "serverEpoch": {"type": "string"}
+          }
+        }}}}
+      }
+    }
+  },
+  "/openapi.json": {
+    "get": {
+      "operationId": "getOpenApi", "summary": "실행 중인 서버의 OpenAPI 3.1 명세",
+      "responses": {
+        "200": {"description": "이 서버의 계약 문서", "content": {"application/json": {"schema": {"type": "object", "additionalProperties": true}}}},
+        "401": {"description": "Bearer 인증 필요"}
+      }
+    }
+  },
+  "/v1/system/identify": {
+    "post": {
+      "operationId": "identifyServer", "summary": "서버 인스턴스의 신원 확인", "security": [],
+      "description": "클라이언트가 nonce를 보내고 응답을 검증한 뒤 소유자 자격 증명을 사용한다. nonce의 UTF-8 길이는 16~256바이트다.",
+      "requestBody": {"required": true, "content": {"application/json": {"schema": {
+        "type": "object", "additionalProperties": false, "required": ["nonce"], "properties": {"nonce": {"type": "string"}}
+      }}}},
+      "responses": {
+        "200": {"description": "인스턴스 식별자와 신원 증명", "content": {"application/json": {"schema": {
+          "type": "object", "required": ["instanceId", "proof"], "properties": {"instanceId": {"type": "string"}, "proof": {"type": "string"}}
+        }}}},
+        "400": {"description": "유효하지 않은 nonce 또는 본문"},
+        "404": {"description": "이 인스턴스에서 신원 증명을 제공하지 않음"}
+      }
+    }
+  },
+  "/v1/system/handshake": {
+    "post": {
+      "operationId": "negotiateProtocol", "summary": "프로토콜 버전 협상과 서버 세대 확인",
+      "requestBody": {"required": true, "content": {"application/json": {"schema": {
+        "type": "object", "required": ["supportedProtocolVersions"], "properties": {
+          "supportedProtocolVersions": {"type": "array", "items": {"type": "integer"}},
+          "client": {"type": "object", "required": ["name", "version"], "properties": {"name": {"type": "string"}, "version": {"type": "string"}}}
+        }
+      }, "example": {"supportedProtocolVersions": [1]}}}},
+      "responses": {
+        "200": {"description": "협상 결과와 서버 정보", "content": {"application/json": {"schema": {
+          "type": "object",
+          "required": ["selectedProtocolVersion", "supportedProtocolVersions", "serverVersion", "apiMajor", "contractHash", "instanceId", "serverEpoch", "storageSchemaVersion", "state", "features"],
+          "properties": {
+            "selectedProtocolVersion": {"type": "integer"}, "supportedProtocolVersions": {"type": "array", "items": {"type": "integer"}},
+            "serverVersion": {"type": "string"}, "apiMajor": {"type": "integer"}, "contractHash": {"type": "string"},
+            "instanceId": {"type": "string"}, "serverEpoch": {"type": "string"}, "storageSchemaVersion": {"type": "integer"},
+            "state": {"type": "string"}, "features": {"type": "array", "items": {"type": "string"}}
+          }
+        }}}},
+        "400": {"description": "유효하지 않은 요청 본문"}, "401": {"description": "Bearer 인증 필요"},
+        "409": {"description": "지원하는 프로토콜 버전이 겹치지 않음"}
+      }
+    }
+  },
+  "/v1/event-tickets": {
+    "post": {
+      "operationId": "issueEventTicket", "summary": "WebSocket 구독용 일회용 티켓 발급",
+      "description": "구독할 스트림과 마지막으로 반영한 순번을 보낸다. 티켓은 발급 당시의 Origin과 인증 주체에 연결되며 30초 동안 유효하다.",
+      "requestBody": {"required": true, "content": {"application/json": {"schema": {
+        "type": "object", "required": ["cursors"], "properties": {
+          "cursors": {"type": "array", "items": {"$ref": "#/components/schemas/StreamCursor"}}
+        }
+      }, "example": {"cursors": [{"afterSequence": 0, "epoch": "SERVER_EPOCH", "streamId": "run:RUN_ID"}]}}}},
+      "responses": {
+        "200": {"description": "티켓과 만료 시각", "content": {"application/json": {"schema": {
+          "type": "object", "required": ["ticket", "expiresAt"], "properties": {"ticket": {"type": "string"}, "expiresAt": {"type": "string", "format": "date-time"}}
+        }}}},
+        "400": {"description": "본문 형식 또는 커서 개수 오류"}, "401": {"description": "유효한 인증 필요"},
+        "503": {"description": "발급 용량 초과 또는 종료 중"}
+      }
+    }
+  },
+  "/v1/events": {
+    "get": {
+      "operationId": "subscribeEvents", "summary": "WebSocket으로 이벤트 구독",
+      "description": "발급받은 ticket을 쿼리에 넣어 WebSocket으로 업그레이드한다. 서버가 hello 뒤에 event, gap 또는 fault 프레임을 보낸다. 스트림과 커서는 티켓 발급 시 지정한다.",
+      "security": [{"eventTicket": []}],
+      "responses": {
+        "101": {"description": "WebSocket 연결 수립. 이후 JSON 프레임 형식은 components.schemas.EventFrame에 정의되어 있다."},
+        "401": {"description": "티켓 누락·만료·사용 완료"}, "403": {"description": "티켓의 Origin 불일치"},
+        "503": {"description": "서버 종료 중"}
+      }
+    }
+  }
+}
