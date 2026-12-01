@@ -25,3 +25,11 @@ body { margin: 0; background: var(--color-background); color: var(--color-foregr
 * { border-color: var(--color-border); }
 button, [role=menuitemradio] { cursor: pointer; }
 button:disabled { cursor: default; }
+.answer { line-height: 1.7; overflow-wrap: anywhere; }
+.answer :is(p,ul,ol,pre,table) { margin-block: .45em; }
+.answer :is(ul,ol) { padding-inline-start: 1.4em; }
+.answer ul { list-style: disc; }
+.answer ol { list-style: decimal; }
+.answer a { color: var(--color-primary); text-decoration: underline; }
+.answer :is(h1,h2,h3,strong) { font-weight: 650; }
+.answer pre { overflow-x: auto; padding: .8em; border-radius: .5em; background: var(--color-muted); }
