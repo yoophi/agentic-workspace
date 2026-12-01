@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { MermaidDiagram } from "@yoophi/markdown-annotation-react";
-import Markdown from "react-markdown";
+import Markdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { File, Folder, Globe } from "lucide-react";
 import {
@@ -53,17 +53,14 @@ export function Answer({ text }: { text: string }) {
     </div>
   );
 }
-export function MarkdownText({ text }: { text: string }) {
-  return (
-    <Markdown
-      remarkPlugins={[remarkGfm]}
-      components={{
+// Keep the component types stable across token updates so React preserves diagram instances.
+const markdownComponents: Components = {
         pre: ({ node, children }) => {
           const code = node?.children[0];
           if (code?.type === "element" && code.tagName === "code" &&
               Array.isArray(code.properties.className) && code.properties.className.includes("language-mermaid")) {
             const source = code.children.map(part => part.type === "text" ? part.value : "").join("");
-            return <MermaidDiagram blockId={String(node?.position?.start.offset ?? 0)} source={source}/>;
+            return <StreamingDiagram blockId={String(node?.position?.start.offset ?? 0)} source={source}/>;
           }
           return <pre>{children}</pre>;
         },
@@ -87,11 +84,19 @@ export function MarkdownText({ text }: { text: string }) {
           ) : (
             <span>{children}</span>
           ),
-      }}
-    >
-      {text}
-    </Markdown>
-  );
+};
+const remarkPlugins = [remarkGfm];
+
+function StreamingDiagram({blockId, source}:{blockId:string;source:string}) {
+  const [settled, setSettled] = useState("");
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSettled(source), 250);
+    return () => window.clearTimeout(timer);
+  }, [source]);
+  return settled ? <MermaidDiagram blockId={blockId} source={settled}/> : <span role="status">차트 작성 중…</span>;
+}
+export function MarkdownText({ text }: { text: string }) {
+  return <Markdown remarkPlugins={remarkPlugins} components={markdownComponents}>{text}</Markdown>;
 }
 export function Context({ used, size }: { used: number; size: number }) {
   return (
