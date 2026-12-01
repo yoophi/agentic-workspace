@@ -110,7 +110,7 @@ export function ChatPage() {
   const agent = ws.agents.find((a) => a.id === ws.agent);
   const message = ws.error || session?.error || session?.streamError;
   return (
-    <main className="flex h-dvh min-h-0 flex-col">
+    <main className="flex h-dvh min-h-0 flex-col pb-7">
       <header className="flex h-14 shrink-0 items-center justify-between border-b px-6">
         <h1 className="flex items-center gap-2 text-base font-semibold tracking-tight">
           <TerminalIcon className="size-5 text-primary" />
@@ -183,7 +183,7 @@ export function ChatPage() {
           <MessageScrollerButton />
         </MessageScroller>
       </MessageScrollerProvider>
-      <footer className="mx-auto w-full max-w-3xl shrink-0 px-5 pb-5">
+      <footer className="mx-auto w-full max-w-3xl shrink-0 px-5 pb-3">
         {message && (
           <p className="mb-2 text-sm text-destructive" role="alert">
             {message}
@@ -317,17 +317,12 @@ export function ChatPage() {
             </InputGroupAddon>
           </InputGroup>
         </form>
-        <div
-          role="status"
-          className="mt-1 min-h-4 px-2 text-xs text-muted-foreground"
-        >
-          {loading
-            ? "연결 중…"
-            : session
-              ? statusLabel[session.status]
-              : ws.connection === "reconnecting"
-                ? "서버 재연결 중…"
-                : ""}
+        <div role="status" aria-live="polite" className="session-statusline">
+          <span className="status-dot" aria-hidden="true" />
+          {ws.connection === "reconnecting" ? "서버 재연결 중" :
+           ws.connection === "disconnected" ? "서버 연결 끊김" :
+           session ? statusLabel[session.status] : loading ? "연결 중" :
+           ws.workspace ? "대화 준비" : "폴더 선택 대기"}
         </div>
       </footer>
     </main>
