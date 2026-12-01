@@ -603,6 +603,17 @@ export function createAgentChatClient(
       };
     },
     getSnapshot: () => snapshot,
+    async closeWorkspace() {
+      active();
+      if (connectFlight) await connectFlight;
+      if (!benchId) {
+        api.dispose();
+        return { kind: "ok", output: undefined, revision: undefined };
+      }
+      const result = asVoid(await calls.call("bench.close", { benchId: owner() }));
+      if (result.kind === "ok") api.dispose();
+      return result;
+    },
     dispose() {
       if (disposed) return;
       disposed = true;

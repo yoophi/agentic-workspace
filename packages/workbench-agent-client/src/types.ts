@@ -89,6 +89,8 @@ export interface AgentChatClient {
   closeSession(sessionId: string): Promise<CommandOutcome>;
   subscribe(listener: (snapshot: AgentChatSnapshot) => void): () => void;
   getSnapshot(): AgentChatSnapshot;
+  /** Close this client's server-side bench and dispose after acknowledgement. */
+  closeWorkspace(): Promise<CommandOutcome>;
   dispose(): void;
 }
 
