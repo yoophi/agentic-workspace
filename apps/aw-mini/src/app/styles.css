@@ -127,3 +127,7 @@ button:disabled {
   border: 0;
 }
 .session-statusline [data-element="Context"]:hover { background: #346256; }
+
+footer [data-element="Queue"] {
+  margin-bottom: 0.75rem;
+}
