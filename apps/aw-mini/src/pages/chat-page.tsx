@@ -227,6 +227,20 @@ export function ChatPage() {
             />
           </div>
         )}
+        {session && (
+          <div className="relative h-10">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              aria-pressed={showAllActivity}
+              className="absolute right-0 bottom-2 rounded-full bg-card shadow-sm aria-pressed:bg-secondary aria-pressed:text-secondary-foreground"
+              onClick={() => setShowAllActivity((active) => !active)}
+            >
+              <ListOrdered />전체 작업 기록
+            </Button>
+          </div>
+        )}
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -237,13 +251,6 @@ export function ChatPage() {
             data-element="Prompt Input"
             className="rounded-2xl bg-card p-1 shadow-sm"
           >
-            {session && <InputGroupAddon align="block-start" className="justify-end">
-              <InputGroupButton aria-pressed={showAllActivity}
-                className="aria-pressed:bg-secondary aria-pressed:text-secondary-foreground"
-                onClick={() => setShowAllActivity(active => !active)}>
-                <ListOrdered />전체 작업 기록
-              </InputGroupButton>
-            </InputGroupAddon>}
             <InputGroupTextarea
               className="text-neutral-950 placeholder:text-neutral-600"
               ref={input}

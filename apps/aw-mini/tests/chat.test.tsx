@@ -163,6 +163,7 @@ it("replays the 21 elements in one conversation, denies permission and drains a 
   expect(screen.getByText("...")).toBeTruthy();
   expect(screen.queryByText("Error: a")).toBeNull();
   expect(screen.getByText("parses input · passed")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "전체 작업 기록" }).closest("form")).toBeNull();
   await click("전체 작업 기록");
   expect(screen.queryByText("...")).toBeNull();
   expect(screen.getByText("Error: a")).toBeTruthy();
