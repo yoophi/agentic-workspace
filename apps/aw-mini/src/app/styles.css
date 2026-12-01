@@ -121,3 +121,5 @@ button:disabled {
   border: 0; box-shadow: none; outline-offset: 2px;
 }
 .activity-filename { font-size: .6875rem; line-height: 1.45; overflow-wrap: anywhere; }
+.session-statusline [data-element="Context"] { height: 1.5rem; color: inherit; }
+.session-statusline [data-element="Context"]:hover { background: #346256; }

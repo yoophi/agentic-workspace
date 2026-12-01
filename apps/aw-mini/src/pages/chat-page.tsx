@@ -224,20 +224,6 @@ export function ChatPage() {
             />
           </div>
         )}
-        {session && (
-          <div
-            className="mb-1 flex min-h-6 items-center justify-end px-1"
-            aria-label="컨텍스트 사용량"
-          >
-            {usage?.type === "usage" ? (
-              <Context used={usage.used} size={usage.size} />
-            ) : (
-              <span className="text-xs text-muted-foreground">
-                컨텍스트 · 집계 대기
-              </span>
-            )}
-          </div>
-        )}
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -318,11 +304,15 @@ export function ChatPage() {
           </InputGroup>
         </form>
         <div role="status" aria-live="polite" className="session-statusline">
-          <span className="status-dot" aria-hidden="true" />
+          <span className="flex items-center gap-2"><span className="status-dot" aria-hidden="true" />
           {ws.connection === "reconnecting" ? "서버 재연결 중" :
            ws.connection === "disconnected" ? "서버 연결 끊김" :
            session ? statusLabel[session.status] : loading ? "연결 중" :
-           ws.workspace ? "대화 준비" : "폴더 선택 대기"}
+           ws.workspace ? "대화 준비" : "폴더 선택 대기"}</span>
+          <span aria-label="컨텍스트 사용량" className="ml-auto">
+            {usage?.type === "usage" ? <Context used={usage.used} size={usage.size}/> :
+              session ? "컨텍스트 · 집계 대기" : "컨텍스트 —"}
+          </span>
         </div>
       </footer>
     </main>

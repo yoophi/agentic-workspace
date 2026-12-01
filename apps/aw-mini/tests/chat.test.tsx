@@ -187,7 +187,7 @@ it("replays the 21 elements in one conversation, denies permission and drains a 
   }
   const context = document.querySelector('[aria-label="컨텍스트 사용량"]')!;
   expect(context.closest("footer")).toBeTruthy();
-  expect(context.nextElementSibling?.tagName).toBe("FORM");
+  expect(context.closest('[role="status"]')).toBeTruthy();
   expect(screen.getByRole("button", { name: "모델" })).toBeTruthy();
   fireEvent.change(screen.getByRole("textbox"), {
     target: { value: "queued task" },
