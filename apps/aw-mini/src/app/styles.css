@@ -45,3 +45,7 @@ button:disabled { cursor: default; }
 .answer table { border-collapse: collapse; font-size: .875rem; }
 .answer :is(th,td) { padding: .2rem .5rem; border: 1px solid var(--color-border); }
 .answer th { background: var(--color-muted); font-weight: 600; }
+.mini-picker { justify-content: space-between; max-width: 100%; }
+.mini-agent { width: 9.5rem; }
+.mini-model { width: 12.5rem; }
+.mini-picker-menu { width: min(20rem, calc(100vw - 2rem), var(--available-width, 100vw)); }
