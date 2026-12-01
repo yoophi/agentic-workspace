@@ -1,1 +1,27 @@
 @import "tailwindcss";
+@import "@fontsource-variable/geist";
+@theme {
+  --font-sans: "Geist Variable", "Apple SD Gothic Neo", sans-serif;
+  --color-background: #faf9f6;
+  --color-foreground: #282c2a;
+  --color-card: #fff;
+  --color-card-foreground: #282c2a;
+  --color-popover: #fff;
+  --color-popover-foreground: #282c2a;
+  --color-primary: #245c50;
+  --color-primary-foreground: #fff;
+  --color-muted: #efeee9;
+  --color-muted-foreground: #666c65;
+  --color-secondary: #e5eeea;
+  --color-secondary-foreground: #254d42;
+  --color-accent: #e9eee9;
+  --color-accent-foreground: #254d42;
+  --color-destructive: #a33135;
+  --color-border: #dcded6;
+  --color-input: #c8cec5;
+  --color-ring: #76988b;
+}
+body { margin: 0; background: var(--color-background); color: var(--color-foreground); }
+* { border-color: var(--color-border); }
+button, [role=menuitemradio] { cursor: pointer; }
+button:disabled { cursor: default; }
