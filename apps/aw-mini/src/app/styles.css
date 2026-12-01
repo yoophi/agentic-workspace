@@ -113,3 +113,7 @@ button:disabled {
   background: #234b42; color: #f5fbf7; font-size: .75rem;
 }
 .status-dot { width: .4rem; height: .4rem; background: #abe4c9; border-radius: 50%; }
+[data-element="Message"] [data-variant="ghost"], .answer { width: 100%; min-width: 0; max-width: 100%; }
+.answer .table-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+.answer table { width: max-content; min-width: 100%; }
+.answer :is(th,td) { white-space: nowrap; }
