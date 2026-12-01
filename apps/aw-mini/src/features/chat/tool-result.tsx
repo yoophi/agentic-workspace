@@ -9,7 +9,7 @@ export function Terminal({text}:{text:string}){
 }
 export function ErrorOutput({text}:{text:string}){
   const frames = text.split("\n").filter(line=>/^\s*(at |File ".+", line |\d+:\s)/.test(line));
-  return frames.length ? <Detail title={text.split("\n")[0]} icon={Bug} element="Stack Trace"><Terminal text={frames.join("\n")}/></Detail> : <p>{text}</p>;
+  return frames.length ? <Detail title={text.split("\n")[0]} icon={Bug} element="Stack Trace"><Terminal text={frames.join("\n")}/></Detail> : <Terminal text={text}/>;
 }
 export function ToolResult({tool}:{tool:ToolEvent}){
   const tests=testAssertions(tool.output);

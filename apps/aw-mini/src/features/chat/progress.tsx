@@ -5,7 +5,7 @@ import { TraceLine,TraceTitle,TraceIcon } from "@/components/ui/trace";
 import type { Activity } from "@/entities/session/timeline";
 import { MarkdownText } from "./references";
 import { Detail } from "./trace";
-import { CommandResult, ErrorOutput, ToolResult } from "./tool-result";
+import { CommandResult, ErrorOutput, ToolResult, Terminal } from "./tool-result";
 
 export function Progress({items}:{items:Activity[]}){
   return <Detail element="Chain of Thought" title={`작업 기록 ${items.length}건`} icon={ActivityIcon}>
@@ -15,7 +15,7 @@ export function Progress({items}:{items:Activity[]}){
         case "terminal": return <CommandResult key={i} title={item.operation} text={item.message}/>;
         case "plan": return <Detail key={i} element="Plan" title="작업 계획" icon={ListChecks}>{item.entries.map((entry,j)=>
           <TraceLine key={j} data-element="Task"><TraceIcon>{entry.status==="completed"?<Check/>:<Circle/>}</TraceIcon><TraceTitle>{entry.content} · {entry.status}</TraceTitle></TraceLine>)}</Detail>;
-        case "fileSystem": return <p key={i}>{item.operation} · {item.path}</p>;
+        case "fileSystem": return <Terminal key={i} text={item.operation+" "+item.path}/>;
         default: return <ErrorOutput key={i} text={item.message}/>;
       }
     })}

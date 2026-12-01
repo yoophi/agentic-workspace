@@ -36,3 +36,8 @@ button:disabled { cursor: default; }
 
 [data-element="Reasoning"] [data-slot="trace-collapsible-content-inner"] { margin-top: 0; }
 [data-element="Reasoning"] .answer > :first-child { margin-top: 0; }
+[data-element="Chain of Thought"] [data-slot="trace-collapsible-content-inner"] {
+  font-family: var(--font-mono);
+  font-size: .8125rem;
+  font-variant-ligatures: none;
+}
