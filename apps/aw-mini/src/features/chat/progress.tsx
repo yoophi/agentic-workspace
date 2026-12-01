@@ -9,7 +9,7 @@ import { Marker, MarkerContent } from "@/components/ui/marker";
 import { Button } from "@/components/ui/button";
 import { TraceLine, TraceTitle, TraceIcon } from "@/components/ui/trace";
 import type { Activity } from "@/entities/session/timeline";
-import { Detail } from "./trace";
+import { Detail, ExpandedActivity } from "./trace";
 import {
   CommandResult,
   ErrorOutput,
@@ -17,14 +17,16 @@ import {
   Terminal,
 } from "./tool-result";
 
-export function Progress({ items }: { items: Activity[] }) {
+export function Progress({ items, showAll = false }: { items: Activity[]; showAll?: boolean }) {
+  const visible = showAll ? items : items.slice(0, 3);
   return (
+    <ExpandedActivity.Provider key={showAll ? "all" : "preview"} value={true}>
     <Detail
       element="Chain of Thought"
       title={`작업 기록 ${items.length}건`}
       icon={ActivityIcon}
     >
-      {items.map((item, i) => {
+      {visible.map((item, i) => {
         switch (item.type) {
           case "tool":
             return <ToolResult key={i} tool={item} />;
@@ -62,7 +64,9 @@ export function Progress({ items }: { items: Activity[] }) {
             return <ErrorOutput key={i} text={item.message} />;
         }
       })}
+      {!showAll && items.length >= 3 && <div aria-label="전체 작업 기록 보기에서 확인">...</div>}
     </Detail>
+    </ExpandedActivity.Provider>
   );
 }
 export function Checkpoint({ anchor }: { anchor: number }) {

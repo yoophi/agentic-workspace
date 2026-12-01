@@ -160,10 +160,13 @@ it("replays the 21 elements in one conversation, denies permission and drains a 
   expect(document.querySelector('.session-statusline [data-element="Reasoning"]')?.textContent).toBe("Reading project files");
   await click("거절");
   expect(respondPermission.mock.calls[0]).toContain("reject");
-  await click("작업 기록 4건");
-  await click("작업 계획");
-  await click("spawn_agent · completed");
-  await click("run");
+  expect(screen.getByText("...")).toBeTruthy();
+  expect(screen.queryByText("Error: a")).toBeNull();
+  expect(screen.getByText("parses input · passed")).toBeTruthy();
+  await click("전체 작업 기록");
+  expect(screen.queryByText("...")).toBeNull();
+  expect(screen.getByText("Error: a")).toBeTruthy();
+  expect(screen.getByText("at test (file.ts:1)", {exact:false})).toBeTruthy();
   for (const name of [
     "Chat",
     "Message",

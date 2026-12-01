@@ -19,8 +19,10 @@ import { Checkpoint, Progress } from "./progress";
 export function Thread({
   session,
   onPermission,
+  showAllActivity = false,
 }: {
   session: ChatSession;
+  showAllActivity?: boolean;
   onPermission: (id: string, option: string) => void;
 }) {
   const { rows } = useMemo(() => timeline(session), [session]);
@@ -32,7 +34,7 @@ export function Thread({
       {rows.map((row) => (
         <MessageScrollerItem key={row.key} id={`row-${row.key}`}>
           {row.kind === "activity" ? (
-            <Progress items={row.items} />
+            <Progress items={row.items} showAll={showAllActivity} />
           ) : row.kind === "checkpoint" ? (
             <Checkpoint anchor={row.anchor} />
           ) : (

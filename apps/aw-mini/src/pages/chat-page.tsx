@@ -44,6 +44,7 @@ const statusLabel = {
 };
 export function ChatPage() {
   const ws = useWorkspace();
+  const [showAllActivity, setShowAllActivity] = useState(false);
   const [draft, setDraft] = useState("");
   const [queue, setQueue] = useState<Pending[]>([]);
   const [browse, setBrowse] = useState(false);
@@ -171,6 +172,7 @@ export function ChatPage() {
               {session && (
                 <Thread
                   session={session}
+                  showAllActivity={showAllActivity}
                   onPermission={(id, option) => {
                     client
                       ?.respondPermission(run, id, option)
@@ -235,6 +237,13 @@ export function ChatPage() {
             data-element="Prompt Input"
             className="rounded-2xl bg-card p-1 shadow-sm"
           >
+            {session && <InputGroupAddon align="block-start" className="justify-end">
+              <InputGroupButton aria-pressed={showAllActivity}
+                className="aria-pressed:bg-secondary aria-pressed:text-secondary-foreground"
+                onClick={() => setShowAllActivity(active => !active)}>
+                <ListOrdered />전체 작업 기록
+              </InputGroupButton>
+            </InputGroupAddon>}
             <InputGroupTextarea
               className="text-neutral-950 placeholder:text-neutral-600"
               ref={input}

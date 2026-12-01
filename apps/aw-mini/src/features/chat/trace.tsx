@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
   Trace,
@@ -9,6 +9,8 @@ import {
   TraceCollapsibleTrigger,
   TraceCollapsibleContent,
 } from "@/components/ui/trace";
+export const ExpandedActivity = createContext(false);
+
 export function Detail({
   title,
   icon: Icon,
@@ -20,9 +22,10 @@ export function Detail({
   children: ReactNode;
   element: string;
 }) {
+  const defaultOpen = useContext(ExpandedActivity);
   return (
     <Trace data-element={element}>
-      <TraceCollapsible>
+      <TraceCollapsible defaultOpen={defaultOpen}>
         <TraceCollapsibleTrigger>
           <TraceLine>
             <TraceIcon>
