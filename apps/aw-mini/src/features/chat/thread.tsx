@@ -3,7 +3,6 @@ import { useMemo } from "react";
 import {
   Message,
   MessageContent,
-  MessageHeader,
 } from "@/components/ui/message";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { MessageScrollerItem } from "@/components/ui/message-scroller";
@@ -44,9 +43,6 @@ export function Thread({
               align={row.kind === "user" ? "end" : "start"}
             >
               <MessageContent>
-                {row.kind === "answer" && (
-                  <MessageHeader>{session.agentId}</MessageHeader>
-                )}
                 <Bubble variant={row.kind === "user" ? "secondary" : "ghost"}>
                   <BubbleContent>
                     {row.kind === "user" ? (

@@ -155,6 +155,7 @@ it("replays the 21 elements in one conversation, denies permission and drains a 
       ],
     }),
   );
+  expect(document.querySelector('[data-slot="message-header"]')).toBeNull();
   await click("거절");
   expect(respondPermission.mock.calls[0]).toContain("reject");
   await click("작업 기록 4건");
