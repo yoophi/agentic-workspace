@@ -1,3 +1,4 @@
+import { homeDir, join } from "@tauri-apps/api/path";
 import { useEffect, useRef, useState } from "react";
 import type {
   AgentChatClient,
@@ -85,6 +86,11 @@ export function useWorkspace() {
         await live.current.createSession({
           runId,
           agentId: agent,
+          // The managed Pi installer puts its launcher here. AW appends its
+          // normal search path when spawning the ACP adapter.
+          ...(agent === "pi-coding-agent" && {
+            agentEnv: { PATH: await join(await homeDir(), ".local", "bin") },
+          }),
           modelId: model || null,
           permissionMode: "default",
         }),
