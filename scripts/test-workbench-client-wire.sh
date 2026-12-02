@@ -19,7 +19,7 @@ git -C "$AW047_REPO_ROOT" archive --format=tar --output="$AW047_BUILD_ROOT/sourc
 tar -xf "$AW047_BUILD_ROOT/source.tar" -C "$AW047_BUILD_ROOT/source"
 (
   cd "$AW047_BUILD_ROOT/source"
-  CARGO_TARGET_DIR="$AW047_BUILD_ROOT/target" cargo build --locked -p agentic-workbench-server
+  CARGO_TARGET_DIR="$AW047_BUILD_ROOT/target" cargo gc build --locked -p agentic-workbench-server
 ) >"$AW047_BUILD_ROOT/server-build.log" 2>&1 || {
   echo "exact merged044 server build failed; log: $AW047_BUILD_ROOT/server-build.log" >&2
   exit 1
@@ -42,5 +42,5 @@ PY
 if [[ "${1:-}" != --build-only ]]; then
   cd "$AW047_REPO_ROOT"
   AW_047_SERVER_BINARY="$AW047_SERVER_BINARY" AW_047_SERVER_PROVENANCE="$AW047_BUILD_ROOT/provenance.json" AW_047_WIRE_EVIDENCE="$AW047_BUILD_ROOT/wire-evidence.json" \
-    cargo test -p aw-cli --test actual_server -- --ignored --nocapture
+    cargo gc test -p aw-cli --test actual_server -- --ignored --nocapture
 fi

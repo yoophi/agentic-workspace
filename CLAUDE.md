@@ -27,3 +27,4 @@
 ### Domain docs
 
 이 모노레포는 루트 `CONTEXT-MAP.md`에서 앱과 공유 영역별 컨텍스트 문서를 안내하는 multi-context 구조를 사용합니다. 자세한 규칙은 `docs/agents/domain.md`를 참고하세요.
+- Run Cargo through cargo gc: `cargo gc build`, `cargo gc test`, `cargo gc clippy`, and so on.

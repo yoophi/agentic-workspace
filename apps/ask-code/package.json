@@ -12,8 +12,8 @@
     "storybook": "storybook dev -p 6008",
     "build-storybook": "storybook build",
     "tauri": "tauri",
-    "tauri:dev": "tauri dev",
-    "tauri:build": "tauri build"
+    "tauri:dev": "tauri dev --runner cargo-gc",
+    "tauri:build": "tauri build --runner cargo-gc"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.0",
