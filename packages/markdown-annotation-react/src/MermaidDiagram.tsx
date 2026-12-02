@@ -156,7 +156,7 @@ export function MermaidDiagram({ blockId, fit = false, renderActions, source }: 
       return;
     }
 
-    setState({ status: "loading" });
+    setState(previous => previous.status === "rendered" ? previous : { status: "loading" });
     renderAttemptRef.current += 1;
     const renderId = `${baseRenderId}-${renderAttemptRef.current}`;
 

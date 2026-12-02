@@ -1,0 +1,52 @@
+{
+  "name": "@yoophi/aw-mini",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 1420 --strictPort",
+    "build": "vite build",
+    "check-types": "tsc --noEmit",
+    "test": "vitest run",
+    "tauri": "tauri",
+    "storybook": "storybook dev -p 6015",
+    "build-storybook": "storybook build"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.6.0",
+    "@fontsource-variable/geist": "^5.2.9",
+    "@shadcn/react": "^0.3.1",
+    "@tailwindcss/vite": "^4.3.1",
+    "@tauri-apps/api": "^2.0.0",
+    "@yoophi/markdown-annotation-react": "workspace:^",
+    "@yoophi/workbench-agent-client": "workspace:*",
+    "@yoophi/workbench-client": "workspace:*",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cn": "^0.5.2",
+    "lucide-react": "^1.21.0",
+    "mdast-util-from-markdown": "^2.0.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "shiki": "^4.2.0",
+    "tailwind-merge": "^3.6.0",
+    "tailwindcss": "^4.3.1"
+  },
+  "devDependencies": {
+    "@storybook/react-vite": "^10.4.6",
+    "@tauri-apps/cli": "^2.10.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/node": "^26.0.0",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^5.0.0",
+    "happy-dom": "^20.11.1",
+    "storybook": "^10.4.6",
+    "typescript": "^5",
+    "vite": "^7.0.0",
+    "vitest": "^4.1.9"
+  }
+}

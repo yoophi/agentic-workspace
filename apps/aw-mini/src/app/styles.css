@@ -1,0 +1,177 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@theme {
+  --font-sans: "Geist Variable", "Apple SD Gothic Neo", sans-serif;
+  --color-background: #faf9f6;
+  --color-foreground: #282c2a;
+  --color-card: #fff;
+  --color-card-foreground: #282c2a;
+  --color-popover: #fff;
+  --color-popover-foreground: #282c2a;
+  --color-primary: #245c50;
+  --color-primary-foreground: #fff;
+  --color-muted: #efeee9;
+  --color-muted-foreground: #666c65;
+  --color-secondary: #e5eeea;
+  --color-secondary-foreground: #254d42;
+  --color-accent: #e9eee9;
+  --color-accent-foreground: #254d42;
+  --color-destructive: #a33135;
+  --color-border: #dcded6;
+  --color-input: #c8cec5;
+  --color-ring: #76988b;
+}
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-foreground);
+}
+* {
+  border-color: var(--color-border);
+}
+button,
+[role="menuitemradio"] {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+.answer {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.answer :is(p, ul, ol, pre, table) {
+  margin-block: 0.45em;
+}
+.answer :is(ul, ol) {
+  padding-inline-start: 1.4em;
+}
+.answer ul {
+  list-style: disc;
+}
+.answer ol {
+  list-style: decimal;
+}
+.answer a {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+.answer :is(h1, h2, h3, strong) {
+  font-weight: 650;
+}
+.answer pre {
+  overflow-x: auto;
+  padding: 0.8em;
+  border-radius: 0.5em;
+  background: var(--color-muted);
+}
+
+[data-element="Chain of Thought"]
+  [data-slot="trace-collapsible-content-inner"] {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-variant-ligatures: none;
+}
+.answer .table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.answer table {
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.answer :is(th, td) {
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--color-border);
+}
+.answer th {
+  background: var(--color-muted);
+  font-weight: 600;
+}
+.mini-picker {
+  justify-content: space-between;
+  max-width: 100%;
+}
+.mini-agent {
+  width: 9.5rem;
+}
+.mini-model {
+  width: 12.5rem;
+}
+.mini-picker-menu {
+  width: min(20rem, calc(100vw - 2rem), var(--available-width, 100vw));
+}
+.session-statusline {
+  position: fixed; inset: auto 0 0; z-index: 5; height: 1.75rem;
+  display: flex; align-items: center; gap: .5rem; padding-inline: 1rem;
+  background: #234b42; color: #f5fbf7; font-size: .75rem;
+}
+.status-dot { width: .4rem; height: .4rem; background: #abe4c9; border-radius: 50%; }
+[data-element="Message"] [data-variant="ghost"], .answer { width: 100%; min-width: 0; max-width: 100%; }
+.answer .table-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+.answer table { width: max-content; min-width: 100%; }
+.answer :is(th,td) { white-space: nowrap; }
+[data-element="Chat"] :is([data-slot="code-block"], [data-slot="bubble-content"], [data-slot="trace-collapsible-content-inner"]) {
+  border: 0; box-shadow: none; outline-offset: 2px;
+}
+.activity-filename { font-size: .6875rem; line-height: 1.45; overflow-wrap: anywhere; }
+.session-statusline [data-element="Context"] {
+  height: 1.5rem;
+  color: inherit;
+  border: 0;
+}
+.session-statusline [data-element="Context"]:hover { background: #346256; }
+
+footer [data-element="Queue"] {
+  margin-bottom: 0.75rem;
+}
+
+.progress-ticker {
+  flex: 1;
+  min-width: 0;
+  height: 1.5rem;
+  overflow: hidden;
+  text-align: center;
+  line-height: 1.5rem;
+}
+.progress-ticker-line {
+  display: block;
+  animation: ticker-in 180ms ease-out both;
+}
+.progress-ticker-line[data-leaving="true"] {
+  animation: ticker-out 400ms ease-in both;
+}
+@keyframes ticker-in {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes ticker-out {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(-100%); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-ticker-line, .progress-ticker-line[data-leaving="true"] { animation: none; }
+}
+
+.horizontal-scroll-fade {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  --scroll-fade-surface: var(--color-background);
+}
+.horizontal-scroll-fade:has(> pre) { --scroll-fade-surface: var(--color-muted); }
+.horizontal-scroll-fade::before,
+.horizontal-scroll-fade::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  width: min(1.75rem, 12%);
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(var(--fade-direction), color-mix(in srgb, var(--scroll-fade-surface) 92%, transparent), transparent);
+}
+.horizontal-scroll-fade::before { left: 0; --fade-direction: to right; }
+.horizontal-scroll-fade::after { right: 0; --fade-direction: to left; }
+.horizontal-scroll-fade[data-fade-left]::before,
+.horizontal-scroll-fade[data-fade-right]::after { opacity: 1; }

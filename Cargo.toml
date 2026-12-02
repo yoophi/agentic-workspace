@@ -6,6 +6,7 @@ members = [
     "crates/*",
     "apps/aw-cli",
     "apps/aw-tui",
+    "apps/aw-mini/src-tauri",
     "apps/agentic-workbench/src-tauri",
     "apps/agentic-workbench-server",
     "apps/ask-code/src-tauri",

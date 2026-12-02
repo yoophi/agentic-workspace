@@ -377,6 +377,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "aw-mini"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-dialog",
+ "uuid",
+ "workbench-desktop-client",
+]
+
+[[package]]
 name = "aw-tui"
 version = "0.1.0"
 dependencies = [
