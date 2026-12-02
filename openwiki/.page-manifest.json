@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "pages": {
+    "/openwiki/architecture/system-boundaries.md": {
+      "pageVersion": "sha256:a0ff9bd474ca6ecf27ff3076b370c91c03b82011d65bcac5a05fc457c0790c02",
+      "completedBy": "openwiki/0.9.0",
+      "completedRunId": "ddcf394c-442c-42c2-8251-6645ff0d6496",
+      "gitHead": "bf7a53100a901805fbe8f262cbf60d15cde5b7b3",
+      "sourceFingerprint": "sha256:7c1de78e4103ac9dca04dec0f28b6537836bb7c2566a3f368f7ca9be3610c929"
+    },
+    "/openwiki/architecture/workbench-server-seam.md": {
+      "pageVersion": "sha256:203d4915dd621054f07ee41a1fac24dda9fb224140833460c42e3fd401005758",
+      "completedBy": "openwiki/0.9.0",
+      "completedRunId": "ddcf394c-442c-42c2-8251-6645ff0d6496",
+      "gitHead": "bf7a53100a901805fbe8f262cbf60d15cde5b7b3",
+      "sourceFingerprint": "sha256:7c1de78e4103ac9dca04dec0f28b6537836bb7c2566a3f368f7ca9be3610c929"
+    },
+    "/openwiki/concepts/shared-code-and-apps.md": {
+      "pageVersion": "sha256:9532f789b96eae6253b93a89578e93a7a2d16f7552e1b20a5ebf9d54ba247875",
+      "completedBy": "openwiki/0.9.0",
+      "completedRunId": "ddcf394c-442c-42c2-8251-6645ff0d6496",
+      "gitHead": "bf7a53100a901805fbe8f262cbf60d15cde5b7b3",
+      "sourceFingerprint": "sha256:7c1de78e4103ac9dca04dec0f28b6537836bb7c2566a3f368f7ca9be3610c929"
+    },
+    "/openwiki/concepts/spec-driven-development.md": {
+      "pageVersion": "sha256:722ba7e45fa45e2376f81f6b4a32897242f9d3b2fcb5da7192ebc4c703d28e5b",
+      "completedBy": "openwiki/0.9.0",
+      "completedRunId": "ddcf394c-442c-42c2-8251-6645ff0d6496",
+      "gitHead": "bf7a53100a901805fbe8f262cbf60d15cde5b7b3",
+      "sourceFingerprint": "sha256:7c1de78e4103ac9dca04dec0f28b6537836bb7c2566a3f368f7ca9be3610c929"
+    },
+    "/openwiki/concepts/workbench-state-and-reliability.md": {
+      "pageVersion": "sha256:208cdf1f65673875624b5b961bff445a762ccb20f067982dae42fd291d936900",
+      "completedBy": "openwiki/0.9.0",
+      "completedRunId": "ddcf394c-442c-42c2-8251-6645ff0d6496",
+      "gitHead": "bf7a53100a901805fbe8f262cbf60d15cde5b7b3",
+      "sourceFingerprint": "sha256:7c1de78e4103ac9dca04dec0f28b6537836bb7c2566a3f368f7ca9be3610c929"
+    },
+    "/openwiki/integrations/acp-and-mcp.md": {
+      "pageVersion": "sha256:9338d3447029580577bd305701bbb616fda875efbf3b70218038325264483d6b",
+      "completedBy": "openwiki/0.9.0",
+      "completedRunId": "ddcf394c-442c-42c2-8251-6645ff0d6496",
+      "gitHead": "bf7a53100a901805fbe8f262cbf60d15cde5b7b3",
+      "sourceFingerprint": "sha256:7c1de78e4103ac9dca04dec0f28b6537836bb7c2566a3f368f7ca9be3610c929"
+    },
+    "/openwiki/operations/server-lifecycle.md": {
+      "pageVersion": "sha256:c0d5f003ff9a146a30f7ba20cbece23a6308973b04bf0a3edcdbd2de142525b6",
+      "completedBy": "openwiki/0.9.0",
+      "completedRunId": "ddcf394c-442c-42c2-8251-6645ff0d6496",
+      "gitHead": "bf7a53100a901805fbe8f262cbf60d15cde5b7b3",
+      "sourceFingerprint": "sha256:7c1de78e4103ac9dca04dec0f28b6537836bb7c2566a3f368f7ca9be3610c929"
+    },
+    "/openwiki/quickstart.md": {
+      "pageVersion": "sha256:92ddb3ac6a9bf93ee52b258b948eb6598c536d209278d38e3b015d1decf5992b",
+      "completedBy": "openwiki/0.9.0",
+      "completedRunId": "ddcf394c-442c-42c2-8251-6645ff0d6496",
+      "gitHead": "bf7a53100a901805fbe8f262cbf60d15cde5b7b3",
+      "sourceFingerprint": "sha256:7c1de78e4103ac9dca04dec0f28b6537836bb7c2566a3f368f7ca9be3610c929"
+    },
+    "/openwiki/testing/verification-and-contracts.md": {
+      "pageVersion": "sha256:671548ef534d7cba2d6edf76b08d9d495b6523774936f4c4059aa58fcb265386",
+      "completedBy": "openwiki/0.9.0",
+      "completedRunId": "ddcf394c-442c-42c2-8251-6645ff0d6496",
+      "gitHead": "bf7a53100a901805fbe8f262cbf60d15cde5b7b3",
+      "sourceFingerprint": "sha256:7c1de78e4103ac9dca04dec0f28b6537836bb7c2566a3f368f7ca9be3610c929"
+    },
+    "/openwiki/workflows/desktop-agent-session.md": {
+      "pageVersion": "sha256:11e15d2bfbcb88402a69451ba71f100e086a8208fcf69283feb915f5225c721b",
+      "completedBy": "openwiki/0.9.0",
+      "completedRunId": "ddcf394c-442c-42c2-8251-6645ff0d6496",
+      "gitHead": "bf7a53100a901805fbe8f262cbf60d15cde5b7b3",
+      "sourceFingerprint": "sha256:7c1de78e4103ac9dca04dec0f28b6537836bb7c2566a3f368f7ca9be3610c929"
+    },
+    "/openwiki/workflows/orchestration-and-agent-exchange.md": {
+      "pageVersion": "sha256:bf0c3c5b6e43639801e489b4549f3563357d8e070c653b8ea3dad819cd2fbddf",
+      "completedBy": "openwiki/0.9.0",
+      "completedRunId": "ddcf394c-442c-42c2-8251-6645ff0d6496",
+      "gitHead": "bf7a53100a901805fbe8f262cbf60d15cde5b7b3",
+      "sourceFingerprint": "sha256:7c1de78e4103ac9dca04dec0f28b6537836bb7c2566a3f368f7ca9be3610c929"
+    }
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:c0d5f003ff9a146a30f7ba20cbece23a6308973b04bf0a3edcdbd2de142525b6",
+  "claims": [
+    {
+      "id": "claim_c44494f720de432d8951b7d439dcd76c",
+      "statement": "`agentic-workbench-server` exposes `serve`, `ensure`, `status`, and `stop` commands; `serve` defaults to a 10-minute idle timeout, while the command implementations assign the documented success, absent-server, active-work, already-running, and unsupported-schema exit behaviors.",
+      "evidence": [
+        {
+          "resource": "repo://apps/agentic-workbench-server/src/main.rs#L1-L131",
+          "version": "repo-lines-v1:sha256:fb24b934b4b8175ea5a2904c3eafa54b052f9519cb2541395f4155abaa4180d7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYWU3Y2Y1N2UwNzFkOTU0ZjY1OTg4YzQ4NjdjYmEzYTgzZDAxNmQwMzYxM2FjYzc2YjEwNDRjMWVhOWM0ZGRjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzODEyOTFlOGQ1NDVlOWExNDRhMGJiNDc1Y2U5N2E0YjkwYzkxMDMxNGUxZWU2Y2VjZjM5NDdjMTM4MjhlNzhmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIn0"
+        },
+        {
+          "resource": "repo://crates/workbench-host/src/lifecycle/ensure.rs#L24-L34",
+          "version": "repo-lines-v1:sha256:b86ec75c66291dfe4bba3e353418e212deb7b3f9bd07951665c80f29cd5c2380:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzYTNkNjlmYzVkOWE5MDVhOWIzY2YyMWMzMGJkNWRmMjMxNjU3NTM0NDYyMjViOWQ3Y2I0MjFlYjAzYjFhNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwYTNjY2IzZDE4MTAxZWEyM2FlZWI0ODFlNjY1MzY5ZWQxYzMyMjM1NGZiNTg5ZGM0NWY4NDU5ZGE3NmM1ZmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhMWQwNzQwN2NmYjQ4MjYxODM3ZTdhYTc4NTBmMTFhZDBjNWMzODAzZjk4NWQ3YzdkZTAxYmY3OWEwYTRhOGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1NzIzNTI0OWI2NmM5MjQyYjYxNzU3ZDljMTRhOWFhMThlOGMxOTUyYzUzNDM2MWVlMTM1ZTliYjU2M2VhMzIifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-host/src/lifecycle/monitor.rs#L8-L28",
+          "version": "repo-lines-v1:sha256:6fad51f5934309567247342b339496dd7ec6761257a8cb57b1602b436ef3c1f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2NDMyNTk4Yjc1N2E5YTcxOWE2YzNmZDM2NmIxZTFlYzgyM2E2ZWI3ZTY2OTM5NGUwOTZhMDBjZGVhNDAyYWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3MmE2YTExZWIyZmNjY2EzNzQ3YWQzZjAzNjAzYTQ1YzYyN2Y5NDQ0MTg3NDcwYTM4ZDg0YTkxNjEyNDk4YjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyODMzYzIwYjMxZjlmMGZmYjMwZDQwM2EzMjliZmJmZWU3OTJmY2VkZjI1ZGZkZjY4Zjc2YWE1YWY5YzM3ZGUifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-host/src/lifecycle/stop.rs#L10-L121",
+          "version": "repo-lines-v1:sha256:fda6d52231ca9df7e289741f29a5d33755d575b8ecd1d4ec1e86ca355edda00c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0ZDM2YjAzMzdmMjExYzNkMWY0MTNiYWIxZDg0ZDkyYmM4Y2I0ZDYxYWMzZmViYTdmYjYxZGNjNTFhZTFjZmJjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5NmEwNmVmZjcxZGIyOGE5OTQ5NzZkMDBmYTliYzg2MmZiNjRjOGZkZjcyNTRhMWZkZjBkNjQ5ZWFlYjUxMzY3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_c62d85f97f4d4461a91528944fb47abb",
+      "statement": "The data directory uses `owner.lock` as the lifetime single-writer lock and `startup.lock` only to serialize startup attempts; the server directory is owner-only, and an OS-released lock lets `ensure` recover from a dead owner while handling a stale descriptor.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-host/src/lifecycle/ensure.rs#L89-L142",
+          "version": "repo-lines-v1:sha256:05f435918237a32e62f02da9ee09fa3fb8b905124dd342174d3db042888d0d16:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzYWJkODgwNjIwNTNkZDVhNTQ5N2QxNTgzYzJkMmQ2MDcxOTJiYTczYTljZDgzZWQzZjk1MzYwZGQyMTFlZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3ZmI2MzQ0OWVmMjM1MjY4OGUxODMxZGEyYWIyOGJhYzcxYzBlY2Q3ZTg5ZmUwNjc5ZmE0MzQ1OTBjODAzYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4ZDdkNDYyMjA4M2Y2Yzg5OGNmOTQ0MzdiYjk2OWM1OWJhNWM2OTQ1NmVkM2M3NjVjY2Q5ZDEyYjYxMTk0YWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiODVlODA2NWNlYjQ3N2JjNjYxNDE4YTkxNzQzYTQ1Y2NjZjJlMjNjYzlhZmEwMmNkNjdiZTQwYmQ0NjZkM2IifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-host/src/lifecycle/lock.rs#L1-L23",
+          "version": "repo-lines-v1:sha256:ae12c8dc8ce495fcc191ddcdd508b0b47e1d8b020444b7617abe022dc394e51f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExNTc1OWQ2YTM2MGJkNGJkMTg5MDhlOTUwNTVhNjAwOTRkMDJkNjIyOWJlMTRkOTdhMDNhZGY5NTFmMmJjMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5MjIzNTNiYjE3NzM1YWU0OTU1MWFlMmZhMzc0YzJiMmVhNTZhM2NjOTQ1NDMwZjhkZTVjM2ZkMGMyOTI0OWIifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-host/src/lifecycle/lock.rs#L32-L92",
+          "version": "repo-lines-v1:sha256:6ad3a5b210cff34b7dfd52496bcbd31dab773c33c61ff9c815584bd745d546be:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5ZDUyMWM5ODI0NWNkZTY2YjUyYmQ0MTc3MGQzYzQ1NzJiZTE2MDJkYzJmNzI0YzYxMzdhNmFkMmQ0MWZlNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlMGFmM2ZkNGE0YzNhMWQ0N2M3ZjQ3MGVkMGQ4NmQ5MGQ5ZGUyMTBhNWViMTQ1NWZiZDk0NDgyYTQ3NjViNzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0YjM0MjI2OTIyYjQ4Y2Y3YmZjMzdiMGI3ZjgxNWMzNjRlYmNjMmQ2ZDcxMDE1MTg5OTkzMTdhZWJiZjBjMDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiZTk5NjVjZTRhMzJmOTdmOWYzM2M1NTM4Y2VmOWQxNDY3OGIxNDRkODg4NWQ2NjI5OGE2ZGUyYzg4NzU2ZTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_dbec7e04bc454c8ebb5cfbe625b24d2b",
+      "statement": "A descriptor is published only for a ready endpoint via an owner-only temporary file, fsync, rename, and directory fsync; it carries an instance identity and owner token, excludes that token from public JSON, and may only be removed by its own instance.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-host/src/lifecycle/descriptor.rs#L1-L64",
+          "version": "repo-lines-v1:sha256:33f418e9daecde73d2d31d818bf66355c2a245351f90d5a39ff91d522259abcb:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzZTdlM2RlOTIwMWM3YmNkNDQ2YjRlMTA5YWRjYzM1NzNjNTcxZjZkMjExM2MwZThlNWY4ZjcxZDg1NTEwMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwMzAxYzhhM2IyN2ZkNjM3MTg3ZmYzYzgwNGE5ZTc3M2I5Y2NjMWVkN2E3MmNiNTNiYjczN2JmYzcxMmIyMDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyMjJkMDYzNWRiM2E1NTYxMGNmZGEwNGI0MTUwZDA1ZTc4MTE0ODg2OTBmNGIzMDAxOGY3MDhmOWEyMzI3OWUifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-host/src/lifecycle/descriptor.rs#L91-L145",
+          "version": "repo-lines-v1:sha256:fce83840e0ab3180e8ef21a097e7d76f6777961f30000508d81119d0593998d0:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkYTRiZGMwZGFjZGY3YTYyYjcwN2E0MTQ0YjEzZDQ3NjA3MTRiNmFiYjk0YWIzNDcyYjZhYjJmYWY0YWQ2YTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0YTM2NWE5MGVjMTFlOTA0MzI3NTJjZjkzNzZlYzVlZDM2YjgwYmE1ZThlNjg1NGZjZjk4OTcwZDMwNDQ0NjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0YzIwZDUxODgwMmQwNzZlZTUyZWUyMzA1YzM3NjQ5OTVmZjZjMjE1NTE1ZWQxNTRkMzRjMDcxYjIzYjI1NmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f0e5fbf4347e4409bdfc7d3e92465037",
+      "statement": "`ensure` accepts an existing server only after descriptor identity/credential and serving-status verification within bounded deadlines; otherwise it starts a detached `serve` process only after obtaining the owner lock, or retries while another owner is preparing or draining.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-host/src/lifecycle/ensure.rs#L1-L18",
+          "version": "repo-lines-v1:sha256:00b7921e5c96740c2f76f01d80e53c9a8e781601f213fcee4cd7fe1bad90071b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1ZTcxNTFlMmY4YzZjYjA4NDkxNTVmZTk5ZmJmMWE1NDkzMTljOGI0N2NjNzNkZjUzYzc4MTlmMTc3MDdlZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmMzJhODc4NjQ4YWUzOTc0NDU5Yjc5YTExODZjODgzMjM0ZjA4ZWUyMDQ3NTI2ODQwNDkyZDQxMjhmMTU2MTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiMDU4ZTUzMWYxMDk1OTk0ZTIxNDBiOTA1OGE1MDJkYzE3MWIyNDA2NzhhYjdkMTZmN2NiOGY3OTFlNjJhYWMifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-host/src/lifecycle/ensure.rs#L89-L182",
+          "version": "repo-lines-v1:sha256:ac1fe2ba391d90d1de9ab2b1cbc7d9459a358b01d358a249dfa82e6932b87f3b:eyJzZWxlY3RlZExpbmVDb3VudCI6OTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzYWJkODgwNjIwNTNkZDVhNTQ5N2QxNTgzYzJkMmQ2MDcxOTJiYTczYTljZDgzZWQzZjk1MzYwZGQyMTFlZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4ZDdkNDYyMjA4M2Y2Yzg5OGNmOTQ0MzdiYjk2OWM1OWJhNWM2OTQ1NmVkM2M3NjVjY2Q5ZDEyYjYxMTk0YWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_85add47d32c14cae999c47f75b1aeb75",
+      "statement": "The desktop external client acquires a desktop lease after ensure, renews it every 10 seconds, retries transient renewal failures, reacquires a missing lease, and on exit waits briefly for window retirements before releasing its lease without closing all benches.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-desktop-client/src/lib.rs#L1-L39",
+          "version": "repo-lines-v1:sha256:efa12fb7791ba70aec48e6144d3df1c5fbaca7a3168645228ced380a3f984c2a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhNTFiYTU0YTIzMjdkN2ZmN2E5NDQzOTI2NTgwOWE5MDg3OTQ1YTk2M2ZjZDVjMGFhYWJkYmUwYmU2ZDU3OGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3MDg5MmQ2NTdkMjIwZmEwMWQ1NmQwNjBmODRmNjQwNWI0YWE2M2E2YmExNjhiMzRiODBlNjIwNzg0N2QwNjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0NWQwMzhlZWViZGQwOGEyNWJmNGFmODY1YzliZTkyNDcxYjVlNDVjMmM0ZmExZmVhMWY3NTk1MWYxY2JiYjkifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-desktop-client/src/lib.rs#L227-L269",
+          "version": "repo-lines-v1:sha256:aad401d87891d2efb1fef5075ada932f8fb6bfe6c805a2a08a238a1529702277:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2N2NhY2E5MTZhOWU5MTU4NzU0ZDQyZTI5MjQ5OTg3OTYwODhiMGIzODA2N2UyN2QwZjcyMmY0Y2Q5MjhjYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0ODEzMGRjYmI5ZTQyN2MwMmY3YzZmZTA2MDhmMzZjMjI1NDZlN2EwY2YwMmQ1Y2M1MDI5OTNmZWVmYTFlZmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3ZDhmZTgxNzc3MGI0YTg5ODljMGY0ZTgzZjIyOWRkZjM2Mjc5NTQ3MTMyYWVkNGEwNGI5OWU0Y2QwY2FkNTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ODA5MThiMDgyODYzNTZiNTk5OGQ1ODI2Mzg1ODFjNmJhNDdkOTVmNzQxZjU0MjAwM2EyZWQ1ZTU3MmZhOWUifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-desktop-client/src/lib.rs#L303-L365",
+          "version": "repo-lines-v1:sha256:a556aaa4ba56d6448f89d31840be9df87bae2b0a340547c2a4310b33e10fe327:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxYzdjODBhODVhN2NkMzA1MmYwNjA0MWRlOTE3NTdmZDUxOTc1MTNhYTBhMWYxNDVhYzIyOTU3MGZjNjEwODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5YTQwZjQyN2U4MWVmNzJmM2QwNmU3ZGZkMTExYmQ4OTA3NjAzNDUyOTNlZGI4MjkyODNhOGYxODhjYThhZjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjMWM2YjVjNzYzOWI4NDZkMDhjMWE3ZjQwMGNkNTE3YmY3NGY2OTNjNDI4MTMxMDFlMTJiYTY3NGNkMGI5YjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlYjdkN2E3YmM4NGIzMTc0ODExZTE5NjljNGVhYTc0Yzg4ZTYyNWY1OWE5NWQyOGQ0Mzg3NjIxNTNmYWI4YWEifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-desktop-client/src/lib.rs#L714-L817",
+          "version": "repo-lines-v1:sha256:d0d2a146e0467fd39608534c3bfd30846fe17d2e74b9d80cfa1d82768772201f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxMWU3OTUwZWE3NTRkZjcwMzQ0MjljNDJiYmViZWFjOWY0MTg3MjZiOWY1YjBjZjI4Mjk0NDE3MTViNWQ0MTRlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkNWUyMmJlMTlkNWI4ZTYyZTMxODk4MjIxZjM4OWVkZTIwMTA0ODA4MWY4NjhjM2M0MDZlYjBiZTliMGUxNWE2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5ODlmMGQ2YjA3MTQ5OWYzMGEzOGI4ZmVmYzVkZTNkNmE2OWRiNmJlY2NiMjc4ZjQyZWQ4YjlhNTg5NDJiZTAxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkODllY2YzODIyOTI4OWVhMDQzMDQwYWMyZTA0NWJkN2E2OGQ1YzliOWVjMmE3OWZiNzkzODBmYjM3ZGUwYmY1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_67a335b67bd049af901c120e8e9177dd",
+      "statement": "The server monitor ticks every 100 ms and stops after the configured idle duration only when leases, reservations, and stop-blocking active work are absent; an incoming lease reverses idle draining, and unknown activity sources conservatively block stopping.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/application/server_control.rs#L1-L11",
+          "version": "repo-lines-v1:sha256:7bcd9e46c64e2a4912951a3b30f3bab954dfcf8d4666964aa124f3f1009ac259:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1ZTQ3NmFiZDUzNTUwNGVjNmM5M2RlZDY4YWUyOWMyM2RkNTJlY2E3ZWM2MGQ1ZjQ4MmVmMWIzODE0MDEyOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViNDRhOTU0MDU1MjRkMzZhN2U2ODNlZjM1ZjgwMTMxNjNkYTkyNjc0MDAwMmM2YzQwODNkNjE5YTNiY2VlNmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2MzUwN2ZmZDU2M2EyZDdmOTYyZDZhMzAzOTRmYTMwYzYxMTU2NzNiYTRiZDNmOWU2ODg3MGNlYTk0NDMyOTgifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/application/server_control.rs#L458-L525",
+          "version": "repo-lines-v1:sha256:a1f37022d5d9e2d2ae7f3e4b6f3a1d7e1aa8fec932e20527d8863895196c6e7c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3YWM0OTA1ZTZkMGM4YTI1ZDUxYTk2OGNjYjVmZGUxZGY5ZjhkZDc4NTllY2ZkN2U1MWRlMjY2NTU5NGYxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzNmFhOWY0ZmI3YzFlMTQ2OTljYzY2OTkzYzhjMzA4YzY1MzdhNzAwNTkwOTM5OTU5ZmY5ZGYzZDJiOGYzMDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/application/server_control.rs#L65-L91",
+          "version": "repo-lines-v1:sha256:b750d5eece4f5f72ed10c42e9fa15ade5c4b3c6216a2a7c8c40120abf8fd5c0c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2NmE5NDk5YzYxNjhhY2Y3MzgzZjI3YTFlYzc1OWEwYzk3MWM0ODIyZDIyODlkODA1ZTU1NDdmYTVhNGRkYzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmM2ViN2FjN2U0NWE5MDhiZjhiYjgyMmNiODk5ZDEzZmIwOGM1MTk2OGI5ZWJlZTc3ODlhYzM0Yjg2MDE4M2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3OGVjOGM2NTMwY2IyMjI3NzFmN2EwYjM2NWIxYjhjNTY3ODEwYjQ1OGViZjQ0MGNhNjI4ODA3Mzg3ZTVkNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwYjkwNzNlYzdlY2Q5OTIyYTQyZTA2MmVkOGMyOGQ0ZjU5ZjRlZjgxMWU0MWUxZmRjNmUwYWMxODEwZDMxNTYifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-host/src/lifecycle/monitor.rs#L8-L52",
+          "version": "repo-lines-v1:sha256:2985a83740652fecff7c635755d9fbf592989cd72b03ee4ced6c5b43a499ee43:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2NDMyNTk4Yjc1N2E5YTcxOWE2YzNmZDM2NmIxZTFlYzgyM2E2ZWI3ZTY2OTM5NGUwOTZhMDBjZGVhNDAyYWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3MmE2YTExZWIyZmNjY2EzNzQ3YWQzZjAzNjAzYTQ1YzYyN2Y5NDQ0MTg3NDcwYTM4ZDg0YTkxNjEyNDk4YjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_31099fb940974c06bd620788a4f392f3",
+      "statement": "`server.stop` default rejects active work, wait drains until work reaches zero, and force closes admission and benches before stopping; SIGTERM and SIGINT use force semantics with a 30-second cap, after which remaining calls can be abandoned.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/application/server_control.rs#L394-L456",
+          "version": "repo-lines-v1:sha256:4c89ad8919bfc3c335111e6771296f33c001cfd30537935b9a7e34088953a112:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxMDhiNDdkOTZmOTVlYzAyNThmZjRjNzU1NmIzMjAzYjAwOTc4OGQ0Zjk1ZmQ0NTVhZGJjY2U5Y2NkZGQ4YmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxOTMyZGNiMzg1YTk1NGRjYzE1ODY0NTRlMmYxOWZhZDI3ZmQ2NjNkNTcyMTYyMjBlNGE5ODMzOTdjM2NmMjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2Y2ZmMWUzOTNmNjllNDNmZjNhZGU1NDIzYzdmMmE3MGExYWNkM2M2MDhkOTE1ZWI3NDQ4ZjYyYjBjZDc3YmUifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/application/server_control.rs#L98-L102",
+          "version": "repo-lines-v1:sha256:3b1188672a5d8457ecf1051aff1f3bcfc7b37e4399e978a3e5948c1f050ee417:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU0ODU4MjI1NjNhMTQ0OGFlZmFjNTNmNDQ5YzA0MzdmMjA5MWYyYTFkYjU1NjU1OGM1YzgwNTU4MjQ3MGZkNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTAyOGY4ZGY3YTZjYTc1NGI2YjllMzczMWYzMmUyMzJlZTM4ZTcxZWQyYmNiYWVkMzRmZWUxNTRmOTVkNmIxYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGE2Y2M2MGMwYWJiNGZkZjFiMDdlYTMxNzA2NzdlNDkzY2E2NmFlMDExY2ExZmJkZWI4NzFjMGRlOTA0OTI4NyJ9"
+        },
+        {
+          "resource": "repo://crates/workbench-host/src/lifecycle/server.rs#L1-L27",
+          "version": "repo-lines-v1:sha256:ddc998cbefe4401bc886b0059c2b7232f5b9ea2cd445ad4252831832d4a9b84b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkZjg0Zjc0MjhmYTA5Mzc1MmUyY2Q4MmFhMTM3ZDZiOGNhMDBjZDE1Yzg1OGIxNzc3YmU1YjQ4M2YxNGY5MTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkMjg5NjM0MDNlZTRlMGEwY2MwMmQ3NTE0M2VlM2NhYmQ2YWFkZTI1M2I0NTFjZGUyMmNmNjEwYzY4Yjg4ZDQifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-host/src/lifecycle/server.rs#L168-L236",
+          "version": "repo-lines-v1:sha256:0346a5bd9fc2db1288c164cf2e3f1f24fb133de0418907489942210fe694eda9:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyYjFkMDFiZmU2ZDU4NjMzOTU4ZTYzMTQ0ZTE3N2M3ZDBjYzM4ZWVlMmRmOWY5NDUzZmI2NjkyZjI0YTQzY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmY2QzM2U3ZDgyYWYwMGEyYTY0ODY1Nzc0NTdjYTE5MWYyNzI2ZTkzOTdmZGRkY2JmMTM0ZDg4YTI5MGQ2NjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFhNDZhYjkzMmU3YWExMmRlNDljY2M5ZTYyZTlhMTQ1M2Q0MmFlMzI2OWEwNmFlNGQwOGRkMTJkOGYwMDI1NmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmYmQwNjY3NDJlOTU2Mjk5ZDAzYTAxNWE4NTVkNzdlYTI3NmI1NDk4YzY4YTEzYmYxZTUyNjhmODM2ZGE1ZGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_500991e12b2d4ee583853a1912dfb2ae",
+      "statement": "Shutdown drains accepted HTTP and detached MCP calls after closing benches, removes only the current instance descriptor, and does not release the owner lock until runtime teardown; capped teardown exits while holding the lock so the OS releases it with the process.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-host/src/assembly.rs#L126-L137",
+          "version": "repo-lines-v1:sha256:43051d6e5750f403a0a432e3593a4758ba5ee46332200f6e4164ffe95bbddccd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5N2M5OThiZDk4MjExYTg0ODRjYTYxNjY0MWIzZTU2MmQyNGU0YzE0MGRmNTkwNjk4YzBlYTg3NmQwM2Q5MzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzNDAwYjFkMzdkMzA2ZWE1NTNhZmMyZTJiNmYzMDU5NWY3NjU1N2IyMGU2OTFmYmY2N2M4ZDJhZTRjZjc3ZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5ZjFlZmM3MzgwMTg1MGFmMzQ5ZWVmNzcxMGJiMTk5MWJlNmY0ZWZmN2RjMjhhZjJhNGE1YmQyMjQxOWE1ODgifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-host/src/lifecycle/server.rs#L237-L266",
+          "version": "repo-lines-v1:sha256:1f1fbb9f4757b2871d5274e167b93f58ca3941d917fad26b198713c3027f6ad0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwNTIzMTlhY2UxMjE0OTcxNTMwMTJhN2U5NDdjMTVmZWY0OTU0OWQ3MDMwYmU4N2JkYzI3ZjllY2Q1MmYzMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NDAyYWE2MTM1ZWEwYjAzOGM4ZGU3OWZhYjJmNDYyZjQ4OGI0MWY1NjU2MWYxYjJiNTE4MDQzNjhmYmY4ZTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1Y2MyNzRjMzM2OTBkZTVhZTAzNTNjMGMwNjFiNDJiZDdiODU1NTdkMjU2OTA1N2NiY2Y5YTk2OGNhMDIxOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3MzA1ZTRmODhkYjc0ODQ5NjE4YjIxY2M2NjMxZWNjNzhmOWFmZjlhZjY4NDlhYjI0ZWJiNzVmZDkyM2NkYWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2a799b2861ab49d2900adc7fef0d7d52",
+      "statement": "Agentic Workbench defaults to external mode, which creates no in-app runtime and does not equate application exit with server shutdown; embedded mode is selected only by `AW_WORKBENCH_MODE=embedded`, claims the same owner lock, publishes an embedded descriptor, and retains the in-app compatibility path when its HTTP endpoint fails to start.",
+      "evidence": [
+        {
+          "resource": "repo://apps/agentic-workbench/src-tauri/src/inbound/tauri_commands.rs#L659-L676",
+          "version": "repo-lines-v1:sha256:f9848d3aaaa44b2839064b6d6bb4725a7288ebf32815fa2cf8a4d713ab330095:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5YjUxZGNmMTUwNDc0MTUyZmFjMzQ0NTY3NzQ2ZmI4ZDRjYzQ4ZmNjM2FkZmQ0ZDE2ZGNmM2ZkNGEyODcwOTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmNzU0ZWUzMDUyMTViNzhlZmJjZDE2NDk2MjE5YjJjOGVlNzkzNTdiMjg4MTBlNTdjZDFhM2YxYTc2NzM3MTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIxZTE5ZjFmMDFhZDVlMGRiYjdkNjgzMDNjNjJhMmU4ZGUwYTM5NDU2ZWMxYzZmM2U3NTVjMTZiMTA1OWVhYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwNTY1ZjJjYTUzYWY0MzgwYmUyNGM1OTVkODA2MzYyNzY3ZTBmNzAwNGQyMWY3YmU2OWNmNWVlNGMwMTEzNmMifQ"
+        },
+        {
+          "resource": "repo://apps/agentic-workbench/src-tauri/src/infrastructure/workbench_mode.rs#L1-L18",
+          "version": "repo-lines-v1:sha256:283fd27338499e3137709859cccfb582d3deb77e2fcef708712e7a3a901ad15d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4NWJhZGY5MDM0MTgxOTBiNjg3YWI1ZTNmMjQ4NjA5ODQ4YjliYWQ0OGQ3MTEzZWI0NmJjZjU4MTRlZmFiYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1YWIxOWFkNWNkZjdlNzlhMTY5ZTNkNGViYWVhYjc4MjhlZmViZDZmM2NiYTQxYjMzNTBhNTM2YzA3NzQxYzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5OTUyMTc2OTE4NWU1MDlhYTZkOTc1N2EzOWM0NTc3NGQxOTY2YThjZmE4NzA2YTZjOTVkM2RmOGZiNmIwNzgifQ"
+        },
+        {
+          "resource": "repo://apps/agentic-workbench/src-tauri/src/infrastructure/workbench_mode.rs#L44-L115",
+          "version": "repo-lines-v1:sha256:5a28cd275b5e69afc164e6bab74eacfc19b9ba922c7b0998639b8ea993be35b4:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyOTM5OGMwYWMyZmVmZWJiOWRkYmIzYzNlZTc3MjY4MjU4MDVjNGI3YjAyNGU4ODQzYzY0MmFhMTFmODMyMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYzk4ZDZiMGRjNDkyYzUwMTZkZjEwODA1YTNhNTRlYjljMTg0YTVhNjEzN2U3ZjRiZWNmYTBjMjIwNTUwZDAifQ"
+        },
+        {
+          "resource": "repo://apps/agentic-workbench/src-tauri/src/lib.rs#L215-L303",
+          "version": "repo-lines-v1:sha256:82a4922dc9e0d40c0d4cc0ff9862d3aabd354be470e5ef40448a8eaf8340261b:eyJzZWxlY3RlZExpbmVDb3VudCI6ODksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzMDcwOTlhNmYxMmRhNWRhMzg0NTgyNjM0OTkxNDM4MzkzMGFjMDBiZGMyNGNlM2MxMjE0ZWM0YzhmNzU0OWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzYjA1OTc4OTYyMWM0YjJhYTk2NTk3ZGJkNTQ0MWY1MjEwNmU0OWY1YmZiN2FiZjVlNzdjODlhNDQ0M2VjMDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkYWY0NGJhNGFiYjEzZGU3NGE4ZWZmZGVkYWJmNGY1YTVlZmMwNTg1MDI0Y2VjODM3NmJiMTViZDU4N2JjOWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjZDIyYzlhNDU2NDVhZDdiYmU4MmU4Y2YyNTRmNDY0YThlOTdiYmFlMjllNTE1ZjczMTY1MmNjYjg5N2Y0NTEifQ"
+        },
+        {
+          "resource": "repo://apps/agentic-workbench/src-tauri/src/lib.rs#L386-L470",
+          "version": "repo-lines-v1:sha256:82b840bd31c066584b546328642b483b15d9b226db2dba0f6c125aec3141e209:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExOWY3NTNmM2M1MTkzNWMzZDQxMDkxODIxNmUwZGNkMmI1MTc5MTc0MGNlY2FjZTlmNDk5YmMyNzJiMTI4ZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhMDcxYWVlMjlmYWI3MjMyMmI4ZjEzOWU4ZGEwMzRhMjQ3NjNkZTFhYTcwY2UxYTljYjE3ZmU2MzQwZTZlYjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzZTQzNjQ3ZGFkNDZmZWY5NDRjZjQ3YThmN2RlZGIxZTgxYjAxNWJlY2Q5MGI0MGNkYWNmNDdiYzRjYjFiYTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5ZGFhOWZiYmVkOGRkZjU3MzZjYmI2Y2NhNjdlZWUzMzUzYTNiODc1N2QxNGY1ZDNlNjI0YmUzNTUyYTgwNmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4c17347a7c1d4d1a92ec3f2769da750c",
+      "statement": "The macOS release workflow accepts only CALVER tags, injects the release version through the build script, builds and verifies an arm64 bundled server and DMG, emits a SHA-256 sidecar, and requires signing/notarization credentials plus stapler and Gatekeeper checks for stable releases.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/release-agentic-workbench.yml#L103-L140",
+          "version": "repo-lines-v1:sha256:eeee6493f8bf2c68122998b1a2b3b8cdae2f45890c799012f4fcf955498cbde3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiMDc4NDhhNDM2NjY1NmIyYmE2MTk3YmUwMmI5MjA4MTQ1NDZmOWQ5YWQwYjUzMzllNGMyNmEyYzk0NjUxMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwNjI0YmQzOTZjMjMzZTc2OGQwNTM0NzI1NTAwN2M1YjdkYzE1MWE1NmE4NDFhZjk2MzRmOWJhZTE3YmVjYWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3M2NjNGY4OGIwNGEzMjkxMjg1YTkzZTBmN2IzYjc0MGVlMjdlNDE3NmQwODEyNDE3ZGRlZjhhY2FiYjUwNDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/release-agentic-workbench.yml#L27-L60",
+          "version": "repo-lines-v1:sha256:1461e7a845b2cdf634d8e9af8d8e0b64884e56f32ff1f8fbd44b3d59d190758c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4MGU0Nzk3MzhkZmU0ZjFjYWRhYTNlNmZmNTQ4ZTkyZDE3ZTA1MzA2YmYyODEyMmYwNDA2MjY4ZjY5NjJkNDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1OTFiODQwMTk4MzQxZjdkMGIxMDAxMjA0NjE0ZmI5MzUzNWNkZGZkNGQzODk4YTJiMGUyZTNmYmJkNDc5NjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwNzA4ZTBlZDUzMmYwMGViYzYzOWRiZTM2MmIzMmM3OTMyYWVjNTJiYjVmNjEzMjA3N2RlYzdkZTYyMTA0MTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkODliY2EyMWYxZGM4YmQxNDAxY2M1MzgyNjRkODYzMTJmZTQ5NGE2ZWRiZGUyM2Q4MzUxYjNkOWMwNDFhMjUifQ"
+        },
+        {
+          "resource": "repo://scripts/build-aw-release.sh#L10-L40",
+          "version": "repo-lines-v1:sha256:a4370d2eb5f25b4b96cf771b760e758e013f133b43468ef24fdd02aa2e954fdb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlMzRkMzg4ZjEzNmUwMzE2NDg3YmMwODM1Y2QzNDQzZGJhYWNkNGRiODIwY2FmZmI3YjVmN2E4OTk2YmNkZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjNjQ4ODUxOWFhNTUzZTczZWJkZjI3MTc5YWVhNDAyNzBhMTQxZjA3OWUwYzkyYzlmOWUwNTllZWViZDAxZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3NzFhMjdlNWQ0NTU0MGYxMTg3YmRhY2E5NzIxZWEyMWZjY2Y1ZWQzZTE3MDM1YjA1Mzg2MjY5YThmOGIwMWUifQ"
+        },
+        {
+          "resource": "repo://scripts/build-aw-release.sh#L151-L180",
+          "version": "repo-lines-v1:sha256:b4b5cc0315f96a4a22118322ffeafc2e31646a082d96ea98dc5b0289c18c506a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0YTUzZmZmOTc5ZTE4Y2Q5OGEyMzk4ZTgzMzQzMjlhNGM1YzE4ZGE3YWE0NGI0NGIxMWVmZDY4NTIzZjE5NzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlOGNkMWE4NmQxZThhYWJiYjQ2OWNkMzVmMzYwNzExMzE5OWE2ZGJkZjI5NzcwMzEzMjY1YjY4ZmVhNjVkNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjNzA0ZjA5ZWQ5OTMxZTMzZTZjMWJjODE0NTQ0ZTkzYjIxODhlNDE1Mjc0MGM5ODMyM2RlY2M5NjBkMWNmNTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://scripts/build-aw-release.sh#L70-L126",
+          "version": "repo-lines-v1:sha256:99a44191ff030fb56cc5987a9f7d489527d32ad86ffac19fb8ffe736b624e268:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhZTc3MjVkZDZjMjdhODViZTgwNTU2YzY3ZjFiNDdmMGYxODVhOWZkNGZhNWU3OTlhNDMyYTllYjljODY0NmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0Zjc1Y2FhODQ4ZDM5ODk5YjQ1MjlhNGMxYTFmYjc2YzNhOGQ1ZGU2YWUwMGQ2NGU2YmFlNmY2YmM2NzY4OTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3MzJlYTU4NmU4MzlkMWQ1MjEzMzFhZWUxMzNjOTM1YzY0ZDQyMWJmNzZiZTYzNTE2NTM5YzVmNmU5OGVkZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjODZiOGFiYzgxZmJhNTM0ODc1NDE1MDg2YTg0NzNhZDUwYWI3YWFlZWNjYjQ2OTk1ZDMwYmVmNTE2ZjBlMjQifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T15:21:58.637Z"
+  }
+}

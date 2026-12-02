@@ -4,6 +4,57 @@
  */
 
 export interface paths {
+    "/health/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 서버 프로세스 응답 확인 */
+        get: operations["getLiveness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/health/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 서버의 요청 처리 가능 상태 확인 */
+        get: operations["getReadiness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/openapi.json": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 실행 중인 서버의 OpenAPI 3.1 명세 */
+        get: operations["getOpenApi"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/calls": {
         parameters: {
             query?: never;
@@ -18,6 +69,83 @@ export interface paths {
          * @description 단일 operation을 호출한다. operation·input·output의 상관관계는 components.schemas.CallRequest / CallReplyByOperation의 oneOf variant로 표현된다.
          */
         post: operations["callWorkbench"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/event-tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * WebSocket 구독용 일회용 티켓 발급
+         * @description 구독할 스트림과 마지막으로 반영한 순번을 보낸다. 티켓은 발급 당시의 Origin과 인증 주체에 연결되며 30초 동안 유효하다.
+         */
+        post: operations["issueEventTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * WebSocket으로 이벤트 구독
+         * @description 발급받은 ticket을 쿼리에 넣어 WebSocket으로 업그레이드한다. 서버가 hello 뒤에 event, gap 또는 fault 프레임을 보낸다. 스트림과 커서는 티켓 발급 시 지정한다.
+         */
+        get: operations["subscribeEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/system/handshake": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 프로토콜 버전 협상과 서버 세대 확인 */
+        post: operations["negotiateProtocol"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/system/identify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 서버 인스턴스의 신원 확인
+         * @description 클라이언트가 nonce를 보내고 응답을 검증한 뒤 소유자 자격 증명을 사용한다. nonce의 UTF-8 길이는 16~256바이트다.
+         */
+        post: operations["identifyServer"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3575,6 +3703,102 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getLiveness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 서버가 응답함 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "live";
+                    };
+                };
+            };
+        };
+    };
+    getReadiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 요청 처리 가능 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        ready: boolean;
+                        state: string;
+                        serverEpoch: string;
+                    };
+                };
+            };
+            /** @description Bearer 인증 필요 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 서버가 종료를 준비 중임 */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        ready: boolean;
+                        state: string;
+                        serverEpoch: string;
+                    };
+                };
+            };
+        };
+    };
+    getOpenApi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 이 서버의 계약 문서 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Bearer 인증 필요 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     callWorkbench: {
         parameters: {
             query?: never;
@@ -3585,6 +3809,14 @@ export interface operations {
         /** @description CallRequest — operation별 variant 중 하나 */
         requestBody: {
             content: {
+                /**
+                 * @example {
+                 *       "input": {},
+                 *       "operation": "project.list",
+                 *       "protocolVersion": 1,
+                 *       "requestId": "list-projects"
+                 *     }
+                 */
                 "application/json": components["schemas"]["CallRequest"];
             };
         };
@@ -3606,6 +3838,219 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["WorkbenchFault"];
                 };
+            };
+        };
+    };
+    issueEventTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "cursors": [
+                 *         {
+                 *           "afterSequence": 0,
+                 *           "epoch": "SERVER_EPOCH",
+                 *           "streamId": "run:RUN_ID"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": {
+                    cursors: components["schemas"]["StreamCursor"][];
+                };
+            };
+        };
+        responses: {
+            /** @description 티켓과 만료 시각 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        ticket: string;
+                        /** Format: date-time */
+                        expiresAt: string;
+                    };
+                };
+            };
+            /** @description 본문 형식 또는 커서 개수 오류 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 유효한 인증 필요 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 발급 용량 초과 또는 종료 중 */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    subscribeEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebSocket 연결 수립. 이후 JSON 프레임 형식은 components.schemas.EventFrame에 정의되어 있다. */
+            101: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 티켓 누락·만료·사용 완료 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 티켓의 Origin 불일치 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 서버 종료 중 */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    negotiateProtocol: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "supportedProtocolVersions": [
+                 *         1
+                 *       ]
+                 *     }
+                 */
+                "application/json": {
+                    supportedProtocolVersions: number[];
+                    client?: {
+                        name: string;
+                        version: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description 협상 결과와 서버 정보 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        selectedProtocolVersion: number;
+                        supportedProtocolVersions: number[];
+                        serverVersion: string;
+                        apiMajor: number;
+                        contractHash: string;
+                        instanceId: string;
+                        serverEpoch: string;
+                        storageSchemaVersion: number;
+                        state: string;
+                        features: string[];
+                    };
+                };
+            };
+            /** @description 유효하지 않은 요청 본문 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bearer 인증 필요 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 지원하는 프로토콜 버전이 겹치지 않음 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    identifyServer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    nonce: string;
+                };
+            };
+        };
+        responses: {
+            /** @description 인스턴스 식별자와 신원 증명 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        instanceId: string;
+                        proof: string;
+                    };
+                };
+            };
+            /** @description 유효하지 않은 nonce 또는 본문 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 이 인스턴스에서 신원 증명을 제공하지 않음 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

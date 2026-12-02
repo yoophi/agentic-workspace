@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:bf0c3c5b6e43639801e489b4549f3563357d8e070c653b8ea3dad819cd2fbddf",
+  "claims": [
+    {
+      "id": "claim_69498cd6c17248c0bb5e67afcb906557",
+      "statement": "An orchestration session is bound to a bench only in memory while it persists its worktree-scoped topology, generations, tasks, reports, commands, notifications, dispatches, idempotency records, and revision; the session validator permits exactly one Main with direct children only and at most eight nodes.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/domain/agent_orchestration.rs#L570-L646",
+          "version": "repo-lines-v1:sha256:50cde894ca35bff53bee2bdf79af7a60497cd4ad3947392f42b3141df7f3d1d0:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5NTEwNWUyMjA2N2RhOWI4ZDE3MTU3ODc2OTM4NDg5MDgyMTAzZmEyYTI2NzVjODkyYTVhYzgzYTkzYTczMDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkYWViZTZjOWEyNjQ4MzkzNWNhM2MwNTk3MjFjNTk2M2E0ZWJkOWE0YWUxYmZiYjMzMzBiMGE3ZjYwM2E2YTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiY2I1MTdlYWYzNzM4ZTBiZThjNTFjNjk4NjU2YjM3ODM3NWFlODdhNjAwN2ZiYzI1Yzc3ZmRhYTA0OWJmNTAifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/domain/agent_orchestration.rs#L647-L726",
+          "version": "repo-lines-v1:sha256:164ac3b43480a4928dc663526643ed5fcbf94c8721db770628c874c6d5b6b0ca:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjMjJiMTYzZjRmYWE4NWQxY2MzODk3NzdkZjU0MDM4ZWZlNWJmODZjMTYwODMwYjk2ZmJmZTczMzI2MTBjOGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4ZGM5ZDFiZmMwNGRhYTZlOWIyZTg5YzdmZmE4NjFkYTcxNGZjOGI0ZDEyNDUxYWFmM2I2MTc5OTdkOTE1MTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzYzc2OTQ4YWRmNTBkNWU3YzY2M2IyNzg2ZTZiN2E2MjEzMDQ4OWE3YWYxNmM4ZGQwNWFhYzA5N2FjZGFmNTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c9fda3dac9a54d06871577c2d6b3a06c",
+      "statement": "The server derives coordinator and child permissions from current orchestration state, and the MCP host exposes separate coordinator and child tool sets while forwarding calls as the authenticated run principal.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/application/orchestration/agent_tools.rs#L121-L180",
+          "version": "repo-lines-v1:sha256:46b4e583afebcf2d0e72fde7408791250fe2856c244667e00de50c54ca61a269:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzOWQyNjc5YzY5ZDQzODVlMDg3MmZmZDQ3NzY5NDQ5YmMzM2VmMGY2NDNlOTA3NTBiYjUxNGFjY2ExYTkyMmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0N2M2YWM5ZDIxNmE5YThhYzM1NjY5NTI0ZjE5NDhlNDVjMGQwYjQ0NjJmY2Y1NGY2ZDg5OWYzZDI1MDNmNDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxMTA5ZmM5ODAyNWMxMjFkMzZmOTU0NDE5MmZiYzMwYzhiZTNjMjc4OGVmZDczNjdjNGYyMDdkMTNmMTNmNDQifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-host/src/mcp/orchestration_tool.rs#L21-L107",
+          "version": "repo-lines-v1:sha256:68705715fd9370b4ce0bfe3fe02c37726c52bebc578006d0aea2dad9df449ceb:eyJzZWxlY3RlZExpbmVDb3VudCI6ODcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjZDkxMmRlYTFmZDQ5MDM2ZTk0MmJhMzFkOWFiODVhMjkzOTUzYTZiZjJhYzhkOGVlNjNkYWVmM2EyMzc2OGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjOWUzNTI0OTdlZDFjZjUxYzYxOTMzZWI3ZGRmNTZlMTk3NGY3MzM1NDA1ZTQ4NWY5Y2M2ZTE0Njk4ZjdlNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxNmQ3NzJhNTdkYTIyNDNiODY1MDRjM2M1YzhmNWM0NmFmODQ3MzFmYzMwMGExYTY1OWI3OTJjZjM4ODZkMDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_66670bbc83d4464b81cba0c00048e8c2",
+      "statement": "Delegating a goal requires an active coordinator generation and connected Main run; it records a running root task and coordinator prompt dispatch before the runtime sends the prompt to Main.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/application/orchestration/runtime.rs#L1000-L1025",
+          "version": "repo-lines-v1:sha256:0d8a3c59722075d65a5aebbdb67cfe4d4693e935a133abecd7b9b3142b764e31:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzMTI0NmQ2MTg1Y2JjNWY1ODU5ZmJiMTA0MThiZjE3Y2U3N2E3ZWIyMTI1NjMwYjViNDllNWJkYmZhOTI5M2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmODJmOWNkYTU2NDllZDUyNmZlMzUyMThkNjdkN2UyOTNmNGZkODI5NmU3YjRjMWU1ZTVhY2Q2YjlkZjlmZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkOTlkZjczMTdmMmJiNjU4MTZkZTZmYjgwMTc2Y2NjZDU4MmI3MTA5MDE4OGNkNzMxOTBjNzY0YTFkNjNkMmYifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/application/orchestration/service.rs#L600-L760",
+          "version": "repo-lines-v1:sha256:dd8f0690e0a8109db46b7d27ed85fe7d1c52e70ea996652f697ad3d539b9446c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjNWNkZWY4MDg1YWU3NGFiNjM2ZDY0NTlmNWM2ZDVmYmZiMGRiMjY0ZjFiMGQ3NWJhYzUxOWM5YjNmNjcxN2FjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2YmQ3MGVkNzkwOGZmNTQxOWY0ZDRlMTIyYWQ3OTk2OGRhYWQ2ZmUxM2Y3YjdlNzBjNmU1MTU3NTU1Y2Q4NThhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3ZjhmYzdkNjM1MDViM2QxNjRkYzVlNWQyODA0ZDVjYTNlYWJjNzJkMjk1ZDQ2YjVlODY0YWZiNWZmZDBhODYxIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_0016cd16fcf143ea9d8da4c6ba1984ef",
+      "statement": "Child reports are persisted idempotently; reports from the current run can drive task state and create coordinator notifications, whereas late reports remain evidence but cannot advance the current attempt or notify a successor coordinator.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/application/orchestration/service.rs#L953-L1128",
+          "version": "repo-lines-v1:sha256:981174af00138da0f8f0d6166416052c42625597694e8f54e02a05726469bf3b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYTI1NjU4ZWU3M2FlNDViYmMzMWNiNDRmMmRmOWZmM2UyZjdjOTViNGJhMWRjYzBlYzE2NTgyNTFlNjVmNzRhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkMTc1MTk4ZTg2ODhkZjIyZmI2ZDE0MWZmMzUxZTUxNTBjOWM0ODU4OWI2ZjZhYTBhYmZmOGFkMDFmMmQ4ODI1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1Y2QzZDA2YWQ3YzY5ZDM4MTA0MDFkM2Y1YTkzMzJiMjliYTFiNGZhMDljMzBiNTA1M2FhMDA5MjFiMDFhNjE1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_c2f7a0247551414eb7448e71a0da89f4",
+      "statement": "Task lifecycle permits pending to ready, ready to running or cancelled, running to inputRequired/blocked/completed/failed/cancelled, inputRequired and blocked recovery paths, and failed to ready; completed and cancelled are terminal.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/domain/agent_orchestration.rs#L78-L111",
+          "version": "repo-lines-v1:sha256:2405cfb3c79f2cfcc027c01001a35500a7e58bd93f2ebc92457906797a7acb81:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3YWIyYzY2M2ZhOTg4YjJhNmE5ZWYxYjBmYzVmYTk4YjRlZmNjNTllZDZlYzlmYTQxYWM5OTQ2MTY3ZjhlODkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1NWZkZGMyMDM1ZDYxNjQ2ODc5NzcyMWMxMWFlZTE0NzJmODQ2MWJlZjlmZWE4MzQxMGYxYjcxYzI1MWNhZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3MDI1ZWI2NDlhY2NjNDEyMDQ3MmQ2NzRiNGFkOTM3NGY1NWI0ZWIzOTYxZjI5ZDg2Mzk1YjVlYmY4ZjQwOTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_338e8cc465cc45548afd4922b3a499ca",
+      "statement": "Node presentation is independent of execution: detaching a child changes only presentation status, and the presentation mutation only updates that status rather than cancelling or changing a run.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/application/orchestration/service.rs#L1221-L1280",
+          "version": "repo-lines-v1:sha256:d05b510b32700b597f809be606dced28c21efa10423e46c28d82d26afbd5f1ea:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhZTFjOTg5Yzk0M2EwNjI5NzAwYTY2Y2MwYzZhMGNmMTIzMWE5OTRhOTBjMzczYWI0NDkzMzg0YmFiMzMwNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhNzc2MDA2Y2EwYWM0M2YwYjA5MGZkOWMxY2UyODBlMTlmMDU3ZmE3OGJiZWI4MDE4OTRjNzk0ZWFlZTc1MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhMDhlMzU5OGE1OWRhM2VmYjYwMTI3YmQzYTQxNDRmZGZjNWM1YmQxM2Y2MzI1OTg1MjMzZjczMTdiY2I2MDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4MDA4YjhlZjBlOThkMjA4NDg2YTZlNTVlOTg5ZDY4YWU0ZTQ5MzZkMTJlOTJkN2NmMzA3NWM2NzMzMDY5ODYifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/domain/agent_orchestration.rs#L1090-L1114",
+          "version": "repo-lines-v1:sha256:9bdff0fb804abbcda931c4dfe037583d9c35c5b8ae3e1118d2b9ba2a1ac59b7b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5YjlhMzhiOWI5MzFlNGYxOWZjNTY3ZDg1YTliOTk5MDY2Y2EyYjFjMjY5MmQ2YTc2YWQ2M2YwODdjM2JmNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiNjVkNWZhNDk0MWUyMTYxMTEzZWRlMGEyOGZhMzhiNjY3NzcxMjYwOTc0Mjc3ZDViYTlmOGRhZmZiM2ExOTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwOWE4YjMzMzcwM2M4ZDkzOTdiZjI1M2Q2MGM0OWE4NmM2N2JlMmY0ZmQzZmZjNzQwNTc4NzViMjE4NWFjZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExYjllYzIwNjRhYTg0M2Q2NmI5YzkwZWI2ZjNkZTk2NTRlNzUzNGEwY2U4NGY3MjEwMzU2MWUxMWUxOTlmYjgifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/domain/agent_orchestration.rs#L205-L209",
+          "version": "repo-lines-v1:sha256:02f7425cb48d320490e485d4ddf28c49df4ea648c1d8895672221446e22cc917:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjU2NzdjMGEzMTBlYmUzMGRlYjc4MGYyNDZjMjUwMWZmNGFiYWY5ZjdjMWMxZWYxMDcyNjJlZTJkYjRhMzUxZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWVkNDI5ODMxMDM4NDdlZmQ1YWU2ZDVlYWJhYmU4ZjZjODA2YTZhNWNjZjEwNmZiYzRhMzgzMzQ5OWZhZTI3ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTkwZjVhNmRlODliOTYyYzlhYzFjNzZiMzI1NWU4MWVjMzk4ZmEyOTc3NTQ4OTViMjIyYzdiMmQ5YjBmMmYyOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_90297a6578c3433c84bce938d14adb7b",
+      "statement": "The desktop treats workspace events as revision notifications: stale events are ignored and newer events trigger retrieval of the authoritative workspace snapshot; a noncontiguous revision requires rehydration.",
+      "evidence": [
+        {
+          "resource": "repo://apps/agentic-workbench/src/features/agent-run/model/orchestration-workspace.ts#L20-L45",
+          "version": "repo-lines-v1:sha256:1304c9e0d9138fb4ec9749125a0bd71926083a551755ac0854861037dff35328:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmYjI5OWU5OGFiOGU2Y2Y0MWJmMmY5NTRiMWU0NmJhNDhhZWQwYzA4M2RjNGJkYTdmNzM2ZWRiNzU0Nzk4NTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlMDI1NjkwZTk4ZTU3Njg5ZTk0NWU5OWNlMjBjY2I1YjA3YzJkZmU3ZDhkMGUwOTNjZDEyZGRiMWJkMjBkM2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ1Yjk2ZmNiOThmMWNiNTc5OTJjMGMwZGViZDY3ZWQyY2ZiZTU5OTk1MTQ0NTdmZjcwMTFmNDVhMTk0Y2YyZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViNzNjZDlhNGMxMDI1NzQyYjA4YmYxZmRlNTMxOWY4YjM1NDVjNWI2MWY4YWQ0ZTA3YTg5ZjdmNjcxZDAxMWIifQ"
+        },
+        {
+          "resource": "repo://apps/agentic-workbench/src/features/agent-run/ui/use-orchestration-workspace-updates.ts#L18-L51",
+          "version": "repo-lines-v1:sha256:4992ba9bc98bf428c803ad12d656edb93eedb4be061e7001719e79935ae7acd6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NjZmYmZhODg5OThkYTc0NjU2YzUwMTk0OTU2YzI1ZjA4NDk0NTc2NjBjMDA5ZmU2M2QxZTlmYTlkYzkzMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiMDdjOGZkMThiODhhZTRmMTNlMTE3Y2QxZWZlNDJjMDIxZmExMjVmN2YzYzVmOWM0YWJmZTk5YTEzYmExMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5488a1d2fe184e2bbe0885cb05bb9590",
+      "statement": "Agent exchange validates bench-owned source runs and current panel/run references, stores an accepted request, emits a requested event, and requires a terminal acknowledgement; the service itself does not deliver the prompt to an agent.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/application/agent_exchange_service.rs#L109-L217",
+          "version": "repo-lines-v1:sha256:5a7fc33a0de5e4a7e478fe017f5b48bf7c9bf319cb888077782d3916486f06ff:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyMWYwYTRkNjhjOTUyYTQ2YzE4ZTNlNzc3Y2YzZjg4NWI4ZDJmNDQ3Zjc2MGQxMzVkMWVlNjkwYjAwMzVhMDE3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxYmFlODQ2OGJmOWU4OWIyYTliY2I5NTM4NWZjYTdiZmJkMjFlNzAzNmY3M2U0Yjc3OGM0OGZmNzA1MDA0NzdhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5OTFkYzBjYTA2Y2YyOWI0NWJjM2RlMWI4ZjVmMzU3ZDVkMzE0MTY1OTQxMDk1MDk3ZGNiMmZiOWJkOTBlNWQ4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3MDZmOWQyYTdlNWVhMTY5ZjFjNDAwZjQ0YzgyOTNlZjg0YmIwZjI3ZDVmMTE3OGQxOTE2ZDcxZjFkYWE1MmFiIn0"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/application/agent_exchange_service.rs#L31-L81",
+          "version": "repo-lines-v1:sha256:f8a3d649e7c534a54ccbf69e660b78ede405741e7fefd87279431d2af9be85d7:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiYmE3NjI4ZTZiMGE1OThiNDczOGU1MTMxNjE2MGIxMjcxMjk2OTVkMTBjMWJiMmFmMzc5ODFkZGQyMmNmNDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwYmUwNTcxZGE3YWJkNDFlMzk0OWI2ZDY4NTQ3NzBlZjUyMjc0NTAwYmU0ODU2NTkzYTAzMDlhNGFjYTFiNjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlZTMwMjkzYjI3ZTQ3OGFjNTdlY2MyNzIzNjQyM2E0NzVjOTVjZDk3YzA3NmMxYjQ1MDE5NDhkZmU3Yzc3MmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1Y2UzNGYzZjE1Mjc4YjM5MWU1MGE3OGY4N2RjZjM3NjJhZmNlNmQwMDRhYzlhNjNiZmY2MjBhM2YwMzYxNjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f2b915b0695a46f98450c1ef67fcc6ea",
+      "statement": "The client exchange reconciler routes each accepted request once per window ledger, retries only a failed acknowledgement, treats terminal status as acknowledged, and uses an exchange-delivery request-id key to prevent duplicate downstream prompt delivery after a fresh window routes again.",
+      "evidence": [
+        {
+          "resource": "repo://apps/agentic-workbench/src/features/agent-run/model/exchange-reconciler.test.ts#L1-L111",
+          "version": "repo-lines-v1:sha256:04eb5b342579dc767c94be833d99153aeb7db469696cdcacb05e9156acd9020f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTExLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5YmM0OGJkYzIxOTQzZDA4OTg1YzdiMDE2MWRjYWFkNGU4NmRhZTE3MDc2Yjg0YTdiZGI5ZDA1NzU0YmNlOWY3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://apps/agentic-workbench/src/features/agent-run/model/exchange-reconciler.ts#L20-L116",
+          "version": "repo-lines-v1:sha256:7207e70fa7cfbd6e260835f7d0c65be512e3c5a83d092fd08e2e526baf2e1b05:eyJzZWxlY3RlZExpbmVDb3VudCI6OTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyMTdlZTBiMDE4MGU5ODI0ZmJkNTg5NzgxYWIxOGQxZWEyNDFmNDQ3ODY4YmM4NmFiODYxYTE0NDc1YWNmMzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmNTM4MjA4MzA3NzZlMzA3M2VmZTRhN2U1YzZlNzhlZmU3MDE1MGVkMzk0ZGIzY2VjZWZkZjM1YTdhMzI2NmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1Mjk1NWM5MjMyY2JkMDc5ZWZlNWRhNTgyYjI0YWZlNTY4ZTY1ZTM5MGMwOTIyYjNlMjQ0MDE3NzZmZTNkY2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_841b1a7e733f44dabe88826e1249f5b0",
+      "statement": "The in-memory exchange registry retains at most 500 exchanges per bench, idempotently returns an identical request-id payload, rejects conflicting reuse, and removes snapshot/exchange state when the bench is removed.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/infrastructure/exchange/in_memory_workspace_registry.rs#L1-L33",
+          "version": "repo-lines-v1:sha256:31fb3b236b57455395a59eab11d032aeb4c5fd986c5154db79acdbef55908cd6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxNjlmNmJiYWZjYTc0ZDNjMDIwMWUxMzg1NDZlMDJhZTVhMDM1ZTdmMGUwZTVkZGE2MTg3Y2VmOTQ3ZGEyODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlZTBiYzU2YjY5OTY3ZWVmODkzMDM1NmQ5NmM0YjIxMzY3ODBjZjIzOTgwOGY1YzM3ZDQ1ZjAxYjkxMTc3NjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiOTc4ODExNzc1YjM2YjAyNGFlYTE3ODViMDc1NTA5ODZiMTM3YzhhOWQyMDViZGU4YmY1Yzc5YzkwMzdjNzkifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/infrastructure/exchange/in_memory_workspace_registry.rs#L61-L153",
+          "version": "repo-lines-v1:sha256:e5d299a8edae7ec6747e6bc93bf50875050bc19e76641192c129320397a074d6:eyJzZWxlY3RlZExpbmVDb3VudCI6OTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyNzE5OWVlNzdjNThiYWNjMjg1Y2FjODA2Nzk5OTZiMzRiOWEzZGIyMGFjMmRkOGJiNDAyY2Y2ZWY0ZWQxZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyZGU5ODMwOTg2OGU4NDVhNjViN2YzNGVjYzI0Nzk3MDk1OGQyNTNmOWJiZGVmNWE3YWJjODQxZjAxMzAyNDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyZGIxY2ZiZmJhNzUwN2Y4ODc3M2FjZWQyNTVlZWYyNGVhN2NkMjFmOTM2MDBmYmI3M2EyNzQwODc0N2RlMjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmMzk0YWQ3ODE3YzNkNzA4MjYwNTE2YTY4MDA5ZDJmN2NiOWFhMGVhMGNiOTE4ZmYxN2MyYTNiYTA4OGY2OWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_dc3e77e2d58044579c2f4c6e4bd7dd37",
+      "statement": "Recovery reconciles durable orchestration state with bench-owned live runs, rebuilds scheduler state, reconciles pending commands, reclaims notifications, and resumes notification delivery; run event replay is bounded and explicitly reports gaps when retained events are missing.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/application/orchestration/runtime.rs#L1441-L1512",
+          "version": "repo-lines-v1:sha256:d29fe37c9da8e51f9fdfa4c7a9eec685bf91ae85b820b4a38937f2a1e2971fac:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlNTNhNmZhYTUyMjE4MGU3OTgzMzk2NmQzOWFlMTRiYmQ0NWZkMTNkMDNkMmI4NWFkNDgxMDgyNDg0MjMyZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyMjgyYjc0NGVlOGNjZTM2ODc4OTU2ZjEzN2I3NjM3YTI4ZTJiYWU2OThhNzFkODI0MDM1MGQxNTVhMTFhODciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjZWJiOGE2ZmU3NTNlYTJiMTBlODI5M2IxZjc5MjU2NjM1MjM3YzdkMTQwOGFmOTg0ZjRhZjllN2M3MWUzODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhODA4MGE5ZjE2YTc3ZWI0ZDNkMmExM2JhZDliZDU5NTIwODkxNzFiNjk0NzQ5NjcwMWZhYmJhMzZmZTdjYTAifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/infrastructure/event_hub/mod.rs#L51-L88",
+          "version": "repo-lines-v1:sha256:67a7cd81929a9953ebb11e4234e5cf9085062003de82871a13c5082bb787dcf4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1YjA5OGI3NDQxZjc3MTI2OWMyMmFiMjIxN2MwZGRhZDM1ZWFlOTZiMzc2ODg2YjNiNTAxNTRlNWUxZjcwZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NzdiOWRmYmI4MzI2ZTQ0NTBhZjA0NTdmZTIwZjM0Y2YxYjZjZGIxNTk1MDE1MTgwY2Y4ZTAzZTgwODNiOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlMDI5ZjkxM2NiNjJlMDFlNmFmZDkyODgzNGVmY2E4NDE2MDM2OWQwM2IzNTZmMjdjMTJhYjBlMjM4MjhlNmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlYjExMzdlMDY3NDJmMjliZTBhNjlkNTcwZGUyN2ZhNDU3ODRmMGI4YTJhZTZiMDFkNjJlZWJkMTJiN2QyNmYifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/infrastructure/event_hub/mod.rs#L916-L937",
+          "version": "repo-lines-v1:sha256:551712aca116abf04f223843c3ac6db00da94768c9b7f23d4da4d015131d14ec:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlM2FhNmE5N2JjYmQxZGQwZTRjZDU0N2M3MDc5YTBhMzg2N2FmMDVhYmI2NWJjNTk5YWJlN2E3ZDdkNmIxNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNzVjNzBkOTQ2MzYyNWUxMDc5ZmQ4ZmM4ZWU2MmFkMmU5MmM0MmJlYWFiZmQ4NWI3OGQ4ZTBhNDk3OWI5NGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlMjc3NzhiMjgwZGJjOGFiZDJmZGM1NTg3OTkzMDUzZmVjNWVjNmQ1N2ZiZTVlYTE5ODBiZjk0YTVkZWZlMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4OWQyODc5ZGVlODY0MTY3ZDM5ZDkxMTY1N2MwOTg3ODhkMWRhY2NlYTU5MDQ0OGUyMGI3NTVlZDEzMjFkMDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4af23defcaaa4121b10fd6ad3e9e5d9d",
+      "statement": "Coordinator handoff requires explicit confirmation, supersedes and links the prior generation, moves its nonterminal tasks to the successor generation, and rebinds Main; runtime verifies the successor binding and revokes the prior run capability only after the service handoff succeeds.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/application/orchestration/runtime.rs#L1305-L1338",
+          "version": "repo-lines-v1:sha256:ae09d7b5eb2b9973680867deb6d13c530e0f13ee9227ef3cd00050e6295cbf8b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkMzBkZWExNjliZjExMTkwMmEwZGFiYWQ1YmNhN2VlMDA4Y2Y2OTFiNWNhZTkwMDI4NTlmYzYzNTJlM2MzODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2MDY0OWFkNTFhYmRkZTBkY2QxMDBiYmE1MDEyN2E5M2QwOWJmOGZiNDE5ZGNkY2RmZjY4MTkyYjE5ZDZmZDkifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/application/orchestration/service.rs#L1592-L1651",
+          "version": "repo-lines-v1:sha256:57aa8faa872c37dfd99a7fe5b8f124f548c87ef2b3d14b9eb5067426a1445701:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkZDY3NmM3ZmI1MDAxMDA3YmZhZWUyMDRkMDViNmM1NzI1YzZhMDM1ODNmYmE4N2RmZDkyMzM2NWRmYmE5MjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2YTRiN2I2MTAzMWQxM2NlZGQ4MDJlZTNjYTM2Nzk0OTdmNTlhYmI2YWU5NDA3NTEwZjI1MGY3ODFjZTNkZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3MjViMTBkZjAyYTc0MDQxMDY2ZTJjNDI3ODM5MDYyMGMyZmRjMzZjMGMyZDBhYzk2MTk5NzM4MWUxNzJkM2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0NmQxMDZjODc0ODM5MWZhZGIxNmM3ZWQ0NDY2NWFlZmI4Y2EwYjY2NmE0ZTI1Yzc0MWM0NTgxZDQyNjQ4OGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_36a0fdbde92f498bad44ebde797e46be",
+      "statement": "Retry/reassignment stop the existing worker before resetting and relaunching the task, and runtime policy failure is conditionally applied only when the same task attempt and node run remain current; worktree guards fingerprint read-only worker changes.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/application/orchestration/runtime.rs#L1173-L1227",
+          "version": "repo-lines-v1:sha256:7cca83d3e51b080354098cc3afb86a260544031e8884c221b1f5804155a38613:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlZTgzYTBlODZmMWUxZDg3MmU0NjkwNDRkNWNlZjg4ZDgzODNhNGJmMmFjNmI4YWYzNzQ3YjRkMmRkYzIyMTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmNGQwMmQ3MWNkYWQxZDg4NzA1NTFkMTQxZTk2MWQ4YjcxOTY3NWU2ZGU4MDJkZWNlMWJmYzk2OWMyMzJhNjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiMjBlNzhiOGRlMmI1ZDBlYzRlNDgwN2I0ZTNhODFmYzIyYjczMTQ4Mzg2ZWVmNzM1ZjZjYzFlMTIyYjRkZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyODRhMTA4ZTM4OGJiZTQ2ZTJjNzhjNTI2YTM2MGE5ZDRhNzliNzZhNGMzN2I5MmExNmE3MDlkZThiNjZhZWYifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/application/orchestration/service.rs#L1658-L1717",
+          "version": "repo-lines-v1:sha256:2221a2cf18fb39c295017386007347ab358a886ce45494cbd8be4530491974fa:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmOTA3MzNmNGRiZjYzMDJiNDhhN2ExMWM3NGY4ZTQ2ODBhMDVhOThlYTJjZWNhMzk2Y2Q1ODFmMjNhYWUzMTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxZmVmNjI2MWI1YTUwNzcxM2E0YmFmNzQxYWQ1YjMzYWU3ZWMyOGZkMmE2MTczNjQ2OTAxMTQ4YmU2YWJkODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkY2U2NjlhYWIwYWVmMDlhMTljOTRmNDU5ZDI0NjAyNWU5MzEyNGRhZGQ0NjEwMmViZDYwZDc1YmIwOTA1NGMifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/infrastructure/orchestration/worktree_guard.rs#L1-L88",
+          "version": "repo-lines-v1:sha256:ed2352839511ffcc3e4d298d597129d42c1a12b26699f24fc139c21de3192417:eyJzZWxlY3RlZExpbmVDb3VudCI6ODgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiZTczOWE4MDVhNDlkNTFiNjYwNWFmY2Y2MGFmMDY3MGY3OGEyOWZlMjVhOWEzODNlN2YxYjQ0ZTk0MTIzNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T15:21:58.637Z"
+  }
+}

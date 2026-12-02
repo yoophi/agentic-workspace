@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:671548ef534d7cba2d6edf76b08d9d495b6523774936f4c4059aa58fcb265386",
+  "claims": [
+    {
+      "id": "claim_f46f054dac304337b7ed9c44508442d4",
+      "statement": "The Quality workflow runs on pull requests and main pushes using macOS 15, Node 22, frozen pnpm installation, contract-drift generation/diff, TypeScript tests/build, and cargo fmt, strict Clippy, and workspace tests.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/quality.yml#L3-L59",
+          "version": "repo-lines-v1:sha256:eb94defc1502e81bc0c973969281540f0aca1ec83da84afc146cc7daaec38ef5:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NmRjNDgxNDlmNWE4M2QxZWQ2ZGJiMzliYmM3ZTJiOTAyYWEzZDM0ZDZiZDVhZTRiMjkxYjY4ZGYwY2E3OWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxNjM3Y2RlODBmM2NmNmEyN2Y3ZTg3ZDQzOWVkMzY4ZjBlMTM3YTI3MDYyNWUyY2YwZDc1ZDdlZjM3ZTdjYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyZTJkZTc1ZmFiZWZkNWMwY2IzNDkyNWM4YWE3MWEyYzAzMGZkMGU1YjlkNjg2YzdlMGFkZGZjNWEyZjU2ZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://package.json#L6-L22",
+          "version": "repo-lines-v1:sha256:c71f334e2962ff5620570aa38f027b3666fdd4c8b5281889020881fb70e78bab:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlNzkwYjY0YzI2MjBiN2RkNGRjMjgwZTA0NDFmM2U4N2M0ZDAwYTAzZWQ4NzY5NjMyNDNhMDQ5OTg4OTNhMzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiNTYzYWExMjVkZDNmNmM0OWFmMTViOGRlYWZlNjdjYjU1NGVjMmYxYzZlNzI3OTNkZWM1ZDExNDA4M2E2NzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiZmMzOGM5YzExMWQ5YzUxNGQ5ZGJiMWU1NGZhZDQwMDJkMDBmNTRkMjM1OTM3OTBmNjkyYWIxNWUwMWY2MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzM2RlNWNjNjI5ZGViNzU3ZTBjZmQyMDRkYjFhNDJjMDZhOTZkODNmZmE4ZWM3NzBjMTNkODBlMDg5N2NjODAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ad552ac2675749e5866034e38dc34a84",
+      "statement": "Contract generation exports deterministic OpenAPI from workbench-protocol, generates TypeScript OpenAPI types, and exports operation kinds for the workbench client; CI rejects uncommitted OpenAPI and generated-client drift.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/quality.yml#L29-L32",
+          "version": "repo-lines-v1:sha256:ac2fe2d41179935e2cf74b86737990b15b1d150a9198349112d1359f0d330dc3:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjNjYTFhMGViYzYwMWI4YzQwMjFmNGRjYWFhODZjNTQ0YzY5MzU4MGE5ZDU2OTI1Mzg2NDIyZGUzZjNmOTY3YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjQwOGJjZjhhMmVjMzViNGFhNzNjYTRmMjZkOGUxMDNjMGY0ZGVmZmQyN2JlMjVkYTRkNmU0YjhjMzkyMGY0MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjNmM2I4ODAyYjMxMGZmMmFkZDAwMjZiODJlZTJlOWU1NzE1OTEyZWFmMDgxYWY4NmNlMTEwZGQ2NDJmYzFhMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWMxODBlY2QzZDE3YjNjMmFkYzkyNjcxZmJiYzFmNzdmOTYxZTM0ZjA0OGM3ZmY1ZGJhOWZkYzI0NGEyNmE4NyJ9"
+        },
+        {
+          "resource": "repo://crates/workbench-protocol/src/bin/export_openapi.rs#L1-L6",
+          "version": "repo-lines-v1:sha256:e7dd02488a516e3d6ab4cba1596312404aeb0d3debd81e82bbf7710c8a62bcd0:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDg4NmY0ODFiMDE2Yjk4NDNhZGNlYzJlYzFlYmIwODA1YjU5MzkyZGNkMzNjOTljYTEyZTEwNjg4Mjg1ZmM3ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://crates/workbench-protocol/src/bin/export_operation_kinds.rs#L1-L26",
+          "version": "repo-lines-v1:sha256:f298cafff4c02e3054845d18fcf286ae8869fbae51c34df81ca00f920aca5b5d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkMWYxYjkxYTk4MmNjMGY5Yjk4NmZjN2I4ZmI1OGYxNDdmMTAzNWY3NDE2ODEzMDdiMmExMmViZDk5ODJiZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://packages/workbench-client/package.json#L12-L16",
+          "version": "repo-lines-v1:sha256:48859e610da18a7e291ef6eeb75c2e30e88bb1e60ac0d6bdc0c16e6125ce98bf:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQ4MzNkNTk0OWMwM2E0MGNhOTUyNDkxNjEwYTY2NTk2NDRiM2FhNDY2MzYyZjc5OTAyMGRiZjE5ODE1NDdkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWNjYjYwZjVmOGZmYzcyMjE1MGVmYzRmYzhmMmIxNzNlMDQ3MjIwYmIwZDA1MzUwMWYzMDAwM2FkYzQ4MWQwZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDAxYjEyMjBiZDU2YWI4OThlYTUzNjY1MmYxYjlhOWQzYzlhYjNmNGFiYWFmNzQ5NjUyYWUzMWFhNWMyMjY2MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDU5NDI1MTBhOTc5MDEwYThmYTA2Y2NkZmY1OWFkNGI2MzJkOTIxNTY1NjU3ZDE2NDA4OTRmNzE4NGExNDYwMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ac9d5e618d724282aee5d558e5f8ada1",
+      "statement": "The core HTTP health/OpenAPI test requires authentication for readiness and OpenAPI, leaves liveness as a minimal unauthenticated response, and verifies the served OpenAPI document equals the committed contract.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/tests/http_health_openapi.rs#L1-L60",
+          "version": "repo-lines-v1:sha256:5157598bf568ffd577784da58ce6baec5597ad38e87e36542b0e5c7d05c02e78:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxMzRhZjlhNmVjZmRkNWZmYzcyMGJkMGI0NGE2OTUwNjMyMDExYjg5NjA0Y2NkN2Y3OGM5MTE2M2U4ODljZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c6f26d26964d436bb15a7fcd8528e8ba",
+      "statement": "The TypeScript command table is protected by a parity test that requires every golden command to be mapped exactly once and to build its expected wire or operation input, while the Rust parity test recomputes the golden data through actual compat input builders and checks semantic equality for DTO wire forms.",
+      "evidence": [
+        {
+          "resource": "repo://apps/agentic-workbench/src-tauri/src/inbound/compat_parity_tests.rs#L1-L18",
+          "version": "repo-lines-v1:sha256:47e02b6858d897f385c3cf000ce83a98ca5b171fdac4aacc293dbb9dc762b106:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkMjNkMjNlODVhY2RjNTJhZjI1OTRiYWYyNDYyOTcwY2ZkZTJkN2RmNzhhN2U4MDdiODI5ZGZjMzgxNDcxZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2ZWZiYzIyMDE5YmEwMjFlMmQ1Mzc0MDU1NGIxOGRiMjEzMDk1Y2E5OTVmNWI3ZmY4NDlmZDEzMmQ0ZmRlNWQifQ"
+        },
+        {
+          "resource": "repo://apps/agentic-workbench/src-tauri/src/inbound/compat_parity_tests.rs#L275-L355",
+          "version": "repo-lines-v1:sha256:5d64b0333804605d831fc2f3a51d11fa9004690a68a548f7fc719e8e369ec51c:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExODdkY2M4ZmIxNTk0OWEyZWE1NTAzMDhlOWY3NGNjNjMxYzg4MjQzMjRjNDNhMWI2MzRhNmE0Njc0NjEwNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkYmE2ZDQ1MWNmNWU3NTZiN2Q4MzA4ZjQ1OTYzODJhY2U2Mjc5YmY0ZmYxNzY4NDRkMjFlMWI0YjMwNWJhYjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmNTNlN2FmZWIzYTM3NTQzYWUzNTQ0NjNkYWNiNWEwMDIwMzY0NTI4OTk4NDdhMzllYTA2MGI1YWM0MzZkNjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3YjQ4M2RlYzRhZTg2MzBmZWVkYzI0M2M2ZmIxNWI5MjhmODE5MjdlYzY1N2U1OWM1ODYzZWYzNGVjMTQ2MWMifQ"
+        },
+        {
+          "resource": "repo://apps/agentic-workbench/src-tauri/src/inbound/compat_parity_tests.rs#L397-L435",
+          "version": "repo-lines-v1:sha256:c8fb3fdd77212bbd056356de05f82a34d6f2da5d9d533d02a631d6a11f329e74:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyMmU1MzlkOGYxNzBhYmQxYTYxOWI5Yzk4YWNhZGRjNTUxMWIzN2ExYzJhZDFmYjUxMDM4NTY5ZjVkMDQ1YzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMWU0OTU0Mzg3ZTZhNTVkNDFkNzgxZGZjNjc4MTFjMWMwNGMxYjIwMDA0NjJjMTA2ZmVlOWI2N2NmNjgzY2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://apps/agentic-workbench/src/shared/api/transport/command-table.parity.test.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:75e674563d85e9cf50aba3789a0ae25fcaf59b603a1f030a77234fe564bfe8c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2YzRmM2E1NWI1NzZmMWZiMDEzMDY5OTQxYTY5M2UzNTliNzI2MzJmZDA5NTkwM2U3NjBiMmVhNTE1YjUwZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_65c343536a864a53af02e3b142f91f5f",
+      "statement": "A Vitest guard scans application TypeScript sources so server-owned commands cannot be called through direct Tauri invoke, permits only an explicit desktop-command allowlist, and requires that allowlist not overlap the server command table.",
+      "evidence": [
+        {
+          "resource": "repo://apps/agentic-workbench/src/shared/api/transport/no-direct-invoke.test.ts#L1-L87",
+          "version": "repo-lines-v1:sha256:e065362056efb4447cbeea8f8872640ca6446a8899aafe5203bab79059f9ef60:eyJzZWxlY3RlZExpbmVDb3VudCI6ODcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5NjQzZTExZGVhMTI4YTRiNjhkNWE2OTdiYTUzZTU2ZTU2ZDQ4NTkwYTFhZmQ4YTUwY2MzZThkYjlkNmJjOTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ae01ed80c40d495c9009e5ad556bbfa4",
+      "statement": "The contract suite executes the same fixtures through in-memory Workbench calls and a loopback HTTP harness, compares observable replies or faults across both adapters, and checks requested persisted postconditions.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/tests/contract_suite.rs#L1-L107",
+          "version": "repo-lines-v1:sha256:0b9496b18bf6d5db6cd2a17c8f115768ea46798ec6a584326ab6d4fa1d7ff932:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhMTBkODZiYWI0NGU0NzFjNDg5ZTkyNDE0MTUwZjVkODE3MmMwNGE5ZmE3YWIxOTAzYjVmNDY1ZGFmNmFjYTM5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwYTg0ZDE5ZGI5YzFlZTdiNmM0YzIzZGVhMDM5MTM2YTQ1MmZjODQ0ZjZjYTNmY2Q0MDdiMmEzOTI0ZjlmZThiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhZWJlMzQ1Y2Y1NTY2NjRhODdkYWRlMDY5ZjkxZmZiOTM1NDczMjEyZjQ3ODFmYTExZDM3MGQxM2VjOTVmNGVjIn0"
+        },
+        {
+          "resource": "repo://crates/workbench-core/tests/contract_suite.rs#L109-L177",
+          "version": "repo-lines-v1:sha256:76e9fd07f80da92017a3b7aab4e64b89929d1e258e3f6001d97bd9d3515735ab:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmMjJlMjkzZGU3OWJhYjM1N2UwZTViMTc2YzY0NzIyZWYzYmE0Y2YwYjkxZjk1NzZjYWU5Zjg2M2M4M2M2MGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiMzExMGQ1NzNmMzBlYjhiZTRhNWVjNjc5OTkxMjZjYjU5ZTRmOWEwNTMzYWE1MTMyZTZlMzg3OWEwMWJjMzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiZjZjYTVjODA1NzA1NzhiZjE5MDdhNmM0MTYzZmU5ZTE2ZDc0NGU5NDY5NTA3MDQ2NzA3ZGEyMTlkMzQzNzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhZmUwNzIzOTZlYzM2YTY5MDVlZWJlZTRjNzFmMmQ2MGU0NGJiYzUzOGRlOGI0MzkyOTM4NWZiNDViNGU3ODcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a7d8b09206e94a978ac4ce933393929e",
+      "statement": "Ledger crash integration tests model crashes before and after persistence, restart reconciliation, and same-key retry behavior, asserting that unknown work is not automatically rerun and reconciled applied work returns its saved result without duplicate creation.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/tests/crash_points_updates.rs#L1-L27",
+          "version": "repo-lines-v1:sha256:9face0e99d41779e1b45a92854b793be723ef2a3089cb9c8ae3b66cf3301e053:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliZWY1NDY0MWJiZTY0MWYzYTNkMTgwMjE1OTZkNDBjMTIyMGVjYmRhOGEyMDZmYzgwNWFmYTVmNGFlMGRjMTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2NDlhYjgxZWFmMTVmMTBhZDg4MWE1ZDc3OGZmZDIxZTgyMDZhMmExOTc4YzhlNTRmMTI3YWJkYjI2YzdlMTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5YzAxYzFlZjE1YmFmOWUyODVlYTk5ZWE2MjQ1YjczOWE3YjBlOThjNGRhOWQwM2VmZjQwMWYxMGE2MmU2YTEifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/tests/ledger_crash_points.rs#L1-L178",
+          "version": "repo-lines-v1:sha256:62036bb394612664f3e3f41a8a510dcfad407014fcf83e74181b20e461199016:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhMWY3NDZiNGU1YjlhZTU5MTI1MmM4ZWFkNGViM2E3OGJmNTZkZGQ1MjQwMzgyMTU1NzVhZTJkZmE1YTBkMThiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_78103d1db3f849ed9bf23911be77a9c3",
+      "statement": "Drain and shutdown integration tests classify every operation so new work is refused during draining while queries and controls pass the gate, reject all calls during stopping, and test stop behavior including active work, leases, stalled HTTP requests, and open subscriptions.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/tests/drain_entry.rs#L1-L114",
+          "version": "repo-lines-v1:sha256:b1e935479e73cbc25ef930ae4e2c8128edc0f14e36ae64b3ca0655b137f5cc98:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhOGRkMDRjMjlmNjRhM2Y0YmI5MjczNmE3OGVhYzIyNmI3ZjlmMzE4MjhlYjM2Yjk3ZWRiNWVlNDViNjRhODg1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwYTg0ZDE5ZGI5YzFlZTdiNmM0YzIzZGVhMDM5MTM2YTQ1MmZjODQ0ZjZjYTNmY2Q0MDdiMmEzOTI0ZjlmZThiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkNjU3MGE3YjE0NmZjMDhlNGIzMWFkOTU2ODVmNTU0M2E4OTMwNmM2ZjcxYWNhNzRiMDQwMzVmZDE0NGJiZmExIn0"
+        },
+        {
+          "resource": "repo://crates/workbench-core/tests/http_shutdown_edges.rs#L1-L160",
+          "version": "repo-lines-v1:sha256:1ba4a1a6d715116edd391e5ed54f85a85cbc2a714b30acc216852e596e0fcfb9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwOGM5NmEzYjYyY2FlNWY0YTFjZTA0NGMxMDRhYmY4YjExYzk4Yzc5MjY2Y2IzNTE5ZTk3ZmQxOGRkOTU2ODdkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzZWZiNTRlNmZhOGM4MmUyMzFhNmE5ZTU4OWQzNWE1NzcxOTUwZDFlYzQ4MGQ3NWZiZWVlNjQwYjFkYjU1MGRlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxYzM4MTY3MTgwNDYxMTMxOWQ1OTQ1ODg2OTQzNzJlYTVmNTFkODRjNTJjYWI0M2U0YzIxNmFkZTA0ZjY1MjJkIn0"
+        },
+        {
+          "resource": "repo://crates/workbench-core/tests/server_stop.rs#L1-L154",
+          "version": "repo-lines-v1:sha256:2f9d7408a5fb497f828c46bf6d6d585572cb8f68cf293630f91257c6786bd049:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyN2YwZGM0NWM1YTFlOWEyZTE4NTViYTM5ZTgzMWYxNjE4YWFiNWM1YzE2NmMyYjBkZDA2MTJjODUzODA3NWQ2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4M2QzMGVmMjdkYjM2NzNlMTZkNDExYzEyOWIxODZlYzljNGMwNWRjNjVkM2I0NTNiMTE3MmE0NjcxNTg5Mzc2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1Mjk3NWI1MTFkZGRkZTA3YmY5ZmM0YWUzZjUzOTZiYTY1ZTc2MzYzY2Q3Y2RhMTMyYjU5MTdjMTNlMWYwYzY1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_c6eb5982213b4ead90167ddb670af73b",
+      "statement": "The app keeps real-server Vitest integration tests separate from its default test command: the dedicated configuration includes only *.itest files, and exchange tests cover journal-gap reconciliation as well as continuation delivery through a wait-stop.",
+      "evidence": [
+        {
+          "resource": "repo://apps/agentic-workbench/package.json#L5-L15",
+          "version": "repo-lines-v1:sha256:1ba9ca46b5bedbf5a321e3b28c09bcdda99b501bb893636db046f096013e197f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1NmQ4MzA5MGM2ZmI5MzQ2M2FkNGYyZjg1ZjhjYTU1NzZmN2U4NWUxMjFkOTU4YTUzNzE4ZTIxZDlmNzZlNmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ODVmNjljM2Q5NjlkZGMzOWE0NzhkMTZjYzczZjY1ZGQxZGZlZDExNWE5MWY3ODJhNWRkMGEzOGRhOGE1YTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyN2E4NWNmZDM0MTk1YWIzZTgxN2ExNzU5NmQxNDg5YTE0Y2Q2M2NlZjI4OWE1ODM2YWVjYjI4ZWMzMWIxNWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwNDE2YjAzYzk1Y2MwYjVjYThlYWE2OTRlOTlmYWIxNGEwNDM1NTdhOWRjMzU4Y2Y2N2MxYTQxYWE1YTg5ZmIifQ"
+        },
+        {
+          "resource": "repo://apps/agentic-workbench/src/shared/api/transport/drain-exchange.itest.ts#L1-L162",
+          "version": "repo-lines-v1:sha256:193c9b4af95de11daee5464f5b3a4981b5a41947f8fedd666e7cedcda09c5aa0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1YTAwOTBlZjNjMDBmNmRhNmQ4MTljYmY0ODY2ZmQwMzFiMGYzMDIwOWRjZDk4YWQxNzNkNWEyZDUwZjAwYzU2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://apps/agentic-workbench/src/shared/api/transport/exchange-recovery.itest.ts#L1-L116",
+          "version": "repo-lines-v1:sha256:07a3ae1b77e446f933b670e94eb44d41a370cc72bd80c4970438a99de3e5a8a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlOWQ5MTYzZDZlZjM4ZWY1MzAyNDk0NWRjNGZkYTRlNWI5YzI5ZTcxNTYxNTRhNmFiYzVlZmNkZjBhYzI1NDE3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://apps/agentic-workbench/vitest.integration.config.ts#L1-L16",
+          "version": "repo-lines-v1:sha256:486050ae480a4782795a0e832ab2511185a5e65eecf98cc09c016c3ba63fd678:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0ZDA1NGU0ZGVmNDdjMzYzMjg2ZWZiNDhkNWExMmIzYTYzNzZjNjkyNGI4ZDM4NzdmOTA4MTczYjBkZWZkZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4372438e11614709a2d3d7301a100faf",
+      "statement": "The Agentic Workbench package provides Vitest, Storybook, and build-storybook scripts, and its orchestration workspace story fixes both default and main-runtime-unavailable presentation states.",
+      "evidence": [
+        {
+          "resource": "repo://apps/agentic-workbench/package.json#L5-L15",
+          "version": "repo-lines-v1:sha256:1ba9ca46b5bedbf5a321e3b28c09bcdda99b501bb893636db046f096013e197f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1NmQ4MzA5MGM2ZmI5MzQ2M2FkNGYyZjg1ZjhjYTU1NzZmN2U4NWUxMjFkOTU4YTUzNzE4ZTIxZDlmNzZlNmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ODVmNjljM2Q5NjlkZGMzOWE0NzhkMTZjYzczZjY1ZGQxZGZlZDExNWE5MWY3ODJhNWRkMGEzOGRhOGE1YTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyN2E4NWNmZDM0MTk1YWIzZTgxN2ExNzU5NmQxNDg5YTE0Y2Q2M2NlZjI4OWE1ODM2YWVjYjI4ZWMzMWIxNWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwNDE2YjAzYzk1Y2MwYjVjYThlYWE2OTRlOTlmYWIxNGEwNDM1NTdhOWRjMzU4Y2Y2N2MxYTQxYWE1YTg5ZmIifQ"
+        },
+        {
+          "resource": "repo://apps/agentic-workbench/src/features/agent-run/ui/orchestration-workspace.stories.tsx#L1-L72",
+          "version": "repo-lines-v1:sha256:848b2f6dd6aadc5694e390508fadcf0adf1a1de96e89cc9a3b93b4df0f54cb59:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyZmFhZDFiODE5NjM3MjJmNjI1ZmI1ODE0NTBmMDg3ZGZkYWQyNjExNjJmMTA5NmQ5ZWFmYzVmMzc3Y2NiMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T15:21:58.637Z"
+  }
+}

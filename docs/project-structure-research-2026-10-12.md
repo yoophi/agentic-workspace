@@ -118,7 +118,7 @@ flowchart TD
 ## 저장 및 문서와 코드의 차이
 
 - Workbench 프로젝트·프롬프트·목표·설정은 JSON 파일, 변경 의도·결과는 `workbench/ledger.sqlite`에 저장한다. run 이벤트 journal은 메모리 보관이며 서버 재시작 후 상태 재조회가 필요하다. [데이터 경로](../crates/workbench-core/src/infrastructure/data_paths.rs), [런타임](../crates/workbench-core/src/application/workbench_runtime.rs).
-- OpenWiki는 앱 4개·TS 패키지 7개·Rust 공유 crate 2개 중심으로 기술해 AC·독립 서버·CLI·Workbench 모듈을 누락한다. 현재 숫자는 5/8/7이다. [OpenWiki 아키텍처](../openwiki/architecture.md).
+- 조사 당시 OpenWiki는 앱 4개·TS 패키지 7개·Rust 공유 crate 2개 중심으로 기술해 AC·독립 서버·CLI·Workbench 모듈을 누락한다. 현재 숫자는 5/8/7이다. [당시 워크스페이스 구성표](https://github.com/yoophi/agentic-workspace/blob/accc7e21608e64585fce824d8240e9d9e37bc9d4/openwiki/architecture.md?plain=1#L14-L37).
 - OpenWiki의 “데이터베이스 없음”은 현재 SQLite operation ledger와 다르며, Tauri 이벤트 중심 설명만으로 AW 기본 HTTP/WS 흐름을 설명할 수 없다.
 - OpenWiki 검증 예시 `pnpm run checktypes`는 루트에 없다. 실제 명령은 `pnpm run check-types`다. [퀵스타트](../openwiki/quickstart.md), [루트 scripts](../package.json).
 - 루트 Cargo 주석의 “공유 git-core와 두 Tauri 앱” 역시 members와 다르다. 최신 판단에는 문서 설명보다 manifest·진입점·실제 정책을 우선한다.

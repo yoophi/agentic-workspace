@@ -68,7 +68,7 @@ export GITHUB_REF_TYPE="tag"
 export GITHUB_REF_NAME="$release_tag"
 
 # 외부 서버 모드가 사용하는 서버도 같은 소스·CALVER로 빌드해 앱 안에 포함한다.
-cargo build --locked --release --target aarch64-apple-darwin -p agentic-workbench-server
+cargo gc build --locked --release --target aarch64-apple-darwin -p agentic-workbench-server
 sidecar_directory="$repository_root/target/release-sidecars"
 mkdir -p "$sidecar_directory"
 cp "$repository_root/target/aarch64-apple-darwin/release/agentic-workbench-server" \
@@ -80,6 +80,7 @@ print(json.dumps({"version": sys.argv[1], "bundle": {"externalBin": [sys.argv[2]
 PYCONFIG
 )"
 pnpm --filter @yoophi/agentic-workbench exec tauri build \
+  --runner cargo-gc \
   --target aarch64-apple-darwin \
   --bundles app,dmg \
   --config "$tauri_override"

@@ -12,8 +12,8 @@
     "build-storybook": "storybook build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "tauri:dev": "tauri dev",
-    "tauri:build": "tauri build"
+    "tauri:dev": "tauri dev --runner cargo-gc",
+    "tauri:build": "tauri build --runner cargo-gc"
   },
   "dependencies": {
     "@yoophi/agent-client": "workspace:*",

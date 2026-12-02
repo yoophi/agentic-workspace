@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:92ddb3ac6a9bf93ee52b258b948eb6598c536d209278d38e3b015d1decf5992b",
+  "claims": [
+    {
+      "id": "claim_af5db697e6864b0ea2c797b25c59075f",
+      "statement": "Agentic Workspace is organized as both a pnpm workspace containing `apps/*` and `packages/*` and a Cargo workspace containing its Rust crates, Workbench server, terminal/CLI clients, and Tauri backends.",
+      "evidence": [
+        {
+          "resource": "repo://Cargo.toml#L1-L15",
+          "version": "repo-lines-v1:sha256:7380aafe5f5edf06e969be0bf857e43f7215197fcd904daf1abf26897a52899a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlNzlkMzM2NjUwNThmNDUyYzczN2UwNjQ4YzQ4NjljNDc5MDdmZjk3ZGQ0NjcxOGM1MTE0ZTkxMTg4NDEyNDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NDE2ZTA5Zjc4YmEzMTZjMDMyNTY4MjEzYjg1NWVlNzU2ZTQxNTY1ZDkxOGYwOTUxOWM4MWZkNjIwZjQwNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://pnpm-workspace.yaml#L1-L6",
+          "version": "repo-lines-v1:sha256:887ebdd35251d6dfc6291d076893d3e6127469fc4f4c6adc5fce10bf8f593d4b:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWRiMDc2ZWI4MGFkZTE5ZmVhM2UwYTQzMTk4NmI2NTVmNWZhNTllZDYyNjdlMTA3ZDY4OGI2MWMzZjQyMTc5NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTA5Yjk2YjZhYmY5MTliZTVjODlhNWM3OTkxYzUxYWFiNDk4N2I3OTZiZWM1ZGY1YjQ3MTk2ZDA4MmQ1MzQ5OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_6827443bd97e46fb8239e79d727b79ea",
+      "statement": "The root `tauri:dev` and `tauri:dev:workbench` scripts start the Agentic Workbench package, while root scripts also target Ask Code, Markdown Annotator, and Git Explorer for Tauri and frontend development.",
+      "evidence": [
+        {
+          "resource": "repo://package.json#L36-L44",
+          "version": "repo-lines-v1:sha256:a84b0130d959cfcb6c8336d18321ef026b7d65c3a2acd60085ab97fa39727e6e:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTAzNWVhMjYxY2NlNjk3NTBmMDU3NzVmNzQzZmQ0MjRhYTAzZTQxMzliYmI2YzU1ZTU2ZmRhNTVjMDRmNWYzOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTQ1YTM3YThmNWZjYzc0ZDY3NzQ3Nzk1NTdkYzY2OGM3ZjYxZWU5ZWE5NGQ4NjVhOTdlMjZmZjFhMjZjOThmMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDI3MWVkNjU5Y2M2ODZjMjFkYTE3ZDA0YmM5NWZlODRlMTdhYmIyMTQ2MDVjMjQyOTE5ZWNkM2JiM2FlMWNhNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODBlYTNlOTNmZjBiZmU0N2M4YTMzMWEzYTUyNjhiOTcwN2I5NjEyYWQwZTFmYzhmYTcwNTYwOTg3ZmJiNDE4OSJ9"
+        },
+        {
+          "resource": "repo://package.json#L6-L9",
+          "version": "repo-lines-v1:sha256:f23f1d6e5ec256f80ac9a3a4f8b00839f7e6ec02476225193d82babb69a1036f:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGU3OTBiNjRjMjYyMGI3ZGQ0ZGMyODBlMDQ0MWYzZTg3YzRkMDBhMDNlZDg3Njk2MzI0M2EwNDk5ODg5M2EzNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTFmOGZlMmM1Y2U0M2NmMmI0Nzk0MWIxNTYxYWI1ZjBmZDE1NGQ3ODUxOWM2YzYwYTdkMWNjYzdkMTVmODVjOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGJmYzM4YzljMTExZDljNTE0ZDlkYmIxZTU0ZmFkNDAwMmQwMGY1NGQyMzU5Mzc5MGY2OTJhYjE1ZTAxZjYyNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjNkMWI4M2QyNzkxMDczMWM1M2I0ZDA2ODExYjJmYjIyNzc2NzdmMjE1NDQ4NTNlMjEyZGJmNDM0ZWI3YjNjNCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_724464594633422a87f5c835a351f833",
+      "statement": "Agentic Workbench is the primary desktop application for managing local projects, Git worktrees, and ACP agent sessions; the repository also provides a standalone Workbench server and terminal and command-line clients.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L1-L17",
+          "version": "repo-lines-v1:sha256:6d38920b10f71dca45dda5ab85fd37b11902b1cfac7c8dcb3036cf1b02c97cde:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3NGJlMWJhODI4ZWE0NDYwY2ZmNzZkMGZhNWUyOWNhNGQ0YTFkMTQxYjhkMGEyMGIwYWZhMjY4ZmY2OTAwOWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1YTdlMDA4YjExMjExNzU4Y2EwNTIyM2IzZjY0ZDI4ZjQ3NWNhNTdmZjViYjMwZDllYTVjZDg1MjYyOTdmMGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5YWNhY2FhODhhMWNiZmQ5Nzc3OTU4OWQ3ZmUzNjUzNTVlNDgxNmY1MmEyZjExOTc1NGYyNTNlNmY5ZmE1YjMifQ"
+        },
+        {
+          "resource": "repo://apps/agentic-workbench-server/Cargo.toml#L1-L14",
+          "version": "repo-lines-v1:sha256:8691f934489f9656acab6091eea86779b256e2d89284c8b71c0b66b1f1eecdf3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhM2NkNWE4MWIzZjlhNjIxYWE0OTNkOTBjNDVmNDJhYjU3MWQ0ZTQyYjhhZTVhZmYzNTFjYjBhMDJkMDZkODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3OWJjNmQzNmFjOWNjNjZjNTdiNDUxOWQ5NWNjMjA1Zjc2Yjc4YmRhOTViZThhYzM1NTVkM2I2OTRmOGQzYzcifQ"
+        },
+        {
+          "resource": "repo://apps/aw-cli/Cargo.toml#L1-L10",
+          "version": "repo-lines-v1:sha256:5ccdc5f0c7487440e3bf4a259651a74b2cabe1dcc8c62c2587d67987f0f586e3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhM2NkNWE4MWIzZjlhNjIxYWE0OTNkOTBjNDVmNDJhYjU3MWQ0ZTQyYjhhZTVhZmYzNTFjYjBhMDJkMDZkODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxZTVmZWY2MzgxOWNjZDBkZmFjZGNkMmYzYWJjZTU1YzBlNGIzYTgxZDg1ZDc2OWI3MmVkMzEyZWFiZGY0ZDIifQ"
+        },
+        {
+          "resource": "repo://apps/aw-tui/Cargo.toml#L1-L5",
+          "version": "repo-lines-v1:sha256:96a8b0ba6598fa66c6518dad9583b3829eb043936d6ac17738451f192cc6ae70:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGEzY2Q1YTgxYjNmOWE2MjFhYTQ5M2Q5MGM0NWY0MmFiNTcxZDRlNDJiOGFlNWFmZjM1MWNiMGEwMmQwNmQ4MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTQ5YzMxNTI0Mjk2ZTEwZmVkMmRhNDE2MGMxMTY2MzlkNjdjMWFlZDBkNDY1OTJmYjZjNTdhNWEwNzk1NDU3ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGRhMDU0ZDU2MmJiZjRiMDU3YmM1OTE4NDEwZjExYTA1ZDVjOWU2ZDViN2I4Nzk1NDI0NmI1MDFmMWI2MjljZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_fc9ef260dffe461d80d2fac42903676c",
+      "statement": "The standalone `agentic-workbench-server` exposes `serve`, `ensure`, `status`, and `stop` commands over a required data directory, with lifecycle composition delegated to `workbench-host`.",
+      "evidence": [
+        {
+          "resource": "repo://apps/agentic-workbench-server/src/main.rs#L1-L15",
+          "version": "repo-lines-v1:sha256:5471c761e84ee29e01a0bd5ad50b427e59a966463a978647aa4d770f54cb22e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhZTdjZjU3ZTA3MWQ5NTRmNjU5ODhjNDg2N2NiYTNhODNkMDE2ZDAzNjEzYWNjNzZiMTA0NGMxZWE5YzRkZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxNzEwNDc1Mzk4MGNkOTY2YjE4NzljODIxNjAwMWY3YWMwZjY2NTE3OTE0ZjdmNGVkYjg4OGQzMTI5YzYzNjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkNDRiYjJiYzdhNTY2OWI3NGQ3ZDhhNjI5MTBjZjZlMGY5ZDZhYmJhNDdiODg3NWZjMzI1ZjdjYWM4MzkyM2QifQ"
+        },
+        {
+          "resource": "repo://apps/agentic-workbench-server/src/main.rs#L41-L132",
+          "version": "repo-lines-v1:sha256:95262c0620deb918d8abf4e278888c91727d8e9a4d67d9db3870898087d5ff6d:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwYjllZWU5MWJjMGIxYTc3YjVmMjI0ZmQ2OTQ1ZjNkZWMyMzRlNTU5NmI5NDc1YzkwYzVhZWM5ZTZhZTIwYjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwNTRlYzI3ZGZiMWU5YWQ5MDhhMmQ4MDc4YmIzOGY5YmQ0NTJiOTM3Njg1NTdiYTEyZmJhZWMzZGQ2NzhiOTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a5e0ca1ae92a4f28b99aac5ad7dadf11",
+      "statement": "The Workbench protocol crate owns the server-client wire contract, operation descriptors, and OpenAPI generation.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-protocol/Cargo.toml#L1-L6",
+          "version": "repo-lines-v1:sha256:b9bc32b065da0a152bb33fdda0861a26414e4fc88c755a1e81be0937c30c398e:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGEzY2Q1YTgxYjNmOWE2MjFhYTQ5M2Q5MGM0NWY0MmFiNTcxZDRlNDJiOGFlNWFmZjM1MWNiMGEwMmQwNmQ4MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTM4MDY1YjU1YTFlZGY1NDU1Yzc5MTUxOTEyOTEwODY2OGNjN2QwM2Q2NmJkY2VmMmQ5N2Y1OWExNGFmNzFmNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d6ef0c449b3f47a5a81e10e4f90eaa64",
+      "statement": "CI installs dependencies with a frozen lockfile, regenerates Workbench contracts and rejects generated-artifact drift, then runs TypeScript checks, frontend/package tests and builds, Rust formatting, strict Clippy, and Rust workspace tests.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/quality.yml#L27-L59",
+          "version": "repo-lines-v1:sha256:397a0475fd196e625dbc2b753fe37449f9a61ddb3e1110efddbba7d9c142cfbe:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxNWI4NGU0YjA1MDc1NTY1MjFjNGI0ZWVmODY2NTQxY2QwNTc1YTFhZTNlZDA4OGUwZDFiZGY5MDM2YTBlMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxNjM3Y2RlODBmM2NmNmEyN2Y3ZTg3ZDQzOWVkMzY4ZjBlMTM3YTI3MDYyNWUyY2YwZDc1ZDdlZjM3ZTdjYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYjgwZWEwMzExZGYzZDgyMDJkMTdiODQ4MWI0YjY3ODVhMzIzYThiMWU1ZWExOGJmNjEzNDU2MDVkM2U3NjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ed50bb71b777448ab2b2f84b1e39997e",
+      "statement": "The repository root exposes the current `generate:contracts`, `check-types`, `test`, and `build` commands through Turbo or the Workbench client package.",
+      "evidence": [
+        {
+          "resource": "repo://package.json#L12-L15",
+          "version": "repo-lines-v1:sha256:fe911058405fb3ee2b223f99a256dc76c7f2680abd3aa62b3ab2034ecb3bd7af:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODM2NTdmOWU1ZGJkNWYwNjAyZjM5YWVkMGI1OWNiNjk4NjhmNzBhM2VmZGMyNmM2ZTJkMmUyYmE3ZjNmZDA3MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjgyYjcwZTg3NTU3NWY3NGMwYjJhZTdiZmQ2Mjg3MzI4YzY1OTc5ZDUxMmE5N2YzODg1MTNhNjk4NDE5YmFjMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGZlYzFkYzRkYTM4MzI5NjM5ZjlkZjY3MjBkOWFiYmZmOGY5ZmIxMGYzMjY2NjFjZjcyZjM2ZGRhNmEzMjhhMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjIyMDhkZTMzNjc2ZWMzMWRmOTRjOGNlMzM3Yjg0MGJmMjA0YWVmYWQwNzllMGJlMTJlN2ZiYjI5MzNjNjVjMSJ9"
+        },
+        {
+          "resource": "repo://turbo.json#L3-L15",
+          "version": "repo-lines-v1:sha256:90b11d8810122a02e8138fce36b257f0a6c9949304472479a91d56027c96ac6f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2ZTIzYjQ5ZWQ3ODBkMzgwMzk3YWVhNzllM2NkZTgwZmU5NGM4YzU3YmZmODc1MjJjODMxNjM4MDhmN2M3OTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MmQwZmMwMmVlYTMzNWE5MzUyNTgxMTcwZDA0OGRiY2M4ZGZlOGRjNTE5MjlkMTJkYjk3M2RkYjc4MWZlNjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmMzNiNWVhZmYwODE4NWQ1ZDViOWM4NmQ5NjIwMTUyM2NlYThhNjA2ZjYyMWE2ODRkODA1NmFhOGI4NmVlMTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyNmViMDczMGFiMDIyNTU4NzJjZTZjZDUxZjViM2IzODJmYjlhNGI3NTE0YTdlN2ViMGU4NzMyOWI3NGUzNDYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_10d4afafe9f24823bae059acc99b8824",
+      "statement": "The companion application packages include Ask Code, Markdown Annotator, Git Explorer, and Hushline, each with an app-local Tauri development script.",
+      "evidence": [
+        {
+          "resource": "repo://apps/ask-code/package.json#L1-L16",
+          "version": "repo-lines-v1:sha256:5ecced6279f73ca18baf359423aaad418f1661ea40229a7074c0a27b26069952:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyN2QwMzg0OTZlYjQ1MWJkOGE1OGJjZjMyZjQxNzVjNjEyOWExYjMxYTQ5Njc5OThjMTc4MjY1YTg1MmQ0ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3NWVlMDFiYjM4OTc4ZDAzMjMzMGI5ZWNjY2FiZGJkMzBiMWRiZmIxMmI5NTM5NDhiMWZkZmE2YjAzOGRlZmYifQ"
+        },
+        {
+          "resource": "repo://apps/git-explorer/package.json#L1-L14",
+          "version": "repo-lines-v1:sha256:f13eb9c5ee2c5b10ad0411f6f00afb454c8d47ba97745b8949700fa4bfcadb74:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZjc4OWVmMzk1MGQ0NjZlYzBkMGJjZTBjZDdkZjUwM2JmNTRjMWYxZGY3OGZhMDNjNmIyOGU4ZTY2NzFlYTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3NWVlMDFiYjM4OTc4ZDAzMjMzMGI5ZWNjY2FiZGJkMzBiMWRiZmIxMmI5NTM5NDhiMWZkZmE2YjAzOGRlZmYifQ"
+        },
+        {
+          "resource": "repo://apps/hushline/package.json#L1-L15",
+          "version": "repo-lines-v1:sha256:cf80e086a4bcd7f659a49f0938651d4d3bba86decc2a85411f6937e7dca4f614:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ODVmNjljM2Q5NjlkZGMzOWE0NzhkMTZjYzczZjY1ZGQxZGZlZDExNWE5MWY3ODJhNWRkMGEzOGRhOGE1YTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkZTMxZTVmMzI1OTIwNTU3ODRlNjg3MjEyN2ZjMTE1NGZkZTY1YTIyZTU4MmJiODNkNzMzNzc0ZGFjMDY4Y2EifQ"
+        },
+        {
+          "resource": "repo://apps/markdown-annotator/package.json#L1-L16",
+          "version": "repo-lines-v1:sha256:01dbf58cda11b58846c6c6886c9d66fb978f0dc9be6f7d8f77ad99949c42b912:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyN2QwMzg0OTZlYjQ1MWJkOGE1OGJjZjMyZjQxNzVjNjEyOWExYjMxYTQ5Njc5OThjMTc4MjY1YTg1MmQ0ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4MjFmMTQzMDdmMTIyNzk0NmFlY2NmNWQwNDUxNWMwYjQ2NjQ3OWFmODlkZjM2ZjM5ODc1NDg0ZDllZDE0NDQifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T15:21:58.637Z"
+  }
+}

@@ -96,7 +96,7 @@ bare `herdr`는 TUI를 시작할 수 있고, 일부 mutation subcommand는 인�
 - `cancel_agent_run`
 - `respond_agent_permission`
 
-실제 구현은 application use case와 session registry에 위임된다. ([`tauri_commands.rs` 1675–1854행](../apps/agentic-workbench/src-tauri/src/inbound/tauri_commands.rs#L1675-L1854), [OpenWiki AW 106–117행](../openwiki/agentic-workbench.md#L106-L117)) 따라서 CLI 전용 business logic을 새로 만들 필요는 없다. 같은 use case 앞에 typed Workbench operation adapter를 두는 것이 맞다.
+실제 구현은 application use case와 session registry에 위임된다. ([`tauri_commands.rs` 1675–1854행](../apps/agentic-workbench/src-tauri/src/inbound/tauri_commands.rs#L1675-L1854), [조사 당시 OpenWiki의 실행 유스케이스](https://github.com/yoophi/agentic-workspace/blob/accc7e21608e64585fce824d8240e9d9e37bc9d4/openwiki/agentic-workbench.md?plain=1#L106-L117)) 따라서 CLI 전용 business logic을 새로 만들 필요는 없다. 같은 use case 앞에 typed Workbench operation adapter를 두는 것이 맞다.
 
 ### 현재 상태 어휘
 
@@ -110,7 +110,7 @@ bare `herdr`는 TUI를 시작할 수 있고, 일부 mutation subcommand는 인�
 | Execution | `unassigned`, `starting`, `active`, `idle`, `stopped` |
 | Presentation | `background`, `attentionRequired`, `promoting`, `panel`, `detached`, `archived` |
 
-근거는 [`agent_orchestration.rs` 80–159행](../apps/agentic-workbench/src-tauri/src/domain/agent_orchestration.rs#L80-L159)이다. panel을 닫아도 task를 취소하지 않는 정책도 이미 문서화되어 있다. ([OpenWiki agent flow 160–166행](../openwiki/agent-run-flow.md#L160-L166)) 새 CLI 상태 모델은 이 분리를 보존해야 한다.
+근거는 [`agent_orchestration.rs` 80–159행](../apps/agentic-workbench/src-tauri/src/domain/agent_orchestration.rs#L80-L159)이다. panel을 닫아도 task를 취소하지 않는 정책도 이미 문서화되어 있다. ([OpenWiki의 작업·실행·패널 상태](../openwiki/workflows/orchestration-and-agent-exchange.md#task-lifecycle-execution-and-presentation)) 새 CLI 상태 모델은 이 분리를 보존해야 한다.
 
 ### 현재 seam의 한계
 
@@ -123,7 +123,7 @@ bare `herdr`는 TUI를 시작할 수 있고, 일부 mutation subcommand는 인�
 | run-scoped MCP는 일부 agent tool만 노출 | 일반 CLI operation catalog와 권한 모델이 따로 생길 위험 |
 | 세션 창 파괴 시 소유 run 취소 | desktop 종료 뒤 CLI 관찰·제어 불가 |
 
-현재 backend panel endpoint가 `panel_id`, `run_id`, `Idle | Running | Closing`만 갖는 사실은 [`agent_exchange.rs` 3–58행](../apps/agentic-workbench/src-tauri/src/domain/agent_exchange.rs#L3-L58)에서 확인할 수 있다. 창 종료와 run lifetime 결합은 [OpenWiki agent flow 218–233행](../openwiki/agent-run-flow.md#L218-L233)에 기록되어 있다.
+현재 backend panel endpoint가 `panel_id`, `run_id`, `Idle | Running | Closing`만 갖는 사실은 [`agent_exchange.rs` 3–58행](../apps/agentic-workbench/src-tauri/src/domain/agent_exchange.rs#L3-L58)에서 확인할 수 있다. 창 종료와 run lifetime 결합은 [조사 당시 OpenWiki의 세션 레지스트리](https://github.com/yoophi/agentic-workspace/blob/accc7e21608e64585fce824d8240e9d9e37bc9d4/openwiki/agent-run-flow.md?plain=1#L218-L225)에 기록되어 있다.
 
 ## Herdr에서 참고할 설계 원칙
 
@@ -1325,7 +1325,7 @@ aw terminal get trm_01JB... --output json
 | Child agent | 자기 context와 허용된 sibling summary read | 자기 prompt/report에 필요한 최소 operation |
 | Observer | snapshot/status/event read | 없음 |
 
-인증된 principal은 token/capability에서만 결정한다. request body가 actor나 scope를 주장할 수 없다. 현재 orchestration도 run-scoped capability를 Coordinator/Child principal에 묶고 raw run ID를 authority로 쓰지 않는다. ([OpenWiki agent flow 160–166행](../openwiki/agent-run-flow.md#L160-L166))
+인증된 principal은 token/capability에서만 결정한다. request body가 actor나 scope를 주장할 수 없다. 현재 orchestration도 run-scoped capability를 Coordinator/Child principal에 묶고 raw run ID를 authority로 쓰지 않는다. ([조사 당시 OpenWiki의 Coordinator·Child 권한](https://github.com/yoophi/agentic-workspace/blob/accc7e21608e64585fce824d8240e9d9e37bc9d4/openwiki/agent-run-flow.md?plain=1#L164))
 
 ### agent context 주입
 
@@ -1340,7 +1340,7 @@ AW_PANE_ID=pan_01J6...
 AW_RUN_ID=run_01J6...
 ```
 
-credential은 argv에 넣지 않는다. per-run capability는 profile credential store, 권한 제한 파일, 또는 inherited descriptor를 통해 전달하고 run/generation 종료 때 폐기한다. 현재 MCP가 `AW_MCP_URL`, `AW_MCP_TOKEN`, `AW_MCP_RUN_ID`를 run에 주입하는 패턴은 재사용할 수 있다. ([OpenWiki AW 132–135행](../openwiki/agentic-workbench.md#L132-L135))
+credential은 argv에 넣지 않는다. per-run capability는 profile credential store, 권한 제한 파일, 또는 inherited descriptor를 통해 전달하고 run/generation 종료 때 폐기한다. 현재 MCP가 `AW_MCP_URL`, `AW_MCP_TOKEN`, `AW_MCP_RUN_ID`를 run에 주입하는 패턴은 재사용할 수 있다. ([OpenWiki의 MCP 실행 환경변수 주입](../openwiki/integrations/acp-and-mcp.md#workbench-mcp-실행-연결과-capability))
 
 ### 위험 작업
 
@@ -1692,8 +1692,8 @@ Task, Node, Run, Pane을 별도 entity로 유지한다.
 | 자료 | 확인한 내용 |
 |---|---|
 | [OpenWiki quickstart](../openwiki/quickstart.md) | AW의 monorepo, ACP, worktree session 개요 |
-| [OpenWiki AW](../openwiki/agentic-workbench.md) | frontend/backend 계층, orchestration, MCP, Tauri command 범위 |
-| [OpenWiki agent flow](../openwiki/agent-run-flow.md) | run lifecycle, permission, capability, runtimeLost, 창 소유권 |
+| [OpenWiki AW (조사 당시)](https://github.com/yoophi/agentic-workspace/blob/accc7e21608e64585fce824d8240e9d9e37bc9d4/openwiki/agentic-workbench.md) | frontend/backend 계층, orchestration, MCP, Tauri command 범위 |
+| [OpenWiki 에이전트 실행 흐름 (조사 당시)](https://github.com/yoophi/agentic-workspace/blob/accc7e21608e64585fce824d8240e9d9e37bc9d4/openwiki/agent-run-flow.md) | run lifecycle, permission, capability, runtimeLost, 창 소유권 |
 | [`agent-run-workspace.ts`](../apps/agentic-workbench/src/entities/agent-run/model/agent-run-workspace.ts) | panel slot, focus, split, 최대 8개/깊이 4, close 상태 |
 | [`tile-layout.ts`](../apps/agentic-workbench/src/entities/agent-run/model/tile-layout.ts) | 이진 split layout pure function |
 | [`agent_exchange.rs`](../apps/agentic-workbench/src-tauri/src/domain/agent_exchange.rs) | backend panel endpoint, workspace revision, exchange contract |

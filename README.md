@@ -106,8 +106,8 @@ pnpm run test
 pnpm run build
 ```
 
-For app-specific Rust validation, run `cargo check` inside the relevant
-`apps/*/src-tauri` directory.
+For app-specific Rust validation, run `cargo gc check` inside the relevant
+`apps/*/src-tauri` directory. Cargo commands run through [cargo-gc](https://github.com/leostera/cargo-gc) to keep `target/` small; install it with `brew tap leostera/cargo-gc https://github.com/leostera/cargo-gc && brew install leostera/cargo-gc/cargo-gc` or `cargo install cargo-gc --locked`.
 
 ## Installing Agentic Workbench
 
@@ -179,6 +179,8 @@ Project governance:
 
 - `.specify/memory/constitution.md`
 - `AGENTS.md`
+
+[Workbench server API, Swagger UI, and desktop/TUI clients](docs/aw-server-api.md)
 
 Key design notes:
 

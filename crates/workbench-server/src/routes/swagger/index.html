@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AW 서버 API · Swagger UI</title>
+  <link rel="stylesheet" href="/swagger-ui/swagger-ui.css">
+  <style>
+    body { margin: 0; color: #243044; background: #fafafa; font: 1rem/1.6 system-ui, sans-serif; }
+    main { max-width: 68rem; padding: 1.5rem; margin: auto; }
+    h1 { margin: 0; font-size: 1.45rem; }
+    form { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+    input, button { font: inherit; }
+    input[type=password], button { padding: .3rem .6rem; }
+    details { margin-top: .9rem; }
+    summary, button { cursor: pointer; }
+    #status { margin-bottom: 0; }
+  </style>
+  <script defer src="/swagger-ui/swagger-ui-bundle.js"></script>
+  <script defer src="/swagger-ui/viewer.js"></script>
+</head>
+<body>
+  <main>
+    <h1>AW 서버 API</h1>
+    <p>현재 서버의 OpenAPI 명세를 열거나 저장소의 <code>workbench.openapi.json</code>을 선택하세요.</p>
+    <form id="connect">
+      <label for="token">Bearer 토큰</label>
+      <input type="password" id="token" autocomplete="off" required>
+      <button type="submit">서버 명세 열기</button>
+    </form>
+    <details><summary>JSON 파일 열기</summary>
+      <input type="file" id="file" aria-label="OpenAPI JSON 파일" accept=".json,application/json">
+    </details>
+    <p id="status" role="status"></p>
+  </main>
+  <div id="swagger-ui"></div>
+</body>
+</html>

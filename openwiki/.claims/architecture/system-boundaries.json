@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:a0ff9bd474ca6ecf27ff3076b370c91c03b82011d65bcac5a05fc457c0790c02",
+  "claims": [
+    {
+      "id": "claim_93bd8d4a0166442eb17d51642a91c8a3",
+      "statement": "The repository maintains separate Cargo and pnpm workspaces: Cargo includes shared crates, CLI/TUI, the Tauri application, and the independent server, while pnpm covers apps and packages; Turbo orders build/typecheck/test dependencies and leaves persistent development-oriented tasks uncached.",
+      "evidence": [
+        {
+          "resource": "repo://Cargo.toml#L3-L15",
+          "version": "repo-lines-v1:sha256:062a229b284e0b90feebe7c9cc3a2903c585ee5410d9410f9b23a8c28ccef979:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzNGUxMDJjODYxZjk5NGQyYWFjZTkxMTRkMzkyZGJjMTYyMTkwZTAwYmU4ZmUzNTdkNDcyMTUwY2E0Mzk2MTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NDE2ZTA5Zjc4YmEzMTZjMDMyNTY4MjEzYjg1NWVlNzU2ZTQxNTY1ZDkxOGYwOTUxOWM4MWZkNjIwZjQwNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0ZmY4OWYyMWJlYWNmY2VjZDIwYTFlNDQ1MTBlODAxZGZiYjI0M2IxNjE3MGJiYjIwOGZmOWQ4MzI0ZGQzOWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://pnpm-workspace.yaml#L1-L6",
+          "version": "repo-lines-v1:sha256:887ebdd35251d6dfc6291d076893d3e6127469fc4f4c6adc5fce10bf8f593d4b:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWRiMDc2ZWI4MGFkZTE5ZmVhM2UwYTQzMTk4NmI2NTVmNWZhNTllZDYyNjdlMTA3ZDY4OGI2MWMzZjQyMTc5NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTA5Yjk2YjZhYmY5MTliZTVjODlhNWM3OTkxYzUxYWFiNDk4N2I3OTZiZWM1ZGY1YjQ3MTk2ZDA4MmQ1MzQ5OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://turbo.json#L3-L41",
+          "version": "repo-lines-v1:sha256:6da87744b0a398e187c6a0cc3222cb2da5b17e3ec6e3bfe6907df270610d64b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2ZTIzYjQ5ZWQ3ODBkMzgwMzk3YWVhNzllM2NkZTgwZmU5NGM4YzU3YmZmODc1MjJjODMxNjM4MDhmN2M3OTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmMzNiNWVhZmYwODE4NWQ1ZDViOWM4NmQ5NjIwMTUyM2NlYThhNjA2ZjYyMWE2ODRkODA1NmFhOGI4NmVlMTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c0706c502b3c4b2dba0b732850c48963",
+      "statement": "`workbench-protocol` is the transport-neutral server-client contract: it exports the `Workbench` trait, call/reply/fault and event types, operation descriptors, and protocol versioning without depending on Tauri, storage, or process concerns.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-protocol/Cargo.toml#L1-L14",
+          "version": "repo-lines-v1:sha256:516d960f92b7424a6b4c45bd8843ea10eccfce451cc92cd8bbaa53b8ad35c62d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhM2NkNWE4MWIzZjlhNjIxYWE0OTNkOTBjNDVmNDJhYjU3MWQ0ZTQyYjhhZTVhZmYzNTFjYjBhMDJkMDZkODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyYTc4YmUzMTdlMTg0YTA1ODE3NzQyN2Q4MWM3NmNmMWUwNGFiZThiZWU2YmE2YmYyYWI5MDcyYWQwOGIzY2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-protocol/src/lib.rs#L1-L32",
+          "version": "repo-lines-v1:sha256:8b564fe09d512826341a303bcd5980e9c68e477dfb7f7dbc2762af7cedfb7072:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ZmI0NTZhYzhiMTY5YWYxMDQyMWM0MTFjNDVmMTNjODM0ZTc4MTRjNWUyZmUyMjM5MzAxNTIxNGQ1Yjc1MWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6a1c9a9123254428baa60d707795f6c7",
+      "statement": "`workbench-core` owns the Workbench implementation/runtime and persistent-domain coordination, and depends on `workbench-protocol`; it is therefore below host composition and above the stable protocol contract.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/Cargo.toml#L1-L38",
+          "version": "repo-lines-v1:sha256:bdf6f29186458695573daac2f124944e262ecc3958dcfa8ee4264a307a33f4d1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhM2NkNWE4MWIzZjlhNjIxYWE0OTNkOTBjNDVmNDJhYjU3MWQ0ZTQyYjhhZTVhZmYzNTFjYjBhMDJkMDZkODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-host/Cargo.toml#L9-L19",
+          "version": "repo-lines-v1:sha256:14dc304ffb90d5e9388a5d9d834f8613d5766c788ad3ccdc768fe427070e1c28:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3YjJlOWNlNWE0YjhlMzA5ZTAxZWRkNWUxMzYzN2Y5NmY0MGNiYjMxMmE3YjJkY2RkMTcxMWU4NzU1ZGE5MWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0NDUyMjEzYzkyNDhmODE2NDNkMzE4NTY0NGI1ODBkNDAyOGUyY2E4NTdhYzVmMTc0NzY0ZWY1YzcwNjA1MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRkNGZhNDZhMDhiYzk0NTNmYzY2MGUxODRkZDhmZjAxZGEwYzA5MTFmMjZlM2FmMGQ1NmY3MTdjMWRjMzQwMzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFjZDAwYWRlNDRkYzYyYjZlZjBhZmI1ZmFjZTg5MjNmMGFhZGUwMjg4MTJmYThhNDVkNmZhNWM1Y2UzMmNkMDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4b3efada212f48d3b3db6b7420ce17b3",
+      "statement": "`workbench-server` is an HTTP/WebSocket inbound adapter over `workbench_protocol::Workbench`, not a dependency on `workbench-core`; it binds loopback and applies Host/Origin guards while tracking calls and subscriptions for draining.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-server/src/lib.rs#L1-L38",
+          "version": "repo-lines-v1:sha256:b88b56a8b80d4a24ba881038b32287d7be43a89737d6b7c54954f70ea11e80e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4NTZhMDc0OTE1MzU2OTI3NDYwZDVmYWEwMmQ5MTJjNjM4NDE4MDllZDI0NzU5NTZmNGFjNDE1YjZkMzhkN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkM2I4YWRhZjc4Mzc2YThhZDhhYThjMmIzODVhNGRiZTgzYTBjNmFmMzBhODU0YTBlMGI4MjI1YmNiMmZiNzcifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-server/src/lib.rs#L124-L197",
+          "version": "repo-lines-v1:sha256:165258c66d93800f2a4364f5f6e38101ab41b8dc3457218a96cf64414bf97d55:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwOTQ0ZmI4ZTkyNTExZGM3NjlhZjc1ZDcyMzY2NjIxMDQxNmI0NDY2OWMyOGNlZTMyNmRjYjIyMDc0ODI2NGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlODBmYTZkY2JkZWQ5Nzk0ZmI1NzZhODU0Yzg0OTE0ZGY4MDc4ZDExOWIzOTZlYWJmMzE4OTY3YTBlYjFlNzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3MGNiNjQxZWE2NDI5MGE3OWQzMWE1Yjg4ZTg4YmVjOTIwMDVkMTRiYmEyMTQ2OGU2ZTg4ZjFhNmU0NjZkMzEifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-server/src/lib.rs#L210-L328",
+          "version": "repo-lines-v1:sha256:c02216fd172ed33eab19f4acdeec2f1367727431126c8ef6eae23f0ba67e7898:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzNzRiOGM2MWQ0OGU1YjQ2ZWE3NDRjZjExYThhMzY0OTQzZjVlNmVlNGNkNGVjMWM1MjZhMjk5YjFjMDJjZDNkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzNTlmOTBlZTI1YmE0MzdmNTYxNjA1MWE0NjNlYTkxOWM0MDA1M2MwZWYxODdjZWRiN2FjNDRmOGU4N2EzYzc1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_89eb5d8c71854584925b15eb9b65b5aa",
+      "statement": "`workbench-host` is the desktop-independent composition boundary shared by independent-server and embedded desktop modes: it bootstraps the core runtime, starts and binds MCP, attempts HTTP startup, and attaches the server host when HTTP is available.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-host/src/assembly.rs#L1-L145",
+          "version": "repo-lines-v1:sha256:fa022e703e7252c059cc7511ce69233e022cf99c4ea9d8b841ca61ede834c37d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0NTViYzhjYTk4MzBhMmRjOGMxYzBkOTBkYzk0ZjE3YzVkZTZmMDg0MzJiZjY3OWQ0M2ZjMmMyZGVlMWFkNGE4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://crates/workbench-host/src/lib.rs#L1-L8",
+          "version": "repo-lines-v1:sha256:c85cf802581aff0cee0bd3e697e7e3422e9f95d02f4e4c11824192cf62aad47f:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWQwOWE4ZmZmMzg1ODJlMDg3ZWYzZWUxNGYzNDM0MmI4YWFiMTcyYmI0NDJjYjc0ZGRlMjRmNzc1ZjYzYTZkNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWM4MDgyMGU3OWJlMjAwYjY1ZmMzMDEwOTBjZGNmY2Q4Mzc0ZWE1ZTMyZGVlMzIyZjE3ZWE2MGVmZTI4NTM1ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ab670524a9864837a3b59410743cd545",
+      "statement": "A failed HTTP startup in `workbench-host` is retained as `http_start_error` while the assembled runtime and MCP state remain available.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-host/src/assembly.rs#L58-L115",
+          "version": "repo-lines-v1:sha256:9d6b7c5afaa14df8d01bb22da7777ce9498b852a18f22bb108dc33880740a5c4:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2YzgyYThmNjIxYTRjNjE1M2M5YjQxMTc4NTE5MGI0NDkyNTQ3ODkzNWNiNGEzNmY1ZjkzNjFhMWYxNjk3MjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4NWM0Mzg5NDVmNTMyYTc4NmVkZDg5MzU0ZDU3MWEzOTU2YTJiZjQxZmQ5YWM4OWMyMzYyMGY5NmRiYTI4NTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3ZWFjODVmMjBjMzc4NGRiODk0MGZmMzIwNDY5MjBkYWU0MDVkMWE5N2ZmYzA2ZjFiZjNkNTVhZGIxYThhODUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ce907ffc07d946bb82614a4be8c8b00f",
+      "statement": "`agentic-workbench-server` is a thin independent composition-root binary exposing `serve`, `ensure`, `status`, and `stop` over host lifecycle APIs.",
+      "evidence": [
+        {
+          "resource": "repo://apps/agentic-workbench-server/Cargo.toml#L1-L19",
+          "version": "repo-lines-v1:sha256:df41cbf90a956c41ced846d01bb3ec259abe18f2b8f52754b86821bc5563d918:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhM2NkNWE4MWIzZjlhNjIxYWE0OTNkOTBjNDVmNDJhYjU3MWQ0ZTQyYjhhZTVhZmYzNTFjYjBhMDJkMDZkODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmZmNlOGM2NjczZGM4NGEwNGVjYTg5MjcwYzI2ZDgyYmY0ZDkxZmVkYTE5YWI0ODJjYjRmZjZlNWY4NjUxMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://apps/agentic-workbench-server/src/main.rs#L1-L132",
+          "version": "repo-lines-v1:sha256:925e03983c4730a41fa775dfd2ab186f2ec3186de4bc351cafdffc68b0fdf767:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYWU3Y2Y1N2UwNzFkOTU0ZjY1OTg4YzQ4NjdjYmEzYTgzZDAxNmQwMzYxM2FjYzc2YjEwNDRjMWVhOWM0ZGRjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_930de2a8ffc241558be3917b63d338af",
+      "statement": "Independent-server startup holds a per-data-directory owner lock through host/runtime teardown, publishes its descriptor after readiness, and removes that descriptor before releasing ownership; this prevents overlapping writers for the same data directory.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-host/src/lifecycle/server.rs#L1-L10",
+          "version": "repo-lines-v1:sha256:e186986a95d65be4a0c2a8503ffc7a949faf903164bba38815e3700ec6787ca9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkZjg0Zjc0MjhmYTA5Mzc1MmUyY2Q4MmFhMTM3ZDZiOGNhMDBjZDE1Yzg1OGIxNzc3YmU1YjQ4M2YxNGY5MTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhNDk2ZDAzODBlNTVhOGNiZWFmYzA0MzJjMDllNmEwMmVmNjk0MzhiMTQ4MWY3OTAzOTIyMTE0ZjBkNTY3Y2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzYjBkZTMwNjM3ODAzY2Y2YzM5MjQ2MzU0YjM1ZTQ2ZWNiMjQ0YzFiNGYwOGNlZjE1MTkzNTE1ZDRiYjQ0MmUifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-host/src/lifecycle/server.rs#L89-L211",
+          "version": "repo-lines-v1:sha256:9f541268fe2b3f9cb4bd8fa0c08b5be427c8f60af2566b6926a2003c88afe669:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1MTE0NjdlZWQ1MWVlMmJmNDQ3YzhmNTIwYzc0MzAyOWM0NDY2ZjNhYjcxYmFhY2IxZGYxMDA1MjBmZDg3ZGViIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5MTQyNDEwYzZlZWQxZDFiYjA3OWY2MDRlNGY0YTRmMTIyYjhiZGM1ZWQ5YmQ1ZGExYmQ4OTc1NGQ2YjdiMmVhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0NjYyMzk1MTUwN2I2MmQ3OGE2NGEzOGNhOTE3ZmI4OTgxZmZiOTNhNzIzMjU3NWE3OTgyZDE5YzVhYWM4ODkyIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_49961ac6463545e2b186812e5a7afd72",
+      "statement": "The Tauri shell defaults to an external server connection and only uses in-process assembly when `AW_WORKBENCH_MODE=embedded`; embedded mode passes a Tauri desktop bridge into the shared host assembly rather than making Tauri the sole Workbench domain owner.",
+      "evidence": [
+        {
+          "resource": "repo://apps/agentic-workbench/src-tauri/Cargo.toml#L27-L39",
+          "version": "repo-lines-v1:sha256:f74ac8e89ef4d4c755c2a32bda41a13d4fd4ebc33302602c7fe201cbcce22036:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjMWU4OTk2YTY2YTk1YTlkNDM0ZjYyMmMxZWI5NjQ2YmMyMGNkZTA5ODAwYjFkNDc5MDZkYWU1NDIzZGQxOGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzMzk0OGFmODBkOGU2ZTNjNjI5MTZlYTAxNjQ3MzcwNWI5OTJjN2VmNzRiODMwYzJkNjZiZWExOTMxZWRiMTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhMjk2ZWQ3YzcyMTEzOGNkM2NlNjdlMTQwMjQ1M2QxMzEyOTc0M2YxNTAzZTcyZmQwMDgxZWQ5ZDQ1Y2RmNzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhMDcxZGFmMDMxZmJhMjM1Njk2OTUyZDdjYzZkMDViOWE3OGNlNDgzNjhjODRlYmZjZTg5ZDNlMDgxM2MyOTMifQ"
+        },
+        {
+          "resource": "repo://apps/agentic-workbench/src-tauri/src/lib.rs#L215-L304",
+          "version": "repo-lines-v1:sha256:dcc61a1106b896e05c6ea3806ae6a16239815b0e2858fc6330fe2044a08ae3f1:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzMDcwOTlhNmYxMmRhNWRhMzg0NTgyNjM0OTkxNDM4MzkzMGFjMDBiZGMyNGNlM2MxMjE0ZWM0YzhmNzU0OWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlOTI5NmFjNWE0ODY2NTBiZmQ1YTgwZTg4ZTQ5MGE0OGJkMTlhZTQ4OTg1MTNkYjg5ZDk2ODhlNTFlZmMxOWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkYWY0NGJhNGFiYjEzZGU3NGE4ZWZmZGVkYWJmNGY1YTVlZmMwNTg1MDI0Y2VjODM3NmJiMTViZDU4N2JjOWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhNjAwZGNkNWY1OTY0M2MyZmVjY2U3ZTJiM2U3Y2NlODliYzZlYzU3NjBmNzYwOTU1N2NjMDkyYjZkMTJiNzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7a0e006ebdb6464daf62d97d72cd3cdd",
+      "statement": "`aw-cli` and `aw-tui` are separate client entrypoints: the CLI depends on the TUI, Rust client, and protocol crates and dispatches `--acp` to the TUI, while the TUI uses `workbench-client` session APIs and cancels opened sessions on shutdown.",
+      "evidence": [
+        {
+          "resource": "repo://apps/aw-cli/Cargo.toml#L1-L31",
+          "version": "repo-lines-v1:sha256:41637a54d986214d5cfa70c61828b4952b84ab4785be63d0ac511832ce8876ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhM2NkNWE4MWIzZjlhNjIxYWE0OTNkOTBjNDVmNDJhYjU3MWQ0ZTQyYjhhZTVhZmYzNTFjYjBhMDJkMDZkODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjOWI5NGJlZTQ1OTJiZDM1ZWY4ZThlMzEzMGViYmRmMjQ1NzYzNjFkNTE4ODgxZDEzZTE3N2FjZDRhMjQ5NmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://apps/aw-cli/src/main.rs#L25-L50",
+          "version": "repo-lines-v1:sha256:a5e88ab17a1aaf2a3837c0aa9dbc7563f0d32f574e549c9b4e82e2b19fb75e2b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5ZTA5N2FjYzZjZmQ0MWFjMmIxOWQ0ZDU2M2JhMjQ3ZDdjNjBmYjBlMjgxNTI4MmNhMjVlYWM0YTkyOTZkNzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlZjNjOGQ5YjE2YmRlMmFiZDlmZjY4NTJkMGVjNjc5NWUyODU2ZDgxYzkyZWFjNjhhNGY1ODIyZDViZTY3MTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkODMwNDFlY2QwNzhkMWZkZTU0OGU0OGVhYjI2OThjYjg1MWI3M2U4MzVhOGJlODRhZmExNGI0MjU1ZGVjYzgifQ"
+        },
+        {
+          "resource": "repo://apps/aw-tui/Cargo.toml#L1-L22",
+          "version": "repo-lines-v1:sha256:df9162c58c4c7869027c5aba006fef141c0b04cb5d1d34789e60eefb05f91826:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhM2NkNWE4MWIzZjlhNjIxYWE0OTNkOTBjNDVmNDJhYjU3MWQ0ZTQyYjhhZTVhZmYzNTFjYjBhMDJkMDZkODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkMmZmODMzMzBhMjZiMWVlOWI0MTQ1NWVmNTBmN2NkZThmM2I2ODg3NGE1YjQzNDMxZjM5MjI3ZjVhZWIyM2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://apps/aw-tui/src/lib.rs#L17-L105",
+          "version": "repo-lines-v1:sha256:b38d8f6ba34d60c9d8700dcc97d1793cb67d1954a1a7b6db27fc106f358c724f:eyJzZWxlY3RlZExpbmVDb3VudCI6ODksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiNjRlMGI1MTJiNjI3ZTgwMzFiYzZiYmUwN2Y5NDIwNmU1OTJjN2NhNWMzZWQwNmQ5YjUzNGI3NzFkNzUzNWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1YjNhNzRmYWIyNzY1OTk0MmJhMzEwNzE5NzgzZDMwNTA0ZWIyMzQ0ZTJhZTExOTkzMThkZTQxMTI1ZTgyOGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3NDYwMTQyNjczNmJjZDUxNTMxZjllNDE1NjFmYjQ0NTA0ZDQ1ZTljZTVmZjg3MzdlZDhhMTk2Y2RlM2NiMTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5ZmMyNGEyNjg5NjJlMWYwNWZkNWIxZGNkYWM5MGFmMDY3NDY5OTg5NGI4NGNmNWI2M2M2ZTU5NTExMWVhZGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_12cfe46c431b4fe29765685f2b872134",
+      "statement": "The TypeScript `@yoophi/workbench-client` package generates its contract types and operation kinds by running exporters from Rust `workbench-protocol`, forming an explicit generated-contract boundary for JavaScript consumers.",
+      "evidence": [
+        {
+          "resource": "repo://apps/agentic-workbench/package.json#L15-L35",
+          "version": "repo-lines-v1:sha256:1057f9266d8ab2bcac505a605904a9c657b019ef3ab69c99f3dfb1caa93b019f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ODVmNjljM2Q5NjlkZGMzOWE0NzhkMTZjYzczZjY1ZGQxZGZlZDExNWE5MWY3ODJhNWRkMGEzOGRhOGE1YTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NTQxMGNkNDg2MTAzYjg1ZGY3OTBkZDM4Yjg3YzJjZDM4MjIyZTVjZDM0OTJhNGU5N2YzZWJmMTU5NTBhNDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4NDI1OWFlNDBmYjIwMWE3ZDY1YThmNzVkYmYzZDJmYzQyMzU3ZjFlYTA4MmQ2MDc0YzcwYTFiZjAwNzE0MzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxZmM4NjBkZDg4NmU2N2FhMTI5ZmE3MjMzMWJkNTFhMzEwNDU3ZmQyNTgwYzQ1YmMxY2RlNTFkNGM1MTcwYjEifQ"
+        },
+        {
+          "resource": "repo://packages/workbench-client/package.json#L1-L24",
+          "version": "repo-lines-v1:sha256:64af2b532bd5c24a072690457867d726088aa17812a65bde65a945e06d185ec3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T15:21:58.637Z"
+  }
+}

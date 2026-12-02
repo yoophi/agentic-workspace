@@ -11,7 +11,10 @@ use utoipa::{
         path::{HttpMethod, OperationBuilder, PathItem},
         request_body::RequestBodyBuilder,
         schema::{ObjectBuilder, OneOfBuilder, Schema, Type},
-        Content, Ref, RefOr, Required, ResponseBuilder, ResponsesBuilder,
+        security::{
+            ApiKey, ApiKeyValue, Http, HttpAuthScheme, SecurityRequirement, SecurityScheme,
+        },
+        Content, ContentBuilder, Ref, RefOr, Required, ResponseBuilder, ResponsesBuilder,
     },
     OpenApi,
 };
@@ -31,7 +34,7 @@ pub const EVENT_BY_SCHEMA: &str = "EventBySchema";
     info(
         title = "Agentic Workbench — Workbench API",
         version = "1",
-        description = "Agentic Workbench 서버-클라이언트 Seam의 v1 계약. `POST /v1/calls` 하나로 모든 operation을 호출한다. 이 문서는 `crates/workbench-protocol`의 registry에서 생성된다(수정 금지)."
+        description = "로컬 Workbench 서버의 HTTP 및 WebSocket 인터페이스. 업무 명령과 조회는 POST /v1/calls의 operation으로 구분한다. 이벤트 구독은 HTTP로 티켓을 발급받은 뒤 WebSocket으로 연결한다."
     ),
     components(schemas(
         crate::call::RequestId,
@@ -590,7 +593,13 @@ fn calls_path_item() -> PathItem {
         .required(Some(Required::True))
         .content(
             "application/json",
-            Content::new(Some(Ref::from_schema_name(CALL_REQUEST_SCHEMA))),
+            ContentBuilder::new()
+                .schema(Some(Ref::from_schema_name(CALL_REQUEST_SCHEMA)))
+                .example(Some(serde_json::json!({
+                    "input": {}, "operation": "project.list",
+                    "protocolVersion": crate::PROTOCOL_VERSION, "requestId": "list-projects"
+                })))
+                .build(),
         )
         .build();
     let responses = ResponsesBuilder::new()
@@ -632,7 +641,22 @@ fn calls_path_item() -> PathItem {
 /// 전체 문서. 결정적 출력을 위해 registry 순서대로 variant를 넣는다.
 pub fn build_openapi() -> openapi::OpenApi {
     let mut doc = ApiDoc::openapi();
+    doc.info.license = None;
+    doc.paths = serde_json::from_str(include_str!("transport-paths.json"))
+        .expect("valid Workbench HTTP transport paths");
+    doc.security = Some(vec![SecurityRequirement::new(
+        "bearerAuth",
+        Vec::<String>::new(),
+    )]);
     let components = doc.components.get_or_insert_with(Default::default);
+    components.add_security_scheme(
+        "bearerAuth",
+        SecurityScheme::Http(Http::new(HttpAuthScheme::Bearer)),
+    );
+    components.add_security_scheme(
+        "eventTicket",
+        SecurityScheme::ApiKey(ApiKey::Query(ApiKeyValue::new("ticket"))),
+    );
     components.schemas.insert(
         CALL_REQUEST_SCHEMA.to_owned(),
         one_of(OPERATIONS.iter().map(request_variant)),
@@ -679,6 +703,28 @@ mod tests {
         assert_eq!(
             doc["paths"][CALLS_PATH]["post"]["operationId"],
             "callWorkbench"
+        );
+    }
+
+    #[test]
+    fn transport_security_matches_the_http_and_websocket_entrypoints() {
+        let doc = doc_json();
+        assert_eq!(doc["security"], serde_json::json!([{ "bearerAuth": [] }]));
+        for (path, method) in [("/health/live", "get"), ("/v1/system/identify", "post")] {
+            assert_eq!(
+                doc["paths"][path][method]["security"],
+                serde_json::json!([])
+            );
+        }
+        let websocket = &doc["paths"]["/v1/events"]["get"];
+        assert_eq!(
+            websocket["security"],
+            serde_json::json!([{ "eventTicket": [] }])
+        );
+        assert!(websocket["responses"]["101"].is_object());
+        assert_eq!(
+            doc["components"]["securitySchemes"]["eventTicket"]["in"],
+            "query"
         );
     }
 

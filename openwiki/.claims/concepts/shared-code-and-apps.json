@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:9532f789b96eae6253b93a89578e93a7a2d16f7552e1b20a5ebf9d54ba247875",
+  "claims": [
+    {
+      "id": "claim_f9b2f4517c304a10a8f00e4891c19d73",
+      "statement": "The Git sharing boundary keeps repository-path-based history, graph, detail, diff, and worktree-status reads in `git-core` ports; application-specific identifiers are resolved by consuming facades, and the CLI implementation signals an invalidated page when a supplied cursor no longer exists.",
+      "evidence": [
+        {
+          "resource": "repo://crates/git-core/src/git_cli.rs#L15-L47",
+          "version": "repo-lines-v1:sha256:5224639b957b21d2c6a61089ef55122a507660c4c4129abd6c80c1ebfde299f5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjYmM1YWZlNWZlMWIwYjAyNGQzMzc4MDViNmQxNzNkYzgyNDI2ZWY2NGVmYzg1MTUxMTY0ODI2ODQwNTZlMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4OGRmNTJhYzQwN2MyMWFmMTg2Nzg0NjI4OTY4NzFmZDFmYzhhMTA1ZjhjMWE4MDM1NDI1OWE2YjlmZGM2MjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwNzI2MTI2ODMzZDc0YmI1Y2Y2ZDljYTE3YzFhYjYxMTdlZWUzN2FkYzg3YTI3MjRjODJiMWRiM2NjZTdmMzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmYjhmNjc3MDQ1OTI2ZmUxYzRkZTQ3ODdiNzdhNGNlNmI3YWY0ODNjMzA5NjY3NDRkNmZjNGZkZjhmZjkzMDkifQ"
+        },
+        {
+          "resource": "repo://crates/git-core/src/ports.rs#L5-L48",
+          "version": "repo-lines-v1:sha256:58f08db00b9e392f4d0b77c6b5d07b2eb3a644e04f2e75e95877ace3c7d60292:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhMTNlYjE1OTJmNjU0YmM3MzA4NjdmZjk5MmU1YzcwZmI3Nzk0NDA4NTAxZGM1NjVlMDFiOTBjZDIwNmJiNzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzMTcxYjJiZTAxZTNlZWU1ZWU3ZDBjMjUyZGNlZjQzOTExMzRmZjExOGRjNGRhZTM0NjRjMTgyMjY4Y2M3NzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f834a80a493b456395340787cf59fabf",
+      "statement": "`@yoophi/git-graph` provides DOM-independent commit-DAG lane and connection-row computation, while Git Explorer consumes both it and `@yoophi/git-ui` alongside its own Tauri repository adapter.",
+      "evidence": [
+        {
+          "resource": "repo://apps/git-explorer/package.json#L16-L31",
+          "version": "repo-lines-v1:sha256:4ef0d36c1e0225da2a749dabee0ba95f36b0b72a3e5fc7f9430ca7a85681f41d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhM2I0NjlkOWUwOTc1NzIyNDY2NjczNGM5ZWY3YjI1NGQ4ODUzNGY1ZDViYjcwOTg5NjA4MDVjNTUzZGMzMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkODQyM2YwOWQ4NzMyMDdmZjBkZDllNDBmYzU0ZjlmNDY3MDZlMDhiNzI2N2ViNzQ5M2Q3NDAyNTFlZDUzYzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjZmU4MmUyOGFjNmMzNjI1MTI5OGYwYWI5M2ViYjNlNDU4M2Y2ZGUyMjMxZGZmZjFmM2ZhNDA4MTVhZGE0NDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwNzYwYjdiYjBmYTkwZTczZTQwNDczYjE0MjU0MjZiMTQ2Y2YxOTRhZjk2NjQ0ZWM3OTJjYmQ0NzA3MmIxNWQifQ"
+        },
+        {
+          "resource": "repo://apps/git-explorer/src/entities/repository/api.ts#L27-L56",
+          "version": "repo-lines-v1:sha256:256212fa60adbe9f7d3c03b91b09823a8bc5fa6b14516c80a18e3c57bb15f768:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzNmViZDc0YzFjZTRlMWRlMDYzNjlkMGIxMzBkZTljNzJkNzQ3ZmZjZjVhZGZlYTY3ZWU5MGQ3N2ZmZjgwOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5N2FhZTU1ZTc1MjdiOTEzYTM4ZGZlZTA5YjZkNDZkOTBhNWY3MDUyM2UwYjM0ZjAzNDlhNTY5MjAwYTIyMzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4YzQwNzcyMWRmYzdmZWVmZjhlZDkyY2Y5YTZhNzZmYTk3NzQ5MjIxMmYzZDcxMzkzYjQ0ZjAwNWUyZWJjMzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5ZTI5ZTJjYTM2MTBkZmI1YjQzOGM1M2ZiZjQyNmMxOWJiZDMxNjc1MjU2NTgwZjZhOWJlNDFkZTkxNWY5ZWYifQ"
+        },
+        {
+          "resource": "repo://packages/git-graph/src/graph-layout.ts#L49-L184",
+          "version": "repo-lines-v1:sha256:be150503439889d719f7d6d387bff273be5de24a8a4b94047aadab46e7ac6253:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxZmIzNTI2MWY0ZTc0MjI5MjRhNWQ5ZDE1OWNhOGY1N2Y5OThkYWQ4ZDI1NTdlYmViNDIxY2NhMjY0MjQ5YTI2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1ZTJmYmU4Y2JmZDY3ZTA3ZDZiNWVlYzJiZmYzMWM1Njg0MTQzNmNiMzliOTYxNmZkMmYyODViZTBjZWUyOTgzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3ODE1NTZlNTJiMjdmZjcwZDFmZGI3MjEyZmIzMzQ0ZGE0ZTJmZjBhYThmMzcyNmMwNWZmYjYwNWQ3MmRmYWU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_951dc23e9ac1401e8956c4fde8129ade",
+      "statement": "Markdown annotation core parses CommonMark/GFM into block records with source ranges, hierarchy, line positions, and Mermaid detection; quick-prompt context rejects empty content and records truncation when content exceeds its configured bound.",
+      "evidence": [
+        {
+          "resource": "repo://packages/markdown-annotation-core/src/parse/parse-markdown-to-blocks.ts#L72-L133",
+          "version": "repo-lines-v1:sha256:71d5282b2207a5e77730c43d23195ed7e86a7a1f721aa4a2fe2a0de1983a38f3:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzMmRlMDg4MTI5ZjUyOTJkYjczZTEwODE2OTdlMDA0NWUzMGZmZDJhYjk2ZTQwMjg5MDJhNmYzNjM0ZjRhZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://packages/markdown-annotation-core/src/quick-prompt/build-quick-prompt-context.ts#L9-L61",
+          "version": "repo-lines-v1:sha256:06b742169e880da48f84986119afaacf9e532b0b7e03b4b0226b47239425ec88:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjNTk2NWYwMDdlYjQ5OTBkNzI4YjVhNTM2OWI0NzNlNzI0OWQyYTAyMTM3ZTA5NWFlNTkxODNiNmM4ZmM1YmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4ZWNiYjQ2MmE5NmI5MmYwNWE4N2Q3YTI4ZjY3MmNmOTI3YzM1MTlkOWJlYzFhMGMxOWY4MzRlZGE2YTE2YjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1ZTgxZDYxOTQ0YmVkZjQ2ZmY2MjhlYjhjYmVkNTA3ZmM4OWJiMWZiY2M0MmQ4YWI0NmZjN2M4ZTE0NDA4YjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllN2U3ZjQxYWQzODFhZDYzOTUzOTQ5NDliODY5OGZmZGNiMGQwYjM3NGU0OWNkMTQyYWMwNDk1ZGI5YjhjYjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_871c371c654248ff86c1372c2afe268f",
+      "statement": "`@yoophi/markdown-annotation-react` accepts app-provided viewer components rather than owning a design system, and its Mermaid renderer uses strict security, categorizes failures, and exposes source in its failure fallback.",
+      "evidence": [
+        {
+          "resource": "repo://apps/markdown-annotator/src/shared/ui/markdown-viewer-components.tsx#L17-L79",
+          "version": "repo-lines-v1:sha256:79dde0f4c9418fae12f6a940ea881bc8f5ee8aa34d8fa6d1a73a4b01c178709e:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzZDk5N2Y2MDk3NGRjMTdlZTcwMjE1NGY5MmQ4MjJkNTY4MzVkM2EzZjBkMmFmMWU3M2ExYTVmZTgzM2FkZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlYTYzNmEzMjAwZTU2YmQ5YzczYjk2M2UzYzVjMzk2YzMyODYzNDE0YTAwNTYyMDJhNzJmYzUyNTJmMDk4YmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://packages/markdown-annotation-react/src/MarkdownViewer.tsx#L18-L34",
+          "version": "repo-lines-v1:sha256:c12a6ce447578e437198b6f3e9abe3b4acd8f4d38754caacbafb452ff17c73ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmNDVkYTU2ZWIwZTQyMWE1ZTE4YzYyYjQzNjY0MTlmMmQ0ODlhNzhkZTlkNTMyY2U3ZDU3MGYyYzhhZGE5OTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0ZjdjM2QwYjQ1ZTc2ODc4NjE0NmU3NzI3MGY2Y2Q1NzU4MTdlZDljNDc2NDk2MTZkYjk1Y2FkY2E4Yjc1M2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzNTYzZjU1N2U2NjJiNWQyZDlhODY2MWMwODQyNDQ4YTJiMGM0NTIyNjA2MDQ4NmRiODc4MTc4M2UyMjk3MmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhYjAxMjBiZDgwMDI0MWVmZDQ2YjU4ZWI1MTVkNTFiMDc0NDRjYTQ4Zjc3NWViYzEzNGUzMWM4OGMxYjUwY2MifQ"
+        },
+        {
+          "resource": "repo://packages/markdown-annotation-react/src/MermaidDiagram.tsx#L104-L128",
+          "version": "repo-lines-v1:sha256:694eea1aec7aad620b6791e1a3c165009369376b5238a052dd273bf1c0f86c75:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzMmIwYTE1Y2I2MDU1MWNkZGE3OTY3YTliNzIzMWM5NzY5YjA1MzdiZTUxNzQzOTU1YTRkYmI4ZDA0NDdlZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyMmI2YTE3NTU2OWFjYzI1OGU5MDAzZDZhMTM5ODc5ODE0ZTEwOTNiYTFiODQ5YWU2MzA5NzYwNjMxNThjN2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1ZGFhZDk0YWJlNGViOWM1NzU5MGZlOThkOGZmZjQ3NjQ3Yzk5MjQxOGM0ZDVlOTIyZTlhMDcyMjBkYTJmMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4MmIwMTlmN2VhMGFjNDk5ZWJkYjA1M2E2MzgxOTBkNDM2YTBmMzg4NGUxMDYxNGMxZWZlOGRhOWY5N2RkNWQifQ"
+        },
+        {
+          "resource": "repo://packages/markdown-annotation-react/src/MermaidDiagram.tsx#L14-L23",
+          "version": "repo-lines-v1:sha256:38bc5ed171225bf00eaa035210b0c660512163dda7a4c82f91a64b3ff9eb283f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyNDUyOWVjNWZmZjU2MDg4ZjUxNjk2YjFkMGVmM2QwNDI4MDk2ZjUyMjJlZmYxMGQwOTM1NzRjYzQ4MWJjZDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmYWUwYWFkNTI0ZjI0YzkyODNmNjhhNjkxMWM0ZmRmMTIzNDRhMzgzMjk3ZjRhNjAwNGFlYjU1YzgwNTg5ZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkMmExMzE5NTdjM2QwZDZjM2I0NjA3ZTBjZDlhMDkyMGQ5NmJiZWIyMjI2YmM2YTEyODJlOTdjMTNlMzIzNjMifQ"
+        },
+        {
+          "resource": "repo://packages/markdown-annotation-react/src/MermaidDiagram.tsx#L159-L184",
+          "version": "repo-lines-v1:sha256:820d88c4e034d1436ce38de910e37634dd05e0eab67a0e21888fd0e4330325ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliZGMzYTVmNDhlMjE5NDk1ZTk1ZDAxZjIwM2FjMWE1ZjMyNDRiODQ1M2UxMzU5ZDVlNGJjMjZmMzNiN2M4YjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkYTc0Mjc0ZWNlY2ZmMzY0MTM5MzIyMjk5YzY5MDlhM2UxNDEzNTdmMWNjODc5YzkwMGRkYjMyNGMzYmUxNGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhNDFkNzNjNDUyMmJlYTM5ZmY4MTVlMjRiY2YxMzExODUzMWQ2NzFlYjNjZjUzMTIxODg1ZTExYTFjNDcyNGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczYzg4MjAzZDllYjM3OTk3NjA3NWVlM2YyZTUyZWIwZjkzZDIxMjg5NDRmZDQzMDE0NjUyNDM5ODdhMzJmOTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0584959162e6499498833cdb3fc8f4ce",
+      "statement": "`@yoophi/agent-client` is a Tauri-specific ACP run contract: it invokes named Tauri commands and listens to the `agent-run-event` channel plus a fallback window event, while exposing camelCase run request and event-envelope types aligned with the Rust domain serialization convention.",
+      "evidence": [
+        {
+          "resource": "repo://crates/acp-agent-core/src/domain/run.rs#L37-L69",
+          "version": "repo-lines-v1:sha256:7c7261d0ad9391d0780bcf1d177c97838688db176f803676c533a228bf076810:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmYzVkYTEyM2RmMGZhNTRmNWQwN2Y0MGE4MTg1M2MyYWEwNmFmOThhODgwZTY2ZjYxMWI2NTA0ZTU5YjAwYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjY2Y2MDA0YWIzNDE2OGE4ZWVmNmRkNzE5OTFmZmQ0OWY5MzBkMGQyMjIzZDhjZTE1MmQ3NGI1ZTAyZDcxM2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmMWIwZTA2Nzk4OGQwOTdkZDMxZjk2NjU2OWM4ZWQwY2ZkMmY0ZDAxNTMwNGU2ZWViNmQ0MTNiZjYxMmRmNjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhM2NiODRjZDk0NzMxY2Y3ODg1N2FhZTQ2MjcxMWU2NDQxYjBjM2NjN2VhZTgwYWM2NGM1NTJmZDcxZTI2OTAifQ"
+        },
+        {
+          "resource": "repo://packages/agent-client/src/contract.test.ts#L8-L47",
+          "version": "repo-lines-v1:sha256:acadf8889dfd81e5566970c3d81fd0894daf9d2b1f2c1e0b209fda44de91cd53:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0ZDFlY2UzMjE5MGQ0NDg3MzU5NTY4YTAyOTVlNjQzZTViYmM5NTNiNzI4ZjhjNTM0ZTUzZTk1MWZjMDk5ZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkOWUxMjU0NjQyNTU3NmQzZGVhZThjOWI5ZGJmMTI4ZDVkNmRkYWY1ZDdmZTg1NzkzNDkyN2RlZmZhM2I5ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjMWJiZDI5YzZhZDQ0ZTBhMjgyMWJkYzllMWRiYzVjZDRlZDhkY2YyMjZmNWZmMDkzOGQzZWRlYTgzODAwM2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2M2M4OThkOTAyN2VjODRlMmQ3OGQ5YTdmZThmNjJhYTlmZDcwMjc0Mjc0MmI0ZTA4NmViM2UwNjFiZTNlOGMifQ"
+        },
+        {
+          "resource": "repo://packages/agent-client/src/repository.ts#L1-L76",
+          "version": "repo-lines-v1:sha256:da1f47356420e5ffcb140f81b824155b299acb07120c4a9ba7c0b6ef40facfa3:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyZmE3Yzc1ZTQ4MzBjOGUzMjFlMjI0NmUyNDBiOThjZWZmNWI5ZWI4ZDM4MGE1OTkzMTk1ZjcxNGM2ZTM0YzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://packages/agent-client/src/types.ts#L1-L42",
+          "version": "repo-lines-v1:sha256:9c16288e868c53c8d76f6bed2ec58993fc9b33cba07eed0d950d697170e433fe:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmODY2NGVmZGMzODJjYjQwZTRmN2NkNzExMjk1MDI4ZDg0NmE1OGViMWUwNTFlYzYxN2JkNjcyODhkZTQxNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwNjQzMjVhZWZjNWZlNWJhYmU4Njk3YTY5YTBiNGZhMjBiZjcyMzhkNzQ0Y2E0MmZhMmZiYjA0NDNlNGQ3NDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmZTc5MGE4ODQ5ODdhMmU4Mzc4NTNlYWFjNzBkNTZlNmUyNzE3MjY0YTdhMzdhNmM2MzExNzIxY2QwMmJhN2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_752202542a674e369b8f1f4183a0e2bd",
+      "statement": "The ACP start use case reserves the run before launch, cleans it up on launch failure, aborts the commander if session attachment fails, and bypasses the launcher when a start gate closes; prompt submission rejects blank or inactive runs and reports asynchronous dispatch failure as a run error event.",
+      "evidence": [
+        {
+          "resource": "repo://crates/acp-agent-core/src/application/send_prompt.rs#L21-L55",
+          "version": "repo-lines-v1:sha256:362498ed12b54a52f3c28534ba316cd457ffeb114e50e57febe5880cb6f8c9a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5YjU0NmU0NzBmMDhkNDg1MDYwYWM3Mjk0YjQ2ZjJjNWUwY2YyZDJiMzJmMmQ1MWY3MDYwMWM4OTNhNDIzNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM1ZDY3Nzc2NjYxYjhhYWRhMDM3MTdhYTA4ZTZhZGE3ODMxOTZjZjc1MmEwNDZiMWFkMzVkMDU3ZTZkY2Q1MmUifQ"
+        },
+        {
+          "resource": "repo://crates/acp-agent-core/src/application/start_agent_run.rs#L50-L122",
+          "version": "repo-lines-v1:sha256:f9d1ce6c9927bbd1915cad877e2e79adbb569219b4f16204bae9b768cbf13ccc:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxMGRmMjZiODQ5MGEzNjk3NzA4MGNhNjBlYThmYzhmNWE5MmZmNTY3MzE3NjNmMjU3NGFmZWI1YzQxYmNmYTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyOWNiMmZlN2RiYzA3OGFhMWQyZjZjMjYwNWJjNzgwMzg3YWI3YTE4NzkwNTE3ODBhZTc3ZDIzZGQ1ZDZlZjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiMjBlNzhiOGRlMmI1ZDBlYzRlNDgwN2I0ZTNhODFmYzIyYjczMTQ4Mzg2ZWVmNzM1ZjZjYzFlMTIyYjRkZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b41834c4f8554d0380ba31504f873e8a",
+      "statement": "Hushline adapts the shared Tauri ACP client by re-exporting run controls while retaining its document/chat persistence commands, and its stream hook owns one subscription at a time and filters envelopes after its target run ID is set.",
+      "evidence": [
+        {
+          "resource": "repo://apps/hushline/src/shared/api/agent.ts#L1-L42",
+          "version": "repo-lines-v1:sha256:1dd13ed0df6a45fd5bac1a6dabb9f205570a74da85a60261e99a356b1b46d6b2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1MDdkNjUwYmZlYzA1ZWY4MWE0OTg5YzM3MWMwNGRiZjc3ZjUxNzk2NjNlNDQ1ZmExZTdiOWNjNTkwNDI4YmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://apps/hushline/src/shared/lib/use-run-event-stream.ts#L14-L47",
+          "version": "repo-lines-v1:sha256:d907e84384be7b75226f5984fa5d0cc1de5eb6e5ff21be27a11e45b836583284:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2YjJmMGY1MWU5Y2IyOWUwM2JhODY0OWJiZmU0M2EwMmFmM2JjNWZiMjFkMmQwYjgzZDgzMWIwNzM3MmYwMjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlZWNhOWFmY2U1ZjIwMzVkOTdjYjgwNGEwNjI4MmE0YTEyMjM5ZWM1YTI0YWJiNmFlZmVlNzAzZTQ4YjhjODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1904026834554bfcb27e9e895657cc25",
+      "statement": "`@yoophi/workbench-client` is a separate HTTP/WebSocket Workbench seam: its connection obtains short-lived desktop credentials, handshakes protocol support, refreshes at 80 percent of credential lifetime, reconnects with bounded jittered backoff, and notifies epoch changes.",
+      "evidence": [
+        {
+          "resource": "repo://packages/workbench-client/src/connection.test.ts#L50-L124",
+          "version": "repo-lines-v1:sha256:d8e7aa72339ad720c50d1f4349d0eb0c534b5789a3868444051bbf7243838d5d:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3ZWI4ZGQzYjM0MGI4NmFkMmQ3YjQwMDdkYWEyZTkyZGI2OWM4ZmQ3ZjY2MTA5ZTE4ZGZhMzYzNWEwMGY5NDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzMGZkMTRhMGJiMzkzMjZhYTljYmI3NDlhY2JjNmRlZTc1NDQwNDBiZWJjN2I4NjE3MDEzMjVlOWI3ZjQxZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExNmFkYjA3YTY2MDUxNzQ3YzMwYjYxYmViYzk0ZGYxZTBmMDQ1OTQxZTdhZGFhYTVlMTViNDJjNjQyODk1NWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4OTUyOTI3Mzc3YjQ4MmM5MTJkMTQ4YmQxYTI0MTIwY2E1NGUyMzJkOGFlZGY5NmU0ZDg3OGVlYThiODI1ODYifQ"
+        },
+        {
+          "resource": "repo://packages/workbench-client/src/connection.ts#L1-L16",
+          "version": "repo-lines-v1:sha256:4b0f32c58e3b6f01c6611a4daef87c9427f5b036ef428207da670c583290f65a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0MTI3OGIwNmFjNWNlNTVmNTQzZGRkZmQwNjkyOTZhNTc1ZmNkMTJlZDViMjdlMGJjMDZlZGQ1MGZkOGZmNjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1ZTAyZWU0MjMzMTExMWU4ZDJlN2QxMDc4N2VkNWRiNDQ4MDVmOTgzM2U0OGViYjNhZjcxMWI3ZDY5NDM5NWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1Y2JkN2FiZjk3MTkwZDY3MGJmZDFiMWFjM2E2NzNhYzZjNzE0YTU3MTk0OGY5NWYxMDZmOWZmNGE2NDYyZGQifQ"
+        },
+        {
+          "resource": "repo://packages/workbench-client/src/connection.ts#L45-L183",
+          "version": "repo-lines-v1:sha256:847e8ffd5ee23dbc4472f4f7d87eeec3ed80c945115237604be5eb3b190e5c5a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0MmJhNmJjNDgwMGJjZjQ3YjUxOTg5MzRhNWZmMjJmNzRkYmI1ZDA1MzY0MjdjMmQ0YzNjZThiNDNmZDM1YmJkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3ODhiM2Y4NzQ5MjJjNjkxNzVkNzc4NWQ3ZDg3MjA4NDg4MzdmYjVmNGNlZTFmOTRjMDY1YmQzZTA3NTBjZGU4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2ZTM3ODBjNzc3MWM1MGNlNWE2YTE1YjQzZTFjY2RlOWM4ODk0MDBlMzBiNTFiMDQ3MDI4YjlhYTczMDJjYjg1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyZWU3OGY4MTNkZDVmODMwZDVjZDQ1YjMxOWIzMjUwYzYwMDRjODEzMTIxNzZiZDM2OTJiNDA4ZTc5YjMzZmZkIn0"
+        },
+        {
+          "resource": "repo://packages/workbench-client/src/index.ts#L1-L79",
+          "version": "repo-lines-v1:sha256:4470fcebff2233abafd7f7f6478ab3bba61989e1e560b7c03c6a2cd9e674e9e0:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliYTljMjIzNzdlOGUxZTM4MjNhODkzNThlZjE1MGU5MzVjYzBmMDcwNzY1YTk5OWRmOTZmNTg1Njk3MTZhMTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmI5NTgyNWQxNDk2NDM2MWNkZDNhZWY2MGRmNjBlZGJhYWYzMzk4OGY2OGQ1YzY3MzQ2YjZkMGJmMTlhNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_23fe4589b9b54633b1bd6a9c48138e9e",
+      "statement": "The Workbench event client bases a stream cursor on the minimum fully delivered listener position and uses listener-specific snapshot reset for recovery, while Agentic Workbench selects the network transport only after connection and delivery declaration succeed; compat fallback is restricted to embedded mode.",
+      "evidence": [
+        {
+          "resource": "repo://apps/agentic-workbench/src/app/bootstrap-transport.ts#L1-L6",
+          "version": "repo-lines-v1:sha256:e15040abd3fd2cd39421afc3cce39aba788018d533c6598b00a19b6ff35bfcaf:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzI1ZWM1YWQ3NzljMGZkZTBkYWQ0ZDNjNzdhNmVkM2I4ZTcyMTE3MzFjZmNlMTQ5Nzg3MDQ4MDM2M2YzYjQxNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGMyNzQxZmM0MGI4YTA4MzdkMzU1ODJlOTk0ZGU3NGIyOWNlZTM1OGZiMTM5OGRjYzgzODY0NTE5NWJjNmJkNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODM5YzEwMTljYmRjOGZhYzIxYjI0ODc1YzkzNzkwMWNmYWRiYmMzMzgxOWM5NzZhM2UwNmRmMTZlMTFlYmMwNCJ9"
+        },
+        {
+          "resource": "repo://apps/agentic-workbench/src/app/bootstrap-transport.ts#L80-L138",
+          "version": "repo-lines-v1:sha256:cc544a77041ddca110017a27f70df9a697a0ef7c49721080118dc187087b280c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZTk4NjU2OGNkMDM4NGYyZDhjMDQzMDM0M2Q3YzU3Njg5ZGM5NzNhNTE0ZmQ1NzU0ZTNiMDNmMGZhOGYzMTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5YzY3MGQyY2Y2MDAzNTM5YzYyMGU2YTQwZGYwODNkYTlkOTk0MzdiMTAwNTVhNDg5NGVjN2ZkMTYyYzUxYTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3YzhlNzllMTEwZDYzYjQyZmEzZDE1MzM1MzNlNGNiZWU1ZjQ4YWEwNDBkZTk0NjQ3YmIzOGU2MDUwMDFjZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmYzU1M2JiOGU4OTkzMmRkY2I4ZDAzNzA1OGQ2MjNlM2FhYmM5NDlhZmMzNjcyMWQ2Yzg0ZmEwOTllOWMzNmMifQ"
+        },
+        {
+          "resource": "repo://packages/workbench-client/src/event-client.ts#L1-L18",
+          "version": "repo-lines-v1:sha256:6114af9414fe9881fdcae717d4f29969c9f128a7579946e0ba0eb6f7edd653a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiYzQ0MzdkZTQyNGQ0N2Y4NmNiYWRjYmNlYzAxZjJlM2Q5NDJlYzAxNjAzNzA4NGM4ZWEzNzRjNjg4YTNiNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4NmViNTNkMzc4ZGE5NjY0ZDUzZTQ3MGIyNjg3NzJlNWQ3NmE3Mjk4OWJiODQ4NTUwZDQzZWNjMDNlMTdkNjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4ZjQ2MzI5YzZmMDJjYTEwYmU1ZGVjNGNjYmE0ODNjN2NlNTM1YjQ0MWNlZjViOTNmMDc4ODBlNWI2YWJkYzUifQ"
+        },
+        {
+          "resource": "repo://packages/workbench-client/src/event-client.ts#L195-L217",
+          "version": "repo-lines-v1:sha256:2d9d89a071276d60a76198b6190aba118f632de37a08e52b62b98e104278c588:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyNGZmMGRmODMyMTkwZDdlYjY4NDgyZjdiNjhkMDA0MjM4MmU3N2JhMTQxYTRlMTg0NzIxODUyZTIzODI0NDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiZDgxOWU3MWMwYzkxYmFjYzAxNTZlZGVhZDU5NjAyOTg1MjIyNjgxMThlNTRmYzg0NTc5MWJlZTkyYTBlOGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4MDQ5NTU3NzgyYzIxOTFkNjFkMmM5M2M0YjRiOWEyMjljM2I0NjQ0OTYyNDZlOGYzMWUyNjg4NDg1MGYzZWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d4812d989afd4574b5e75df7c9bef4df",
+      "statement": "`@yoophi/workbench-agent-client` is a separate higher-level package built on `@yoophi/workbench-client`, but no current `apps/` TypeScript source imports it.",
+      "evidence": [
+        {
+          "resource": "repo://packages/workbench-agent-client/package.json#L1-L23",
+          "version": "repo-lines-v1:sha256:84576c8b4498db4ada6e84cab1d875fe2d91d4940a81680193773d332c444cda:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://packages/workbench-agent-client/src/client.ts#L1-L12",
+          "version": "repo-lines-v1:sha256:4c30f8cb589cfeafdf63aff1a720823deb86ed96a988110370cd8e1d58cf4cc7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4MjAwOTY0YTk3ODYzNTUyMmIyYWIwOTBjNjUwNjVkOGVmOGU4NWM0NzMwYmIyZWIwNDYwZDM0YzY3N2RkYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4MjAwOTY0YTk3ODYzNTUyMmIyYWIwOTBjNjUwNjVkOGVmOGU4NWM0NzMwYmIyZWIwNDYwZDM0YzY3N2RkYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4MmEwMGY2MjVkNGRmYTAwNjU3ZmU4ZmUxYTZlYmZiNDRkOWFkNmQ5YWJiODEwYjdhNGVhYzgxMGYzODU5YzkifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T15:21:58.637Z"
+  }
+}

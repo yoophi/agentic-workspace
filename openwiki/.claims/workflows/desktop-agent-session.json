@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:11e15d2bfbcb88402a69451ba71f100e086a8208fcf69283feb915f5225c721b",
+  "claims": [
+    {
+      "id": "claim_3122815fd5154162b6c58fb1a9fb6463",
+      "statement": "The desktop application routes project worktree and standalone session URLs to a worktree session page; that page hosts a worktree-scoped agent area beside workspace panels, and the agent area bootstraps or recovers orchestration for `worktree.path`.",
+      "evidence": [
+        {
+          "resource": "repo://apps/agentic-workbench/src/app/App.tsx#L180-L222",
+          "version": "repo-lines-v1:sha256:8277204a2a906a602121e00d407e5efee8b9f993cf3ee8345437c287c0dbead5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3OTJmODQ3YmIyMWNiMjkyZGQwOWY3ZmE2ZTdjYWM0YThjMTRkOTdkMzg5NjMzYjNkMTUyMGVhMTRiNWIxZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlMDA2Mzk5NzZmYTc2MzFhNWRiZDI3ZTNlNGNjMjI3YmI0YzM3MWM3NTVlNjVlNzlkNDlkZDMwMGVkOGY0M2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmOGE2Zjc0ODc3MjU4MTcxMDE1YzRmZDdiYWFhZTI5MTY1YjgwNmQxY2JhNzZjOWQxYmY4MmI5M2M5ZDdjY2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlMDlkZWZhNTdiNGUzZGM1MGZiZjkyZGQyNzBjM2RkZGQyYzhmOTY3Y2Y0YWUyMGYyYzBjMzBlMWZiNzZjODQifQ"
+        },
+        {
+          "resource": "repo://apps/agentic-workbench/src/features/agent-run/ui/worktree-agent-run-area.tsx#L91-L160",
+          "version": "repo-lines-v1:sha256:b17c736c2a1547200555ad0bff8bad287301c3928cf7f2af7fd205ed727d9bd4:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmMzE2MDZmZWYxNjk1ZGRhMDIxMGFkZjcwYmQxZjhiYjJlMDg5YjVkZDQyNzViM2M5YzM5NWNkNTVkMTBjYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0NGEzZDVhNWRhMzU5ZDFlMDg2OWY2ZmQ2OGVkNTkzYjMwZDg5MDJiNjBmYWVlNmFmNmVhYTU1MDVlODhlNTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxNjk2NmRhMjQyYjFjOTAxMTIxOWNkYmZlMGUyZjM5MjI5NDE4ZGQyZTQ4ZTkxNzU2ZjA3NjMyYjRmYmRmYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExMjAzMjI4NzZiOGU2OTg0OTVhMzJlZTc5M2Y0Y2RhMmFmNDkwZjQ2NTJiMjQ2MTc1ZjZjZDA2NjI4NTIxNWIifQ"
+        },
+        {
+          "resource": "repo://apps/agentic-workbench/src/pages/project-worktree-session/ui/project-worktree-session-page.tsx#L34-L103",
+          "version": "repo-lines-v1:sha256:8097b87bba122b499e4b9ed06f364f6aeb57511afd984016d6f750b18841ee46:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0MGNhZDhjNjRjNGIwZDBiYTA0NzY4ZmY5ZDllYjkwZDQxMjllMDE5N2M2ZjI5MTY1ODAwNTdiNzRjYzgxZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0ODkzZjgyNmNlNjVjNWQyYzZhZDg1ZjEzMjlkYjNhN2Q4YWM3Y2QwZjIyYWRlNjY0YmMwM2ZhOGFkOTBhYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjOTczZDU4OTdjZDYwMWQ1NTA0OTczZTg1YzQwNzljZGZmNTRhMzA2Y2Y1ZjM0ZTA5MjQ5M2I0MzRhZTljM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmM2M5OTRhNWJjYzMyZjRhZmZlZGFjZWIyZmU3MTJkODM2ODE1MGZjOWZmZTA0ZDQ5NDNhMGJiNTM3M2E5YjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_34e5d2c1e14346e6a79f7ef8403fbaab",
+      "statement": "A desktop agent panel generates a run ID and starts a server run with its working directory, resolved agent command/environment, permission and model options, and optional `resumeSessionId` under `resumeIfAvailable`; its repository API calls the Tauri start command rather than spawning ACP directly.",
+      "evidence": [
+        {
+          "resource": "repo://apps/agentic-workbench/src/entities/agent-run/api/agent-run-repository.ts#L35-L43",
+          "version": "repo-lines-v1:sha256:08eed3bf22d318cf6f025aa441455127ef5b874d592544f99b5c90be30eecf84:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDM4YTkzNTNjMjI4NGY0ODcxZDFkNjkyNDhhMDY5ZjZmZTM0ZjkwM2EyM2Y4OWM1ZDYxZmY1MmFmMzM0MGY5MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWM3OGQ1YThhYzU5YTlkMzU2NTI0NzhjYjk1MGQxMWRmMWRiMTE2NzI2ZTdmNWE1OWZiNjg4YjhkN2I1NWVmZSJ9"
+        },
+        {
+          "resource": "repo://apps/agentic-workbench/src/features/agent-run/ui/agent-run-panel.tsx#L1222-L1332",
+          "version": "repo-lines-v1:sha256:45fcb71f202df2f12da2f8133ec1e0497a854c672091741caa9a7d80a0464a9a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTExLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4NTIzMTQ0NDdjYzM4ZjZmYWIxNTY2ODFmOGQ4Njk5ZmI4OGY4NTIwYmY3ZDIwODI5NWQzZjgxMzliNDk2ZjU4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkOGI5MDcwNzk5MTFkYTRlNjBiMTVkNDE1Yjk1NjU0ZmIwYjdlODM4NGUwZmVhYmE3MzI5MjdiYTAzZjYxODk0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjMmU4YjQwYjE0ZjU0M2NkNTExMjgxNTY3NzdmMDllZjU2ZjU2ZDEzMGYzOThjY2ZhZDUyZjI3OWEyZWUzZDU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlZDQyYjU2YTEyZGYzOGU4NGFjOTQwMzIzMzQ3N2VmMjRiY2U0YTE2MzI4MDFmYjA1OWNmZmEzN2Y1ZjkzMjU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_1fd0429735a54a81a600ff045eb316c1",
+      "statement": "`aw --acp` delegates to the TUI, which reads a server descriptor and uses the shared SessionClient contract; the chat can start fresh or saved provider sessions and polls replay while submitting prompts and permission responses.",
+      "evidence": [
+        {
+          "resource": "repo://apps/aw-cli/src/main.rs#L35-L43",
+          "version": "repo-lines-v1:sha256:4fb44f5ea3dd05ca09f63b225061ef86d6ae7c913b3a18db77575ececc6a8b9f:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjU1ODE2MTg1MDYwNmU3N2ZiZWI1MzVhMjZmMDViY2JkMWQ5NGFkN2IyNjVkOGM4NmFmM2M4YzAxZjYxNjkzYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjg4MDYzNzAxNTNiNDQ0YWRkYjNlYWEyMzU5ZjYzNDRlNmYzZTBmNzhlYjVkYzQ3YjlhMTFkNmYwNzcyNWRhYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjA3Zjc0MjNiZDI2ZGQ2MmE4NjE5NjJkNzRhOGJlNzcxY2M2YTJhOWM1OThlYzBjYjMzZTlkYjFiNjU1ODZmNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODQ3Mjc5NWM4YTQ3Mjk4MjRmYTJhYzhmZDVmYjJjZDI3MzI5MWY3ZTFjZmI2NmEyYjFjZWYyMTlhN2Y0MGIzMiJ9"
+        },
+        {
+          "resource": "repo://apps/aw-tui/src/chat.rs#L127-L201",
+          "version": "repo-lines-v1:sha256:cda9cb6c4244aaa0b7e3093350f3099980c6da9632b91c94687236f9bc06d30a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkN2Q2NGI4OWQ2NWJmMmEwMTQxMGMwYWE1MzcyOTE2ZDc3NmY3OTViODBlOWJlOWNkYzVlNmYxYjRlZDAwNGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyZDYwYmYxNmYzNTM0NTBmNThlMjgyNzQzZjAzZTRkNjU5OGVkYTVmOTYyYjgyZDg0NjY1MTI5MDY1MDk2NDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjZjdhMjA3YWQ0NjlmNjM0Nzc1NTA5YmRhMmM5NDQ2NGYyNWRiMzBhMTAzOGU3ZTZkOTA1MjQzZmM4NTgzODAifQ"
+        },
+        {
+          "resource": "repo://apps/aw-tui/src/chat.rs#L251-L279",
+          "version": "repo-lines-v1:sha256:60babef9d67a2c4ead6dc1b0b5e6872c4ef91042812033e23bdcc21bff8d5062:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5ZGYzNDM0NzI5M2FmMTIyMDYxMDE5YjFmMmU4MDI1NGE5MjdlODhkMDcyMDBmNTBhMWJmYjBhMDk2MzJlZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmMmZlMmNmMTBjMWFiYTVlZjgyNTBmMDM1NmRiZTk5NGNhY2E0NGNiMmI5NzUxMjJmYjM3MDAzOWUxMDg4ZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkZDZhZjUxODcxODg0MzMyMGRiODY4ZmIxZGYxNjU1YTQ5YzlhZjQzNjQ3YWQ3Yjg1NWViZGU4ODBlMjM0YWQifQ"
+        },
+        {
+          "resource": "repo://apps/aw-tui/src/chat.rs#L549-L624",
+          "version": "repo-lines-v1:sha256:1cd178c567500d4177778dbb5e9611a9bf2a1d7c9575b39a162a543b2c55e838:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4ODE2NjdiOWMxMjdkNzFlZDMyOWVhZDhjMDQwYjlkYjVjMjYxZTgxMWJkMTMxNmFkNzNiNzk5Mjk3NGEzNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyYzY0NzEwOWI4ODA3OGFjNjMzYWEwOWNjMDA1MDhlZWNiMDkyYjc4Njk4MDIzYmIyNTEzOGI2ZTdkMDM2NjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3NzJlZDk5Yjg3NDlhZDgyNWVmYTQ2NDNlMDdjZTQyNGI4YTc2NWZiNmY0NWVjYzhmZWI2Zjk1MTMxN2FhZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4NGE2ZTlkMTgzNzY2ZWQ1MmUyYzE3NTUwYzNkMzc1ZWNmZGExMjgwODJiOGFiNzU4MGZjYzQ3OTI5YmYyZjIifQ"
+        },
+        {
+          "resource": "repo://apps/aw-tui/src/launch.rs#L22-L91",
+          "version": "repo-lines-v1:sha256:c8dad538a0ecb2d3f80bebc1e36f3f8a3bb554db0a76fa7d6b516c4b0e90c06a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzMzNiZjZiMTY4MzE2MThhZTNhYmExMzg0NmVhMWJjMzI3NzgyODI2ZGUxN2MzZTlkOGM4OGFhYzlmZDYxYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5NTExYWIzODg5NjhkMmU5MWE5YzdhNjExNGEwYzliMjg1MDE2OGJlMTM3MzJjNzA5NDBjZDdjNjc0NzBiNTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4NTc5ZWFjNjM0OTE5ODM2OGI0MGNhM2Y1NzVmYzY5Y2VhMmY5Y2VmNjI0ZTdlNDk3Y2RmNTIxNjU0YTkxMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExZTE0NjVkOTNmNTUyNzI1ZGQ0NTVkYmJhZWU0MjNjMGE4ZmY0ZjdjZjFiMzY2ZjZjYjc3NjcyMDE1MTc5NDkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_80bb12787c3647dcad542e0428a4e04e",
+      "statement": "For a Git linked checkout, direct TUI launch uses the primary Git worktree as the shared project root but preserves the current checkout as cwd, registers the project if needed under a lock, and obtains a bench for that cwd; non-Git directories use themselves for both root and cwd.",
+      "evidence": [
+        {
+          "resource": "repo://apps/aw-tui/src/launch.rs#L210-L285",
+          "version": "repo-lines-v1:sha256:02334ecc1c2d90828e410422f232363ea585592e8b7e81e9bfa4655b64fb2203:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0NjJjNTc4MmRiNTM0Mzc2ODZmYzBkNmE2ODA4ZGYyYzQ1N2I1ZTEyMGE5ODA3Mzg1ZWIzMjhjYmU2NzdkNWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiZmIzYTFlNWU0MmQwNTdjYjVkZGIzOWJjOWFmNTQxYWIxOGU1ZTU1NzE2ZjhmODNiMzRmOTE1YjZmZTRkODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmZDdiYmQ4MzQ5NWVmZjFiM2U0ZjJiZjkwNGVjNTE2MWIwYzZhMmU5MTZmOTBmMGZkYjY1YWRkNzgzMjE4ZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmMWEyNTUxNDhkODdkYjE4YWZmNTdkMDZiZThmMWZmNThjNGJkZDFhMjRmNWEwNzIzZjc3MmYyY2YyYTRlZWYifQ"
+        },
+        {
+          "resource": "repo://apps/aw-tui/src/launch.rs#L90-L136",
+          "version": "repo-lines-v1:sha256:ccea70ac41065aea8354b935b8f8023827d2bb5e6f179707d7227c10ba610214:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyMTQ3M2RlMjViOGQ1OGRkYjlmMTI2YTQ4OTNkOWRjNjRjN2Q1MTM4NTY5NWYwY2VmNjc4OTUyZGVlOGViYWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmYjlmMmZiZmNlODlkOTZkMTIxMGNkNWUyNThlODg2OGRmYjNkYzNlMWYyZjY1NTliYzM2MTMyODZlM2ZmYWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjYThiN2NhODg1OWEzNDA4Zjg2YzAzZmU5NDdkYTdkYWNlMjMzYzY2ODdkZDg5Mjc2MDY0NjdmNTYwMTdjMDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjYjQ1OWUyNzRiZDdmOWJkYTg2OWZlN2Q0MGMyZWVhMTRkMDZmODQzODRmY2VhYWY4MmZiODhhNTA0OWJjMTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_114b602075ed430aba581a8034882599",
+      "statement": "Workbench run start/create handlers admit the target bench, reserve and claim a run ID under intent-first mutation, reject historical or cross-bench duplicate IDs, and invoke the engine with a bench-specific event sink; create-session selects idle launch while start selects prompt launch.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/application/handlers/run/mod.rs#L39-L185",
+          "version": "repo-lines-v1:sha256:5b89d284b2dbaedba3f45c3ead6eb7abffcf8861b51d796bd66751a379afb7ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlZmJlYmQ0NDgwMTUzYzQ5NzEzZTNhZGIzYTkyNjQ4Mjk5ZTM3OTZjNWVjYjU4OTdkMmIwMDE5NTkwY2M4NmUyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmN2QwYzU1MGE5ODBmNGViMWU0MTc1YTZkMTE5OGRmNjQ0NTU5NzU2NWVkNmY2YTgyYzVjZDg0NGNhYzU2OTQ4In0"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/infrastructure/run/acp_run_engine.rs#L130-L169",
+          "version": "repo-lines-v1:sha256:ee7d140326a1c9013ebf2e24276aee6db05875b1267c80114af4170046c06f52:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjMjU2ZDBlYjY4NmE1NmQ2YjdiMzM1ZWUxOGRiNzY4MGQ2NzI0MDU1MzQ1YTI2NTIzZGQ5YWYwZmU5NzM5M2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1NDIwOWU2MjFlNjc3MWUzNTg5NGE0M2FlMmU3MGUxYzlmNTE1OWQwNWY3MTk4ZDNmOTMxNTFhZTE5YTgzNjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjOGI5YzBmMzIxMDAxNzIwMDJmNWRkYjNmOGM4OGZiZGQyYzE1NzJjNWI1NmFhOGUwYTBkZmY5ZjVmMWJmYjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_40d2a5117cd34656bbd5dc340c44fb19",
+      "statement": "Starting a run reserves it in the session registry before launching; launch failure emits an error and finishes it, attach failure aborts the commander and finishes it, and a completed commander also finishes the registry run.",
+      "evidence": [
+        {
+          "resource": "repo://crates/acp-agent-core/src/application/start_agent_run.rs#L43-L113",
+          "version": "repo-lines-v1:sha256:ea848271d0030f625434ce7410ad0cecf6267cfde44a40464c67cc0c4218d97c:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4ZDIyYjkwZmUyNWU2NjI2N2U1MDM3ZDk1YWM5N2JkYjI5ODUwYjVkNmYwZjdmODIxMDgwMzFlODNiNTlkNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzZDJiM2Q5YmJjYjA4MmU2MjI4ZTU4ZDhhYzVhM2MxOWZjMzg2MGNkZTE2ZjE5MTJjOTg0ZTljMmYxN2U0NjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0ZDU0ZDMxY2Q1NGYzNTM5Y2ZjZTQ3NjA1ZWI3ZjQ4NWY3MjZjMGZhNjEzZmZhNjk2ZjAwNjQ5OTU2ZjBmYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmMmIzOTI2OTkzZmNkNGEwODVjM2QzOThlOTk5MDI4MWEzMTNjYTE3MGM3NjhlMDBlOTBkZDljYjI3NmM4ZTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a9c77afa98c84ee2aab92d870c69f85b",
+      "statement": "The ACP runner spawns the configured agent in the normalized workspace, initializes ACP, injects requested MCP servers only when HTTP MCP capability is advertised, creates or resumes a session, applies permission/configuration, and records the ACP session.",
+      "evidence": [
+        {
+          "resource": "repo://crates/acp-agent-core/src/infrastructure/acp/runner.rs#L696-L725",
+          "version": "repo-lines-v1:sha256:c1624f39006400ed0ec168b24930e909c9124bd082a6786008dec45580b6668f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxODcwNWYzZWVlOWQwNWE1Zjg4ODk3YzdlNzBkNjAwY2VhMzQxMjU2NDcxMjNlMmZkNDYzNDY3OWFhYjY2OGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5Y2E4OTFiZmY3YWMxZjdjZWFhZTQwZWYwNTEwNjZiZTllZmU0N2I0ZTQyODFlODZjMzE5YmUyYzU1ZWJjZTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlOTZiNjUzMGNhMDc0ZGFmMzU0ZjgxYmYwMWYyMmJjNWQ2ZDMxZWEyODZjZTZkMzQ4YWQ2NTE4N2U0NWVlNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1NmYyYjUxMTE1ZDk5YTZhNDFkZTY3NTkyNjk2ZjNhYTVkYjRlMTQ5N2MyMTUwN2U3NmMxMmI3MWYxYzgyMjAifQ"
+        },
+        {
+          "resource": "repo://crates/acp-agent-core/src/infrastructure/acp/runner.rs#L94-L294",
+          "version": "repo-lines-v1:sha256:bc24e496405a9ef2979869db9f1b09153f1208d5036548a46461ec303cfe7390:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlNmIwNDQ5MTQ2OTcyMmU4MzYzYTk0ZTQwNDQ1MzhlMDEzYTJhMjE3ZTM2YjFlNTY4YmE2MGFjYjdiNGM4ZjJlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxMDU4NGZjMGE0OTZlNmQ3ZDhkM2YwY2EzMGMyOTA1Mzk4ODM2OGI3YmU0NGQ4YzNjMGEyZWIzN2E3MDNjZjc3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4Y2YwNDg2MjI2MjYxMDk1ZjA5ZWNiZjJjMDdlNGQyMGUyZWQ4N2IwZjcwNzM5YTkxNzVlOWMwYzBjZDczMmVhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzZTQzZTA1ODkwOGIxZDNiMDExYmQ0ZDBjNjFjY2U5NGIyZDEzYWMzYmU3MjNiYTNjZDg0ODVhNTMxNzg1M2EyIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_b5bb20dc169449878ed72f5d74471d9c",
+      "statement": "ACP normal prompt submission serializes turns with an in-flight mutex, emits user and lifecycle events, can replace a missing resumable session once when policy allows, while active-turn steer is explicitly unsupported and cancel-and-send cancels the active request then waits for the turn lock before replacement.",
+      "evidence": [
+        {
+          "resource": "repo://crates/acp-agent-core/src/infrastructure/acp/runner.rs#L527-L671",
+          "version": "repo-lines-v1:sha256:dcbe09ecc82e8c053938ecaa364b51cb65d50ff4b66a2518d547ceee0d220d6b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0ZDRmZDk4ZmQ4Yjg4YzMyOTUwMmYxNGNjODM1ZjU0YzUwNmQ4ZWUzNGFlNzI2Yzg0MGMyNDZlY2NkMWFjOWYxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwNTdlNDRkYjMwOWVjMzkxNTVlODFjOWZmZTU1ZGVhODZmNTQwYjlhYzYyZjBmY2E3NmVhZTY5N2I0YTljMzY3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4YjRmODdlNTI4M2ZjNGE4ZTFlZmNlOTg3Mzc5OWU2MzA3ZGIxZTBmNTYxNDFkMjBmZWIyM2JkYzhlMDFmZGVkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwNTA0YzhmNDg4ZWNlOGU2YzFkNGU1ZDQ3MTZjN2MyMmI3ZmYxZWU3YjViYTU4MzQyNzZmOGNiOWJkYjk3MTNhIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_e5d6c819fd6140b2b872cffff8282d6e",
+      "statement": "WorkbenchRunSink publishes each run event to a sequenced journal and delivers the same envelope to desktop, claims the run on first publication, and invokes a terminal hook on terminal events; replay is authorized for the owning bench or an appropriately bound orchestration workspace.",
+      "evidence": [
+        {
+          "resource": "repo://crates/workbench-core/src/application/handlers/orchestration/mod.rs#L398-L444",
+          "version": "repo-lines-v1:sha256:00be25b82d2c7b5d2cd1ac2949c292ceebafdef76a5a15ff0a7c1dfa0bededbb:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhMGE2NTVhNWUzYWU5OTMyYjA4OWVkNGMwOTE2NTc5YjE1ODkzOTZkZWVlZTMzNWZlZjMxYThmOTU5NzUyY2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2OWI3MjJkZjBlMzY4ODdkYTNhYWZkMmM2OTIyMDNmYWE1YjVhYzM1NzVhM2ZkZDE2MzM3N2ZhZTBhOWY2NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0NjlkZjNkMWViOTk0MzkyNzBmZTMzYjBlZDg2MWZkODE5MjcyNDdjNmRkNDE2MTdkMDcyM2FmYjYxZmUyMmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://crates/workbench-core/src/infrastructure/run/workbench_run_sink.rs#L43-L93",
+          "version": "repo-lines-v1:sha256:ff96cebc580b32ab81e09c0cf5ce9da8bad825c8f96d9f8c10480d17bcfe0f97:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyNTk0ZmRiOTVhMWFkOGY3NThmYjczZWJhODhhZWE1MDc4OTNjZGJkNmFiNTFlYWJhODYxNjRiYThhNmE3YTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5YmE3YzUzZWE4NGE1N2JiMDk3MzkyOWRjNmQ3Y2IyMWJhMzQzNDVmYjcxZWRiM2FkN2UzY2ViYzZlNjIxZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYzk4ZDZiMGRjNDkyYzUwMTZkZjEwODA1YTNhNTRlYjljMTg0YTVhNjEzN2U3ZjRiZWNmYTBjMjIwNTUwZDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_eb8577a5116f47e69d8332db4fb4cff3",
+      "statement": "Desktop runtime hydration buffers live events until replay is applied, handles duplicates and retention gaps, while the TUI rebuilds transcript/permission state on replay gaps; TUI shutdown cancels every opened live run and aggregates cleanup errors.",
+      "evidence": [
+        {
+          "resource": "repo://apps/agentic-workbench/src/features/agent-run/model/agent-run-controller.ts#L39-L136",
+          "version": "repo-lines-v1:sha256:c4a1b4cc5ee7087ae1253085427facef8d8c5cdb336afa1d17c573a1100117d9:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3NzAyZGZkMzAyZWMxMzFkZWFiOWUxZTkzZGE3NmNiMGE2ZmU2Mjk4MjQ4NDUxY2E0YTZhZDliNWM3MmIzZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkMjQyYzhhNWVlMzBmNTExM2Q0OGM2NWU3YTA1OGJkYzYxMGFlOWFmYTZiMmJkYTQ0MDk1ODMxNjFjMmUyNjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwYTRiYzJhYWNiYTNkOGFiN2I1MmVkMDI4MmI4ZjE2MTI0OWUxMTBjZjg0YWI2YWI3NGJhZTY4MGRlNTg0MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzNmM5ODY5NjQxMWZlMDhjNjYxNjFhMTJjOTAxY2JiMmY5YmVmOGM5NmY5NmRlNmU1NjU5MGU4MDUzYTdlNmUifQ"
+        },
+        {
+          "resource": "repo://apps/agentic-workbench/src/features/agent-run/ui/agent-run-runtime-host.tsx#L20-L94",
+          "version": "repo-lines-v1:sha256:baa46ca5cad20b742ff5124e5fe91cc68013c8ea2950879ac4df07d4c4578423:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExZWVjM2QwNDFmZTczYzJlMWE2YWIzODYxNmI2ZjBiNjJkMjQzN2NhNWZkMTA1ZDEyOTg5YWU3NTczMDdlOTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzY2Y4YmU1YjI4YzM1NDI2YWM4ZGUzZTE1Mjc4NTNiMTFhYTg1YzE0OTYxZWM2NDIxZTc1Yzg2N2NhOWU1YzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5ZTM5MTQ0OTljZmUxMTQ4YjE2YmRlNmM5ZTAwZWIxODk4NGVmOTg0OTcwMzNjMDkzNTI0Y2VjYzgzZmM0NzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhMTUzNzUxOWNmOTBiNDc4ZTNmZmZlMjc5ZDc0NjRhMzNlYmU4ODNhZjIwNjZiYzlkYmY5ZjhkNWViZTQ3MzQifQ"
+        },
+        {
+          "resource": "repo://apps/aw-tui/src/chat.rs#L329-L521",
+          "version": "repo-lines-v1:sha256:06a8a29d394bfe04c2d9f21f56533414fd96092efc76f2ab716a4b660bb30158:eyJzZWxlY3RlZExpbmVDb3VudCI6MTkzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0NjMzMTBlZjU2MTE5Y2UxNzc2MzhkNGEwZTEzNTIzZDhkY2IyNTM5ODg4OWEzMWUxMjlkZjM2ZTQ3Y2RiZTg3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4ZWY3Yzc0NTk3ZDBjZjA2N2RlMjVmOWE0ZGNhMDYyMGM2NGUzNTcxYjYyNDU5ODE3NzZlMjZiN2ZmOThlMTA5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0OTk4M2NhNmUzM2YxMjU2OGQyMmNiZjhlZDcyNjhhMjBhN2RmYzY1ZDM1NGFkNWQ2NTY4ZjQxNDMxYjI1ZDc0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxMDM4YTNlNmViMzM1NTViODM2OTgzZTEzZDg2ODBkYTk3MzhiZTIyNGI0MGNlNTJiNjQzNGUxNGZiNWZlNjFhIn0"
+        },
+        {
+          "resource": "repo://apps/aw-tui/src/lib.rs#L46-L103",
+          "version": "repo-lines-v1:sha256:77840862d991c7ef558dfbcc888ffcfc2d8e920d8a393a63e5e9f366af99924e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2Mjg1NzlmZjkxM2E0MTdhODk3MTI3YmIwOWJkZjQyZDM1MTJhNjIyMWY4NmQ2MmVkOTAwMWQwNWYwMGJmMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3NmY1ZGMyN2JhZWJkNjZiM2UyMjRkM2Q0MmZiY2FlYjU3MGMxMjlmMzUyZjcyMDBlMzYzZDE0ZmU2OTc1NzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc0NmZkODkxNTU4YWEwMDIwMDc2MjI0YWViNmMzMzM3ZWYxYzEwOGY1ZjA4M2NhZmEyMGE5NmJmMjUyMWMyYWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlM2E3ZGViOTNlMDAxM2Y3OTYxMGJhYzRmYzA3NzZmMTJiMWFlZDRhYzBjNGJiYTcwNzQ0YTk5MTVlYWQ1MDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cd72b3725b6b47b992a05036c6217f95",
+      "statement": "ACP commander cleanup waits for child exit or kills it after an idle reader failure, aborts reader/stderr tasks, emits completion, and its abort path kills and waits for the child; explicit cancellation emits a cancelled lifecycle event even when the run is already terminated.",
+      "evidence": [
+        {
+          "resource": "repo://crates/acp-agent-core/src/application/cancel_agent_run.rs#L9-L37",
+          "version": "repo-lines-v1:sha256:8db1dd5074b9726b1cc11c1079ab76c89891048ac4f3674b7422fffaeaf9b0c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxMjAyNGU5OWExZWJkMzBmZjNkZjMwOGJmMGYwYmQ3YWZjYmI1MDU4MTFlZWViYWVjYWFlZTNmOGFkM2I2ZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3YWM0OTA1ZTZkMGM4YTI1ZDUxYTk2OGNjYjVmZGUxZGY5ZjhkZDc4NTllY2ZkN2U1MWRlMjY2NTU5NGYxOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJmMGRiNmJjMDc5ZTc4ZjlhZTMxMGE5OTQwZjc1NjZlYTQyOWFhYTY4ZDgyZjkwMTRkM2UyOTE3MjA3MTZiZTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiNDY4YzYwZmY2NjRiZWUwOWU3NTVhZDdhYmZhZDU5YjgxYTA1ZDhmNDE5MWFiZTQwNmYwNTY1NzhhZDg4NzkifQ"
+        },
+        {
+          "resource": "repo://crates/acp-agent-core/src/infrastructure/acp/runner.rs#L450-L526",
+          "version": "repo-lines-v1:sha256:d596bf957f18c1440c098c75b8916b360ad54543b1e998aca8ce8bcfef1e16f8:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjMjJlOTFmMWFkOGVhYTQ1YmMwZDhiMTI5YmM0ZTNkOGZkOWRlOTY2ZDg0MGZjOTgwOGI1MGZjMDkxMzBmYzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViODEzNTQ2MTAzNGVkNjlhYzQyYjFiNzVlMDA1ZmI2NTAwYTZhZjZkMzA3NmYxM2E1YTc2M2RkYWY2NjM5M2YifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T15:21:58.637Z"
+  }
+}
