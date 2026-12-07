@@ -1,5 +1,5 @@
 // 호환 경로: 오늘의 Tauri command를 그대로 부르고, 이벤트도 오늘 방식 그대로 받는다(8단계에서 제거). 이벤트마다 받는
-// 방식이 다르다 — run은 창 삽입만, 교환·orchestration은 Tauri 이벤트 + 창 삽입, 제목은 Tauri 이벤트 + 제목 삽입,
+// 방식이 다르다 — run은 창 삽입만, 교환은 Tauri 이벤트 + 창 삽입, 제목은 Tauri 이벤트 + 제목 삽입,
 // worktree는 Tauri 이벤트만.
 import { invoke } from "@tauri-apps/api/core";
 import { listen as listenTauri } from "@tauri-apps/api/event";

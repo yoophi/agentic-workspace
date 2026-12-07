@@ -40,13 +40,6 @@ fn decoded<T: DeserializeOwned + serde::Serialize>(input: &Value) -> Value {
 /// (operation, compat 입력, 화면이 보낼 원본 — DTO 통째 전달일 때만)
 fn compat_input(command: &str, args: &Value, bench: &str) -> (OperationId, Value, Option<Value>) {
     let wd = || s(args, "workingDirectory");
-    let orchestration_request = |op| {
-        (
-            op,
-            json!({ "benchId": bench, "request": args["input"] }),
-            None,
-        )
-    };
     match command {
         "list_projects" => (
             OperationId::ProjectList,
@@ -276,89 +269,6 @@ fn compat_input(command: &str, args: &Value, bench: &str) -> (OperationId, Value
             None,
         ),
         "list_agent_exchanges" => (OperationId::ExchangeList, json!({ "benchId": bench }), None),
-        "bootstrap_orchestration_workspace" => {
-            let input: BootstrapOrchestrationInput = arg(args, "input");
-            (
-                OperationId::OrchestrationBootstrap,
-                json!({ "benchId": bench, "worktreePath": input.worktree_path, "resumeWorkspaceId": input.resume_workspace_id }),
-                None,
-            )
-        }
-        "get_orchestration_workspace" => (
-            OperationId::OrchestrationGet,
-            json!({ "benchId": bench }),
-            None,
-        ),
-        "list_recoverable_orchestration_workspaces" => {
-            let input: ListRecoverableOrchestrationInput = arg(args, "input");
-            (
-                OperationId::OrchestrationListRecoverable,
-                json!({ "benchId": bench, "worktreePath": input.worktree_path }),
-                None,
-            )
-        }
-        "delegate_orchestration_goal" => {
-            orchestration_request(OperationId::OrchestrationDelegateGoal)
-        }
-        "adopt_manual_orchestration_child" => {
-            let input: AdoptManualChildInput = arg(args, "input");
-            (
-                OperationId::OrchestrationAdoptManualChild,
-                json!({ "benchId": bench, "panelId": input.panel_id, "title": input.title }),
-                None,
-            )
-        }
-        "list_orchestration_tasks" => {
-            let input: ListOrchestrationTasksInput = arg(args, "input");
-            (
-                OperationId::OrchestrationListTasks,
-                json!({ "benchId": bench, "generationId": input.generation_id }),
-                None,
-            )
-        }
-        "collect_orchestration_reports" => (
-            OperationId::OrchestrationCollectReports,
-            json!({ "benchId": bench }),
-            None,
-        ),
-        "send_orchestration_child_command" => (
-            OperationId::OrchestrationSendChildCommand,
-            json!({ "benchId": bench, "input": args["input"] }),
-            None,
-        ),
-        "respond_orchestration_input" => {
-            orchestration_request(OperationId::OrchestrationRespondInput)
-        }
-        "replay_orchestration_runtime_events" => {
-            let input: ReplayRuntimeEventsInput = arg(args, "input");
-            (
-                OperationId::RunReplay,
-                json!({ "benchId": bench, "runId": input.run_id, "afterSequence": input.after_sequence }),
-                None,
-            )
-        }
-        "dispatch_orchestration_prompt" => {
-            orchestration_request(OperationId::OrchestrationDispatchPrompt)
-        }
-        "recover_orchestration_workspace" => (
-            OperationId::OrchestrationRecover,
-            json!({ "benchId": bench }),
-            None,
-        ),
-        "bind_main_coordinator_run" => {
-            orchestration_request(OperationId::OrchestrationBindCoordinator)
-        }
-        "set_orchestration_presentation" => {
-            orchestration_request(OperationId::OrchestrationSetPresentation)
-        }
-        "cancel_orchestration_task" => orchestration_request(OperationId::OrchestrationCancelTask),
-        "retry_orchestration_task" => orchestration_request(OperationId::OrchestrationRetryTask),
-        "reassign_orchestration_task" => {
-            orchestration_request(OperationId::OrchestrationReassignTask)
-        }
-        "handoff_orchestration_coordinator" => {
-            orchestration_request(OperationId::OrchestrationHandoffCoordinator)
-        }
         other => panic!("golden case for an unknown command: {other}"),
     }
 }
@@ -430,6 +340,6 @@ fn compat_parity_golden_matches_the_compat_input_builders() {
             panic!("compat parity golden is stale: rerun with UPDATE_GOLDEN=1 and review the diff");
         }
     }
-    // 서버 소유 command 전부를 덮는다(인벤토리 `reviews/command-inventory.md`의 S 표, 044 Codex r7에서 교환 전달 포기 추가).
-    assert_eq!(commands.len(), 62, "commands covered: {commands:?}");
+    // 현재 AW가 서버에 전달하는 호환 command를 모두 덮는다.
+    assert_eq!(commands.len(), 44, "commands covered: {commands:?}");
 }

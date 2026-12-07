@@ -13,13 +13,12 @@ export interface HttpTransportOptions {
   client: WorkbenchClient;
   /** `open`이면 없을 때 연다. 아니면 있을 때만(없으면 null). */
   ensureWindowBench: (open: boolean, hint?: string | null) => Promise<string | null>;
-  windowLabel: string;
-  /** 네트워크 경로 이벤트. 호출 결과에서 알게 된 작업대·run·orchestration 묶임을 알린다. */
+  /** 네트워크 경로 이벤트. 호출 결과에서 알게 된 작업대·run을 알린다. */
   events?: NetworkEvents;
 }
 
 export function createHttpTransport(options: HttpTransportOptions): Transport {
-  const { client, windowLabel, events } = options;
+  const { client, events } = options;
 
   async function ensureWindowBench(open: boolean, hint?: string | null) {
     const benchId = await options.ensureWindowBench(open, hint);
@@ -32,10 +31,6 @@ export function createHttpTransport(options: HttpTransportOptions): Transport {
   function observe(args: Record<string, unknown>, output: unknown) {
     if (!events) {
       return;
-    }
-    const streamId = (output as { eventStreamId?: unknown } | null)?.eventStreamId;
-    if (typeof streamId === "string") {
-      events.noteOrchestrationStream(streamId);
     }
     const runIds = collectRunIds(args);
     collectRunIds(output, runIds);
@@ -83,7 +78,7 @@ export function createHttpTransport(options: HttpTransportOptions): Transport {
       case "ok":
         invokeOptions.onReply?.({ replayed: outcome.replayed === true });
         observe(args, outcome.output);
-        return spec.output ? spec.output(outcome.output, { windowLabel, args }) : outcome.output;
+        return outcome.output;
       case "fault":
         if (spec.onFault) {
           return spec.onFault(args);

@@ -1,19 +1,15 @@
 // 네트워크 경로의 이벤트(043 T034, research R7·R8). 화면은 오늘과 같은 이벤트 이름·payload로 `listen`하고, 이 계층이 창이
-// 알게 된 작업대·run·orchestration 묶임·worktree를 Workbench 스트림 구독으로 바꾼다(호환 경로의 창 삽입 대신 — 창은
+// 알게 된 작업대·run·worktree를 Workbench 스트림 구독으로 바꾼다(호환 경로의 창 삽입 대신 — 창은
 // `declare_network_delivery`로 삽입을 끈다). payload는 core의 데스크톱 전달과 같은 모양이다:
-// run `{runId, event, sequence, epoch, streamId, eventId}`, 교환·orchestration `{...body, sequence, epoch, streamId, eventId}`,
+// run `{runId, event, sequence, epoch, streamId, eventId}`, 교환 `{...body, sequence, epoch, streamId, eventId}`,
 // 제목 `{title}`, worktree `{...body, workingDirectory}`.
-// 재동기 스냅샷: run `run.replay`(순번 기준), 교환 `exchange.list`(모두 넘김 — 화면 원장이 requestId로 맞춤), orchestration
-// `orchestration.get`(revision 기준, 재설정은 revision 알림으로 — 화면이 다시 읽는다).
+// run 재동기는 `run.replay` 순번을 사용한다. 교환 재동기는 `exchange.list`를 화면 원장과 requestId로 맞춘다.
 import type { EventClient, EventEnvelope, SnapshotSource, WorkbenchClient } from "@yoophi/workbench-client";
 import { WORKTREE_CHANGED_EVENT } from "@yoophi/workspace-auto-refresh";
 
 export const RUN_EVENT = "agent-run-event";
 export const EXCHANGE_REQUESTED_EVENT = "agent-exchange-requested";
 export const EXCHANGE_STATUS_EVENT = "agent-exchange-status";
-export const ORCHESTRATION_WORKSPACE_UPDATED_EVENT = "orchestration-workspace-updated";
-export const ORCHESTRATION_COMMAND_UPDATED_EVENT = "orchestration-command-updated";
-export const ORCHESTRATION_NOTIFICATION_UPDATED_EVENT = "orchestration-coordinator-notification-updated";
 export const TITLE_EVENT = "workspace://mcp-window-title";
 export { WORKTREE_CHANGED_EVENT };
 
@@ -46,17 +42,6 @@ function runPayload(runId: string, event: EventEnvelope) {
   };
 }
 
-/** orchestration 사유 → 상세 이벤트(AW `tauri_desktop_bridge::orchestration_detail_event`와 같은 규칙). */
-export function orchestrationDetailEvent(reason: string): string | null {
-  if (reason.includes("command") || reason.includes("Command")) {
-    return ORCHESTRATION_COMMAND_UPDATED_EVENT;
-  }
-  if (reason.includes("notification") || reason.includes("Notification")) {
-    return ORCHESTRATION_NOTIFICATION_UPDATED_EVENT;
-  }
-  return null;
-}
-
 interface Registration {
   name: string;
   callback: Callback;
@@ -72,7 +57,6 @@ export interface NetworkEventsOptions {
 export function createNetworkEvents({ events, client }: NetworkEventsOptions) {
   const registrations = new Set<Registration>();
   let benchId: string | undefined;
-  let orchestrationStream: string | undefined;
   let worktreePath: string | undefined;
   const runs = new Set<string>();
 
@@ -98,15 +82,6 @@ export function createNetworkEvents({ events, client }: NetworkEventsOptions) {
   const exchangeSnapshot: SnapshotSource = {
     load: () => call("exchange.list", { benchId }),
     passes: (event, data) => exchangePasses(event, data),
-  };
-
-  const orchestrationSnapshot: SnapshotSource = {
-    load: () => call("orchestration.get", { benchId }),
-    passes: (event, data) => {
-      const revision = (data as { revision?: number } | null)?.revision;
-      const next = (event.body as { revision?: number } | null)?.revision;
-      return revision === undefined || next === undefined || next > revision;
-    },
   };
 
   /** 등록 하나가 들어야 할 스트림과 그 수신자. */
@@ -166,35 +141,6 @@ export function createNetworkEvents({ events, client }: NetworkEventsOptions) {
         // 교환 재조정 트리거(R8·T047): 구독 시작(구독 전에 요청된 교환), 같은 세대 재연결(끊긴 사이·확인 실패 뒤),
         // 보관 gap·수신자 재동기(이벤트 클라이언트 복구 절차). 모두 스냅샷의 확인 전 교환을 원장으로 다시 맞춘다.
         { snapshot: exchangeSnapshot, resyncOnStart: true, resyncOnReconnect: true },
-      ]);
-    }
-    if (
-      (name === ORCHESTRATION_WORKSPACE_UPDATED_EVENT ||
-        name === ORCHESTRATION_COMMAND_UPDATED_EVENT ||
-        name === ORCHESTRATION_NOTIFICATION_UPDATED_EVENT) &&
-      orchestrationStream
-    ) {
-      const streamId = orchestrationStream;
-      map.set(streamId, [
-        streamId,
-        {
-          onEvent: (event) => {
-            const payload = positioned(event);
-            if (name === ORCHESTRATION_WORKSPACE_UPDATED_EVENT) {
-              return callback(payload);
-            }
-            const detail = orchestrationDetailEvent(String((payload as Body).reason ?? ""));
-            return detail === name ? callback(payload) : undefined;
-          },
-          onReset: async (data) => {
-            const session = data as { id?: string; revision?: number } | null;
-            if (session?.id && name === ORCHESTRATION_WORKSPACE_UPDATED_EVENT) {
-              // 재설정 = 현재 revision 알림: 화면은 revision이 앞서면 작업 영역을 다시 읽는다.
-              await callback({ workspaceId: session.id, revision: session.revision, reason: "resync" });
-            }
-          },
-        },
-        { snapshot: orchestrationSnapshot },
       ]);
     }
     if (name === TITLE_EVENT && benchId) {
@@ -278,12 +224,6 @@ export function createNetworkEvents({ events, client }: NetworkEventsOptions) {
         syncAll();
       }
     },
-    noteOrchestrationStream(streamId: string) {
-      if (orchestrationStream !== streamId) {
-        orchestrationStream = streamId;
-        syncAll();
-      }
-    },
     watchWorktree(path: string) {
       worktreePath = path;
       syncAll();
@@ -292,10 +232,9 @@ export function createNetworkEvents({ events, client }: NetworkEventsOptions) {
       worktreePath = undefined;
       syncAll();
     },
-    /** 세대가 바뀌면 작업대·run·묶임 정보가 무효다(새로 열린 작업대로 다시 알게 된다). */
+    /** 세대가 바뀌면 작업대·run 정보가 무효다(새로 열린 작업대로 다시 알게 된다). */
     resetForEpoch() {
       benchId = undefined;
-      orchestrationStream = undefined;
       runs.clear();
       syncAll();
     },

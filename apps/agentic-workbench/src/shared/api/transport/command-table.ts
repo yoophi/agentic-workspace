@@ -17,9 +17,7 @@ export interface CommandSpec {
   bench: BenchMode;
   flavor?: FaultFlavor;
   input: (args: Args, benchId: string | undefined) => Record<string, unknown>;
-  /** 결과 변환(없으면 output 그대로). `windowLabel`은 orchestration 묶임 표시용. */
-  output?: (output: unknown, context: { windowLabel: string; args: Args }) => unknown;
-  /** operation 실패를 결과로 바꾸는 command(`replay_orchestration_runtime_events`는 항상 RunReplay). */
+  /** operation 실패를 결과로 바꾸는 command. */
   onFault?: (args: Args) => unknown;
 }
 
@@ -32,25 +30,7 @@ const optional = (target: Args, key: string, value: unknown) => {
 };
 const wd = (args: Args) => ({ workingDirectory: args.workingDirectory });
 
-// Rust `session_for_window`: eventStreamId 제거, boundWindowLabel = 창 label.
-export function sessionForWindow(session: unknown, windowLabel: string): unknown {
-  if (session === null || typeof session !== "object" || Array.isArray(session)) {
-    return session;
-  }
-  const { eventStreamId: _dropped, ...rest } = session as Args;
-  return { ...rest, boundWindowLabel: windowLabel };
-}
-
-const bound = (output: unknown, { windowLabel }: { windowLabel: string }) => sessionForWindow(output, windowLabel);
 const ensure = (hint?: (args: Args) => string | null | undefined): BenchMode => ({ kind: "ensure", hint });
-const orchestrationRequest = (operation: OperationId, output = bound): CommandSpec => ({
-  operation,
-  bench: ensure(),
-  flavor: "orchestration",
-  input: (args, benchId) => ({ benchId, request: args.input }),
-  output,
-});
-
 function exchangeError(code: string, message: string) {
   return JSON.stringify({ code, message });
 }
@@ -277,108 +257,7 @@ export const COMMANDS: Record<string, CommandSpec> = {
     flavor: "exchange",
     input: (_args, benchId) => ({ benchId }),
   },
-
-  // ---- orchestration(작업대) ----
-  bootstrap_orchestration_workspace: {
-    operation: "orchestration.bootstrap",
-    bench: ensure((args) => obj(args.input).worktreePath as string | undefined),
-    flavor: "orchestration",
-    input: (args, benchId) => ({
-      benchId,
-      worktreePath: obj(args.input).worktreePath,
-      resumeWorkspaceId: obj(args.input).resumeWorkspaceId ?? null,
-    }),
-    output: bound,
-  },
-  get_orchestration_workspace: {
-    operation: "orchestration.get",
-    bench: { kind: "lookup", missing: { result: () => null } },
-    flavor: "orchestration",
-    input: (_args, benchId) => ({ benchId }),
-    output: (output, context) => (output === null ? null : bound(output, context)),
-  },
-  list_recoverable_orchestration_workspaces: {
-    operation: "orchestration.listRecoverable",
-    bench: ensure((args) => obj(args.input).worktreePath as string | undefined),
-    flavor: "orchestration",
-    input: (args, benchId) => ({ benchId, worktreePath: obj(args.input).worktreePath }),
-  },
-  bind_main_coordinator_run: orchestrationRequest("orchestration.bindCoordinator"),
-  set_orchestration_presentation: orchestrationRequest("orchestration.setPresentation"),
-  cancel_orchestration_task: orchestrationRequest("orchestration.cancelTask"),
-  retry_orchestration_task: orchestrationRequest("orchestration.retryTask"),
-  reassign_orchestration_task: orchestrationRequest("orchestration.reassignTask"),
-  handoff_orchestration_coordinator: orchestrationRequest("orchestration.handoffCoordinator"),
-  delegate_orchestration_goal: {
-    operation: "orchestration.delegateGoal",
-    bench: ensure(),
-    flavor: "orchestration",
-    input: (args, benchId) => ({ benchId, request: args.input }),
-  },
-  adopt_manual_orchestration_child: {
-    operation: "orchestration.adoptManualChild",
-    bench: ensure(),
-    flavor: "orchestration",
-    input: (args, benchId) => ({ benchId, panelId: obj(args.input).panelId, title: obj(args.input).title }),
-    output: bound,
-  },
-  list_orchestration_tasks: {
-    operation: "orchestration.listTasks",
-    bench: ensure(),
-    flavor: "orchestration",
-    input: (args, benchId) => ({ benchId, generationId: obj(args.input).generationId }),
-  },
-  collect_orchestration_reports: {
-    operation: "orchestration.collectReports",
-    bench: { kind: "lookup", missing: { result: () => [] } },
-    flavor: "orchestration",
-    input: (_args, benchId) => ({ benchId }),
-  },
-  send_orchestration_child_command: {
-    operation: "orchestration.sendChildCommand",
-    bench: ensure(),
-    flavor: "orchestration",
-    input: (args, benchId) => ({ benchId, input: args.input }),
-  },
-  respond_orchestration_input: {
-    operation: "orchestration.respondInput",
-    bench: ensure(),
-    flavor: "orchestration",
-    input: (args, benchId) => ({ benchId, request: args.input }),
-  },
-  replay_orchestration_runtime_events: {
-    operation: "run.replay",
-    bench: { kind: "lookup", missing: { result: (args) => missingReplay(args) } },
-    flavor: "orchestration",
-    input: (args, benchId) => ({ benchId, runId: obj(args.input).runId, afterSequence: obj(args.input).afterSequence }),
-    // 오늘처럼 항상 RunReplay: 작업대가 없거나 재생할 수 없으면 Missing 형태.
-    onFault: (args) => missingReplay(args),
-  },
-  dispatch_orchestration_prompt: {
-    operation: "orchestration.dispatchPrompt",
-    bench: ensure(),
-    flavor: "orchestration",
-    input: (args, benchId) => ({ benchId, request: args.input }),
-  },
-  recover_orchestration_workspace: {
-    operation: "orchestration.recover",
-    bench: ensure(),
-    flavor: "orchestration",
-    input: (_args, benchId) => ({ benchId }),
-    output: bound,
-  },
 };
-
-export function missingReplay(args: Args) {
-  const input = obj(args.input);
-  return {
-    runId: input.runId,
-    events: [],
-    lastSequence: 0,
-    terminal: false,
-    gapDetected: Number(input.afterSequence ?? 0) > 0,
-  };
-}
 
 function runPrompt(operation: OperationId): CommandSpec {
   return {

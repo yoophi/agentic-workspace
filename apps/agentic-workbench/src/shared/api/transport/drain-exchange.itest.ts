@@ -106,7 +106,7 @@ describe("real server: exchange delivery during a wait-stop through the 043 cons
     await network.listen(EXCHANGE_STATUS_EVENT, (payload) => reconciler.observeStatus(payload as never));
     network.noteBench(bench);
     setTransport(
-      createHttpTransport({ client, ensureWindowBench: async () => bench, windowLabel: "session-a", events: network }),
+      createHttpTransport({ client, ensureWindowBench: async () => bench, events: network }),
     );
     cleanup.push(() => setTransport(compatTransport));
 

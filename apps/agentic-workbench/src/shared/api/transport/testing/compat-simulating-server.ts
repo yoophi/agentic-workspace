@@ -1,8 +1,7 @@
 // 시험 전용(043 T027): 실제 루프백 HTTP로 뜨는 가짜 Workbench 서버. `/v1/system/handshake`와 `/v1/calls`에 답하고, 받은
 // operation 입력을 command 인자로 되돌려(`reverseArgs`) 화면 시험이 이미 쓰는 command 단위 가짜 응답(`invoke(command,
 // args)`)을 부른다 — 같은 시나리오·같은 기대값을 네트워크 경로(실제 fetch → call client → HttpTransport)로 돌리기 위해서다.
-// 응답은 서버 모양으로 되돌린다: orchestration 묶임 결과는 `eventStreamId`를 가진 core DTO, 교환·orchestration 오류는
-// details가 붙은 problem. 역변환의 정확성은 golden 사례 왕복 시험(`compat-simulating-server.test.ts`)이 지킨다.
+// 교환 오류에는 서버 problem의 details를 붙인다. golden 사례 왕복 시험(`compat-simulating-server.test.ts`)이 역변환을 확인한다.
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 
 import { createConnection, createEventClient, createWorkbenchClient, type Connection } from "@yoophi/workbench-client";
@@ -53,38 +52,9 @@ export function reverseArgs(command: string, input: Input): Args {
       return { input: rest.query };
     case "set_run_permission_mode":
       return { runId: rest.runId, permissionMode: rest.mode };
-    case "bootstrap_orchestration_workspace":
-    case "list_recoverable_orchestration_workspaces":
-    case "adopt_manual_orchestration_child":
-    case "list_orchestration_tasks":
-    case "replay_orchestration_runtime_events":
-      return { input: rest };
-    case "send_orchestration_child_command":
-      return { input: rest.input };
-    case "delegate_orchestration_goal":
-    case "respond_orchestration_input":
-    case "dispatch_orchestration_prompt":
-    case "bind_main_coordinator_run":
-    case "set_orchestration_presentation":
-    case "cancel_orchestration_task":
-    case "retry_orchestration_task":
-    case "reassign_orchestration_task":
-    case "handoff_orchestration_coordinator":
-      return { input: rest.request };
     default:
       return defined(rest);
   }
-}
-
-/** compat 결과 → 서버가 돌려줬을 결과(HttpTransport가 다시 compat 모양으로 바꾼다). */
-function serverOutput(command: string, output: unknown): unknown {
-  const spec = COMMANDS[command];
-  const bindsWindow = spec.output !== undefined;
-  if (bindsWindow && output && typeof output === "object" && !Array.isArray(output)) {
-    const { boundWindowLabel: _label, ...rest } = output as Args;
-    return { ...rest, eventStreamId: "orchestration:test-binding" };
-  }
-  return output === undefined ? null : output;
 }
 
 /** compat 오류 문자열 → 서버 problem(HttpTransport가 같은 문자열을 다시 만든다). */
@@ -93,15 +63,12 @@ function problemOf(command: string, error: unknown) {
   const flavor = COMMANDS[command]?.flavor;
   let details: unknown = null;
   let text = message;
-  if (flavor === "exchange" || flavor === "orchestration") {
+  if (flavor === "exchange") {
     try {
       const parsed = JSON.parse(message) as Args;
-      if (flavor === "exchange" && typeof parsed.code === "string") {
+      if (typeof parsed.code === "string") {
         details = { exchangeCode: parsed.code };
         text = String(parsed.message);
-      } else if (flavor === "orchestration") {
-        details = { orchestrationError: parsed };
-        text = String(parsed.message ?? message);
       }
     } catch {
       // 일반 문자열 오류
@@ -150,7 +117,7 @@ export interface CompatSimulatingServer {
 
 export async function startCompatSimulatingServer(
   invoke: (command: string, args?: Args) => unknown,
-  options: { windowLabel?: string; benchId?: string } = {},
+  options: { benchId?: string } = {},
 ): Promise<CompatSimulatingServer> {
   const calls: Array<{ operation: string; idempotencyKey?: string }> = [];
   const server = createServer(async (request, response) => {
@@ -184,7 +151,7 @@ export async function startCompatSimulatingServer(
     }
     try {
       const output = await invoke(command, reverseArgs(command, call.input ?? {}));
-      send(request, response, 200, { kind: "complete", output: serverOutput(command, output) });
+      send(request, response, 200, { kind: "complete", output: output ?? null });
     } catch (error) {
       send(request, response, 409, problemOf(command, error), "application/problem+json");
     }
@@ -213,7 +180,6 @@ export async function startCompatSimulatingServer(
   const transport = createHttpTransport({
     client,
     ensureWindowBench: async () => benchId,
-    windowLabel: options.windowLabel ?? "session-test",
     events,
   });
   return {

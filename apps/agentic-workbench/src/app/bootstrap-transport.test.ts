@@ -29,7 +29,6 @@ function deps(overrides: Partial<BootstrapDeps> = {}): BootstrapDeps & { logs: s
     ensureWindowBench: vi.fn(async () => "bench-1"),
     declareNetworkDelivery: vi.fn(async () => undefined),
     withdrawNetworkDelivery: vi.fn(async () => undefined),
-    windowLabel: () => "session-1",
     // 043 호환 경로 시험은 embedded 모드(앱 안 서버)다. 외부 서버 모드 시험은 아래 묶음에서 따로 넣는다(044 T032).
     getMode: vi.fn(async () => "embedded" as const),
     fetch: vi.fn(async () => handshake()) as unknown as typeof fetch,

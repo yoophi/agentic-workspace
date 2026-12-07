@@ -5,7 +5,6 @@
 // (`[workbench-client] connection failed: <이유>`). 모드는 데스크톱 command `get_workbench_mode`로 한 번 묻는다 — 물을 수 없으면
 // 기본값인 외부 서버 모드로 본다(호환 경로로 새지 않음).
 import { invoke as invokeDesktop } from "@tauri-apps/api/core";
-import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   createConnection,
   createEventClient,
@@ -26,7 +25,6 @@ export interface BootstrapDeps {
   declareNetworkDelivery: (incarnation: string) => Promise<void>;
   /** 호환 경로로 부팅할 때: 새로고침 전 페이지가 남긴 선언을 거둬 앱 내부 삽입 전달을 되살린다. */
   withdrawNetworkDelivery: () => Promise<void>;
-  windowLabel: () => string;
   /** 데스크톱의 Workbench 모드(044). */
   getMode: () => Promise<WorkbenchMode>;
   fetch?: typeof fetch;
@@ -52,7 +50,6 @@ export const desktopBootstrapDeps: BootstrapDeps = {
   ensureWindowBench: (open, hint) => invokeDesktop<string | null>("ensure_window_bench", { open, hint: hint ?? null }),
   declareNetworkDelivery: (incarnation) => invokeDesktop<void>("declare_network_delivery", { incarnation }),
   withdrawNetworkDelivery: () => invokeDesktop<void>("withdraw_network_delivery"),
-  windowLabel: () => getCurrentWindow().label,
   getMode: () => invokeDesktop<WorkbenchMode>("get_workbench_mode"),
 };
 
@@ -121,7 +118,7 @@ export async function bootstrapTransport(deps: BootstrapDeps = desktopBootstrapD
   connection.onState(setConnectionStatus);
   const events = createNetworkEvents({ events: eventClient, client });
   setTransport(
-    createHttpTransport({ client, ensureWindowBench: deps.ensureWindowBench, windowLabel: deps.windowLabel(), events }),
+    createHttpTransport({ client, ensureWindowBench: deps.ensureWindowBench, events }),
   );
   exposeDebugProbe(connection, eventClient);
   return { kind: "http", connection };
