@@ -1,21 +1,7 @@
 import type { AgentPromptDelivery } from "./agent-exchange";
-import {
-  createEqualHorizontalTileLayout,
-  createTileLeaf,
-  flattenTilePanelIds,
-  getTileDepth,
-  removeTileLeaf,
-  resizeTileSplit,
-  splitTileLeaf,
-  type TileLayoutNode,
-  type TilePlacement,
-} from "./tile-layout";
-
-export const MAIN_AGENT_RUN_PANEL_ID = "main-agent-run";
+export const MAIN_AGENT_RUN_PANEL_ID = "primary-agent-run";
 export const MAX_AGENT_RUN_PANELS = 8;
-export const MAX_AGENT_RUN_TILE_DEPTH = 4;
 
-export type AgentRunViewMode = "tabs" | "tiles";
 export type AgentRunPanelKind = "main" | "extra";
 export type AgentRunPanelCloseState = "open" | "confirmingClose" | "closing";
 
@@ -35,7 +21,6 @@ export type AgentRunPanelSlot = {
   isRunning: boolean;
   activeRunId: string | null;
   closeState: AgentRunPanelCloseState;
-  pendingExchangeCount: number;
 };
 
 export type AgentPanelRunState = {
@@ -46,13 +31,8 @@ export type AgentPanelRunState = {
 
 export type AgentRunWorkspaceState = {
   slots: AgentRunPanelSlot[];
-  focusedPanelId: string;
-  /** Compatibility alias for existing tab-oriented consumers. */
   activePanelId: string;
   nextExtraSequence: number;
-  nextSplitSequence: number;
-  viewMode: AgentRunViewMode;
-  layout: TileLayoutNode;
 };
 
 export type RoutedPromptResult =
@@ -65,14 +45,6 @@ export type RoutedPromptResult =
       routed: false;
       state: AgentRunWorkspaceState;
       reason: "empty" | "missing-target" | "closing-target";
-    };
-
-export type OpenAdjacentResult =
-  | { opened: true; state: AgentRunWorkspaceState; panelId: string }
-  | {
-      opened: false;
-      state: AgentRunWorkspaceState;
-      reason: "missing-target" | "panel-limit" | "depth-limit";
     };
 
 function createSlot(
@@ -88,181 +60,45 @@ function createSlot(
     isRunning: false,
     activeRunId: null,
     closeState: "open",
-    pendingExchangeCount: 0,
-  };
-}
-
-function withFocus(
-  state: AgentRunWorkspaceState,
-  panelId: string,
-): AgentRunWorkspaceState {
-  return {
-    ...state,
-    focusedPanelId: panelId,
-    activePanelId: panelId,
   };
 }
 
 export function createInitialAgentRunWorkspaceState(): AgentRunWorkspaceState {
   return {
     slots: [createSlot("main", MAIN_AGENT_RUN_PANEL_ID, "Main")],
-    focusedPanelId: MAIN_AGENT_RUN_PANEL_ID,
     activePanelId: MAIN_AGENT_RUN_PANEL_ID,
     nextExtraSequence: 1,
-    nextSplitSequence: 1,
-    viewMode: "tabs",
-    layout: createTileLeaf(MAIN_AGENT_RUN_PANEL_ID),
   };
 }
 
 export const createInitialAgentRunAreaState = createInitialAgentRunWorkspaceState;
 export type WorktreeAgentRunAreaState = AgentRunWorkspaceState;
 
-export function setAgentRunViewMode(
-  state: AgentRunWorkspaceState,
-  viewMode: AgentRunViewMode,
-): AgentRunWorkspaceState {
-  if (state.viewMode === viewMode) {
-    return state;
-  }
-  if (viewMode === "tabs") {
-    return { ...state, viewMode };
-  }
-
-  let nextSplitSequence = state.nextSplitSequence;
-  const layout = createEqualHorizontalTileLayout(
-    state.slots.map((slot) => slot.id),
-    () => `agent-run-split-${nextSplitSequence++}`,
-  );
-  return {
-    ...state,
-    viewMode,
-    layout,
-    nextSplitSequence,
-  };
-}
-
 export function selectPanel(
   state: AgentRunWorkspaceState,
   panelId: string,
 ): AgentRunWorkspaceState {
   if (
-    state.focusedPanelId === panelId ||
+    state.activePanelId === panelId ||
     !state.slots.some((slot) => slot.id === panelId)
   ) {
     return state;
   }
-  return withFocus(state, panelId);
-}
-
-export function openAdjacentPanel(
-  state: AgentRunWorkspaceState,
-  targetPanelId: string,
-  placement: TilePlacement,
-  limits: { maxPanels?: number; maxDepth?: number } = {},
-): OpenAdjacentResult {
-  if (!state.slots.some((slot) => slot.id === targetPanelId)) {
-    return { opened: false, state, reason: "missing-target" };
-  }
-  if (state.slots.length >= (limits.maxPanels ?? MAX_AGENT_RUN_PANELS)) {
-    return { opened: false, state, reason: "panel-limit" };
-  }
-
-  const sequence = state.nextExtraSequence;
-  const panelId = `extra-agent-run-${sequence}`;
-  const split = splitTileLeaf(
-    state.layout,
-    targetPanelId,
-    panelId,
-    placement,
-    `agent-run-split-${state.nextSplitSequence}`,
-  );
-  if (!split.changed) {
-    return { opened: false, state, reason: "missing-target" };
-  }
-  if (getTileDepth(split.layout) > (limits.maxDepth ?? MAX_AGENT_RUN_TILE_DEPTH)) {
-    return { opened: false, state, reason: "depth-limit" };
-  }
-
-  return {
-    opened: true,
-    panelId,
-    state: {
-      ...state,
-      slots: [...state.slots, createSlot("extra", panelId, `Extra ${sequence}`)],
-      focusedPanelId: panelId,
-      activePanelId: panelId,
-      nextExtraSequence: sequence + 1,
-      nextSplitSequence: state.nextSplitSequence + 1,
-      viewMode: "tiles",
-      layout: split.layout,
-    },
-  };
+  return { ...state, activePanelId: panelId };
 }
 
 export function addExtraPanel(state: AgentRunWorkspaceState): AgentRunWorkspaceState {
-  const result = openAdjacentPanel(state, state.focusedPanelId, "right");
-  return result.opened
-    ? { ...result.state, viewMode: state.viewMode }
-    : state;
-}
-
-export function promoteOrchestrationNode(
-  state: AgentRunWorkspaceState,
-  node: {
-    id: string;
-    title: string;
-    runId: string | null;
-    isRunning: boolean;
-  },
-): AgentRunWorkspaceState {
-  if (state.slots.some((slot) => slot.id === node.id)) {
-    return withFocus(state, node.id);
-  }
   if (state.slots.length >= MAX_AGENT_RUN_PANELS) {
     return state;
   }
-  const result = splitTileLeaf(
-    state.layout,
-    state.focusedPanelId,
-    node.id,
-    "right",
-    `agent-run-split-${state.nextSplitSequence}`,
-  );
-  if (!result.changed || getTileDepth(result.layout) > MAX_AGENT_RUN_TILE_DEPTH) {
-    return state;
-  }
+  const sequence = state.nextExtraSequence;
+  const panelId = `extra-agent-run-${sequence}`;
   return {
     ...state,
-    slots: [
-      ...state.slots,
-      {
-        ...createSlot("extra", node.id, node.title),
-        activeRunId: node.runId,
-        isRunning: node.isRunning,
-      },
-    ],
-    focusedPanelId: node.id,
-    activePanelId: node.id,
-    layout: result.layout,
-    nextSplitSequence: state.nextSplitSequence + 1,
+    slots: [...state.slots, createSlot("extra", panelId, `Extra ${sequence}`)],
+    activePanelId: panelId,
+    nextExtraSequence: sequence + 1,
   };
-}
-
-export function detachOrchestrationPanel(
-  state: AgentRunWorkspaceState,
-  panelId: string,
-): AgentRunWorkspaceState {
-  return closePanel(state, panelId);
-}
-
-export function resizeAgentRunSplit(
-  state: AgentRunWorkspaceState,
-  splitId: string,
-  ratio: number,
-): AgentRunWorkspaceState {
-  const layout = resizeTileSplit(state.layout, splitId, ratio);
-  return layout === state.layout ? state : { ...state, layout };
 }
 
 export function updatePanelRunState(
@@ -325,7 +161,7 @@ export function routePromptToActivePanel(
   requestId: string,
   delivery?: AgentPromptDelivery,
 ): RoutedPromptResult {
-  return routePromptToPanel(state, state.focusedPanelId, {
+  return routePromptToPanel(state, state.activePanelId, {
     id: requestId,
     text,
     delivery,
@@ -336,24 +172,15 @@ export function closePanel(
   state: AgentRunWorkspaceState,
   panelId: string,
 ): AgentRunWorkspaceState {
-  const slot = state.slots.find((item) => item.id === panelId);
-  if (!slot || slot.kind !== "extra") {
+  const index = state.slots.findIndex((slot) => slot.id === panelId && slot.kind === "extra");
+  if (index < 0) {
     return state;
   }
-  const removal = removeTileLeaf(state.layout, panelId);
-  if (!removal.changed) {
-    return state;
-  }
-  const slots = state.slots.filter((item) => item.id !== panelId);
-  const fallback =
-    removal.focusFallbackPanelId ??
-    flattenTilePanelIds(removal.layout)[0] ??
-    MAIN_AGENT_RUN_PANEL_ID;
+  const slots = state.slots.filter((slot) => slot.id !== panelId);
+  const fallback = slots[index - 1]?.id ?? MAIN_AGENT_RUN_PANEL_ID;
   return {
     ...state,
     slots,
-    layout: removal.layout,
-    focusedPanelId: state.focusedPanelId === panelId ? fallback : state.focusedPanelId,
     activePanelId: state.activePanelId === panelId ? fallback : state.activePanelId,
   };
 }
@@ -377,11 +204,12 @@ export function requestClosePanel(
 export function cancelClosePanel(
   state: AgentRunWorkspaceState,
   panelId: string,
+  expected: "confirmingClose" | "closing" = "confirmingClose",
 ): AgentRunWorkspaceState {
   const slot = state.slots.find(
     (item) => item.id === panelId && item.kind === "extra",
   );
-  return slot?.closeState === "confirmingClose"
+  return slot?.closeState === expected
     ? setSlotCloseState(state, panelId, "open")
     : state;
 }

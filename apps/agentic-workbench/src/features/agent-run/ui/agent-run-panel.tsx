@@ -69,7 +69,6 @@ import {
   toTimelineItem,
 } from "@/entities/agent-run/model";
 import { RetainedRunRecords } from "@/features/agent-run/model/run-panel-state";
-import type { SequencedRuntimeEvent } from "@/features/agent-run/model/agent-run-controller";
 import type { TimelineRunEvent } from "@/entities/agent-run/model";
 import type {
   ContextSizePreset,
@@ -180,26 +179,19 @@ import { EllipsisPopoverText } from "@/shared/ui/ellipsis-popover-text";
 
 type AgentRunPanelProps = {
   panelId?: string;
+  isActive?: boolean;
   workingDirectory: string;
   scrollHeader?: ReactNode;
   onRunSettled?: () => void;
   onRunStateChange?: (state: AgentPanelRunState) => void;
-  onBeforeRunStart?: (runId: string) => Promise<void>;
   externalPromptRequest?: AgentPromptRequest | null;
   variant?: AgentRunPanelKind;
   onOpenSettings?: () => void;
   initialTimelineItems?: TimelineItem[];
   timelineItems?: TimelineItem[];
-  historyIncomplete?: boolean;
-  replayFrom?: number;
-  replayedEvents?: SequencedRuntimeEvent[];
   initialMinimapVisible?: boolean;
   worktreeRunConfiguration?: WorktreeRunConfiguration | null;
   onWorktreeRunConfigurationChange?: (configuration: WorktreeRunConfiguration) => void;
-  existingRunId?: string | null;
-  existingIsRunning?: boolean;
-  runtimeHydrated?: boolean;
-  initialPermissionMode?: PermissionMode;
 };
 
 export type WorktreeRunConfiguration = {
@@ -333,26 +325,19 @@ const fallbackModelDescriptions: Record<string, string> = {
 
 export const AgentRunPanel = memo(function AgentRunPanel({
   panelId = "agent-run",
+  isActive = true,
   workingDirectory,
   scrollHeader,
   onRunSettled,
   onRunStateChange,
-  onBeforeRunStart,
   externalPromptRequest = null,
   variant = "main",
   onOpenSettings,
   initialTimelineItems = [],
   timelineItems,
-  replayedEvents = [],
-  historyIncomplete = false,
-  replayFrom = 0,
   initialMinimapVisible = true,
   worktreeRunConfiguration = null,
   onWorktreeRunConfigurationChange,
-  existingRunId,
-  existingIsRunning = false,
-  runtimeHydrated = true,
-  initialPermissionMode = "default",
 }: AgentRunPanelProps) {
   const persistSettings = variant === "main";
   const queryClient = useQueryClient();
@@ -360,7 +345,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
   const [sessionMode, setSessionMode] = useState<AgentRunSessionMode>("new");
   const [selectedSessionId, setSelectedSessionId] = useState<string>("");
   const [permissionMode, setPermissionMode] =
-    useState<PermissionMode>(initialPermissionMode);
+    useState<PermissionMode>("default");
   const [isChangingPermissionMode, setIsChangingPermissionMode] = useState(false);
   const [modelId, setModelId] = useState("providerDefault");
   const [effortId, setEffortId] = useState("providerDefault");
@@ -378,10 +363,8 @@ export const AgentRunPanel = memo(function AgentRunPanel({
     cursorStart: number;
     cursorEnd: number;
   } | null>(null);
-  const [activeRunId, setActiveRunId] = useState<string | null>(
-    existingRunId ?? null,
-  );
-  const [isRunning, setIsRunning] = useState(existingIsRunning);
+  const [activeRunId, setActiveRunId] = useState<string | null>(null);
+  const [isRunning, setIsRunning] = useState(false);
   const [liveHistoryIncomplete, setLiveHistoryIncomplete] = useState(false);
   const [isAwaitingPromptResponse, setIsAwaitingPromptResponse] = useState(false);
   /** 답을 기다리는 취소 호출 수(Codex r10). turn 응답 대기(`isAwaitingPromptResponse`, run lifecycle이 정한다)와 다른 상태다:
@@ -392,7 +375,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
   /** lifecycle이 말하는 현재 전역 turn 대기 상태. 멱등 응답 재생 뒤에는 새 lifecycle이 없으므로 이 값을 복원한다. */
   const lifecycleAwaitingRef = useRef(false);
   const [sendingRunId, setSendingRunId] = useState<string | null>(null);
-  const [isPreparingRun, setIsPreparingRun] = useState(false);
   const [agentThreadStatus, setAgentThreadStatus] = useState<AgentThreadStatus>({
     type: "unknown",
   });
@@ -426,7 +408,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
     requestedRevision: number;
   } | null>(null);
   const hiddenMinimapRatioRef = useRef<number | null>(null);
-  const replayedEventCursorRef = useRef({ runId: "", sequence: 0, from: 0 });
   const liveRecords = useRef(new RetainedRunRecords());
   const liveCursor = useRef({ runId: "", sequence: 0 });
 
@@ -458,24 +439,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
     }
   }, [timelineItems]);
 
-  useEffect(() => {
-    if (!existingRunId) return;
-    const previous = replayedEventCursorRef.current;
-    const reset = previous.runId !== existingRunId || previous.from !== replayFrom;
-    const fresh = reset ? replayedEvents : replayedEvents.filter(record => record.sequence > previous.sequence);
-    if (!reset && !fresh.length) return;
-    const { usageContext } = partitionReplayedRunEvents(fresh.map(record => record.event));
-    if (usageContext || reset) {
-      setUsageContext(usageContext);
-      usageContextRef.current = usageContext;
-    }
-    setItems(items => appendReplayRecords(reset ? [] : items, existingRunId, fresh));
-    replayedEventCursorRef.current = {
-      runId: existingRunId,
-      sequence: fresh[fresh.length - 1]?.sequence ?? 0,
-      from: replayFrom,
-    };
-  }, [existingRunId, replayFrom, replayedEvents]);
   // 세션 시작 선택지 = enabled 프로필(specs/008 FR-011). selectedAgentId에는
   // profile id를 저장하고, provider 흐름(세션 조회 등)에는 agentType을 쓴다.
   const enabledProfiles = useMemo(
@@ -670,26 +633,12 @@ export const AgentRunPanel = memo(function AgentRunPanel({
   }, [activeRunId]);
 
   useEffect(() => {
-    if (existingRunId === undefined) return;
-    setActiveRunId(existingRunId);
-    activeRunIdRef.current = existingRunId;
-    setIsRunning(existingIsRunning);
-  }, [existingIsRunning, existingRunId]);
-
-  useEffect(() => {
     onRunStateChangeRef.current = onRunStateChange;
   }, [onRunStateChange]);
 
   useEffect(() => {
-    if (existingRunId !== undefined && !runtimeHydrated) return;
     onRunStateChangeRef.current?.({ panelId, isRunning, activeRunId });
-  }, [
-    activeRunId,
-    existingRunId,
-    isRunning,
-    panelId,
-    runtimeHydrated,
-  ]);
+  }, [activeRunId, isRunning, panelId]);
 
   useEffect(() => {
     queuedPromptsRef.current = queuedPrompts;
@@ -707,9 +656,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
   }, []);
 
   useEffect(() => {
-    if (existingRunId !== undefined) {
-      return;
-    }
     const unlisten = listenRunEvents((envelope) => {
       const active = envelope.runId === activeRunIdRef.current;
       // Prompt or startup failures release the composer before the provider finishes emitting its journal.
@@ -826,8 +772,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
       unlisten();
     };
   }, [
-    existingRunId,
-    onRunSettled,
+      onRunSettled,
     providerAgentId,
     workingDirectory,
   ]);
@@ -1142,12 +1087,11 @@ export const AgentRunPanel = memo(function AgentRunPanel({
   const canStartRun = Boolean(
     selectedAgentId &&
       !isRunning &&
-      !isPreparingRun &&
       (sessionMode === "new" || selectedSessionId),
   );
   const canQueuePrompt = Boolean(activeRunId && isRunning && prompt.trim());
   const canCancel = Boolean(activeRunId && isRunning);
-  const isRunConfigurationLocked = isRunning || isPreparingRun;
+  const isRunConfigurationLocked = isRunning;
 
   useEffect(() => {
     setAutocompleteHighlightedIndex((current) =>
@@ -1230,18 +1174,6 @@ export const AgentRunPanel = memo(function AgentRunPanel({
     }
 
     const runId = crypto.randomUUID();
-    if (onBeforeRunStart) {
-      setIsPreparingRun(true);
-      try {
-        await onBeforeRunStart(runId);
-      } catch (caughtError) {
-        setError(String(caughtError));
-        setPrompt(goal);
-        return false;
-      } finally {
-        setIsPreparingRun(false);
-      }
-    }
     const runStartQueuedPrompt = createRunStartQueuedPrompt({
       id: `${runId}:initial-prompt`,
       text: goal,
@@ -1907,7 +1839,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
                     </TooltipProvider>
                   </div>
                 </div>
-                {(historyIncomplete || liveHistoryIncomplete) && <SystemMessage variant="warning">앞부분 생략</SystemMessage>}
+                {liveHistoryIncomplete && <SystemMessage variant="warning">앞부분 생략</SystemMessage>}
                 <VirtualizedRunTimeline
                   items={visibleItems}
                   scrollParentRef={timelineScrollRef}
@@ -2349,7 +2281,7 @@ export const AgentRunPanel = memo(function AgentRunPanel({
       </Dialog>
 
       <PermissionRequestDialog
-        permission={pendingPermission}
+        permission={isActive ? pendingPermission : null}
         onSelect={respondToPermission}
       />
     </div>

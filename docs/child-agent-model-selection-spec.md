@@ -1,6 +1,6 @@
 # Child Agent 모델 선택 기능 명세
 
-**문서 상태**: Draft  
+**문서 상태**: 이전 데스크톱 코디네이터를 대상으로 작성한 제안. 현재 AW의 [에이전트 탭](agent-run-tile-workspace.md)은 일반 run을 직접 시작한다.
 **작성일**: 2026-07-27  
 **대상 앱**: Agentic Workbench  
 **기능 이름**: Child Agent Model Selection

@@ -69,18 +69,9 @@ bare `herdr`는 TUI를 시작할 수 있고, 일부 mutation subcommand는 인�
 
 ## 현재 AW에서 재사용할 수 있는 기반
 
-### 다중 panel과 tile layout
+### 작업창의 에이전트 탭
 
-현재 frontend 모델은 다음 기반을 이미 제공한다.
-
-- 고정 main panel ID `main-agent-run`
-- panel 최대 8개, tile depth 최대 4
-- panel slot별 `isRunning`, `activeRunId`, close state, pending exchange count
-- `tabs`와 `tiles` projection
-- 오른쪽 또는 아래 split, resize, close, focus
-- extra panel 종료 전 active run 취소 확인
-
-근거는 [`agent-run-workspace.ts` 14–54행](../apps/agentic-workbench/src/entities/agent-run/model/agent-run-workspace.ts#L14-L54)과 [156–198행](../apps/agentic-workbench/src/entities/agent-run/model/agent-run-workspace.ts#L156-L198)이다. 기존 설계 문서도 layout을 이진 split tree로 표현하고 panel ID와 run ID를 함께 검증한다. ([에이전트 런 탭·타일 워크스페이스](agent-run-tile-workspace.md))
+현재 작업창은 최대 8개의 에이전트 탭을 관리한다. 선택한 패널을 표시하고 나머지 탭도 실행 상태와 초안을 유지한다. 이 문서에서 제안하는 pane·Coordinator 명령은 별도의 CLI 설계안이다. [에이전트 탭 사용법](agent-run-tile-workspace.md)
 
 하지만 이 상태는 frontend `WorktreeAgentRunArea`가 소유한다. backend의 `sync_agent_workspace`는 frontend가 보낸 snapshot을 in-memory registry에 반영할 뿐이다. ([`tauri_commands.rs` 990–1011행](../apps/agentic-workbench/src-tauri/src/inbound/tauri_commands.rs#L990-L1011)) CLI와 UI가 동시에 layout을 바꾸려면 서버가 canonical aggregate를 소유해야 한다. 그렇지 않으면 CLI mutation 직후 다음 UI sync가 상태를 덮어쓸 수 있다.
 
@@ -1708,7 +1699,7 @@ Task, Node, Run, Pane을 별도 entity로 유지한다.
 | [`in_memory_runtime_event_journal.rs`](../apps/agentic-workbench/src-tauri/src/infrastructure/in_memory_runtime_event_journal.rs) | run당 512 event retention과 replay gap |
 | [`acp-agent-core/terminal.rs`](../crates/acp-agent-core/src/infrastructure/acp/terminal.rs) | 현재 ACP tool terminal은 pipe capture이며 interactive PTY가 아님 |
 | [`agentic-workbench/package.json`](../apps/agentic-workbench/package.json) | 현재 xterm.js dependency가 없고 React 19/Tauri 2 기반임 |
-| [에이전트 런 탭·타일 워크스페이스](agent-run-tile-workspace.md) | layout과 panel exchange의 기존 설계 결정 |
+| [에이전트 탭 사용법](agent-run-tile-workspace.md) | 현재 작업창의 세션 전환과 입력 동작 |
 | [Main Coordinator 오케스트레이션](agent-orchestration-workspace.md) | task/run/presentation 분리와 child policy |
 | [서버-클라이언트 전환 조사](client-server-architecture-research.md) | typed Workbench, HTTP/WS, CLI JSON/JSONL, daemon migration |
 

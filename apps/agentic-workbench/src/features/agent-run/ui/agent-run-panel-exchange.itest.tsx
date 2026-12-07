@@ -158,7 +158,7 @@ async function scenario({ drainFirst = true }: { drainFirst?: boolean } = {}) {
   cleanup.push(() => events.close());
   const network = createNetworkEvents({ events, client });
   network.noteBench(bench);
-  const http = createHttpTransport({ client: screenClient, ensureWindowBench: async () => bench, windowLabel: "session-a", events: network });
+  const http = createHttpTransport({ client: screenClient, ensureWindowBench: async () => bench, events: network });
   // 패널이 보낸 command를 기록한다(전송은 그대로 실제 서버로).
   const recorded: Recorded[] = [];
   /** Codex r12: 패널이 받은 run lifecycle(`<runId>:<status>`). 패널 callback이 끝난 뒤 적는다 — 적혔으면 패널이 처리했다. */

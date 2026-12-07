@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ProjectWorktreeSessionPage } from "./project-worktree-session-page";
 
 const meta = {
-  title: "Pages/Project Worktree/Orchestrated Session",
+  title: "Pages/Project Worktree/Agent Sessions",
   component: ProjectWorktreeSessionPage,
   args: {
     project: {
@@ -14,7 +14,7 @@ const meta = {
     },
     worktree: {
       path: "/workspace/agentic-workspace",
-      branch: "codex/agent-orchestration",
+      branch: "codex/session-tabs",
       head: "0123456",
       status: "clean",
       canDelete: true,
@@ -24,4 +24,4 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const TabAndTileWorkspace: Story = {};
+export const SessionTabs: Story = {};

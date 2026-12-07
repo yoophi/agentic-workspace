@@ -1,0 +1,97 @@
+{
+  "edges": [
+    {
+      "source": "trace",
+      "target": "layout"
+    },
+    {
+      "source": "trace",
+      "target": "prompt"
+    },
+    {
+      "source": "layout",
+      "target": "detach"
+    },
+    {
+      "source": "prompt",
+      "target": "detach"
+    },
+    {
+      "source": "detach",
+      "target": "cleanup"
+    },
+    {
+      "source": "detach",
+      "target": "verify"
+    },
+    {
+      "source": "cleanup",
+      "target": "verify"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "scope",
+      "kind": "context",
+      "prompt": "한 작업창에서 대화 패널을 하나씩 표시하고 탭으로 직접 연 세션을 전환한다. 선택한 세션의 입력창은 해당 세션으로 직접 전송한다. AW·aw-tui가 같은 run을 볼 때 프롬프트와 응답을 공유하는 #235 동작을 보존한다. 변경 문서는 docs/*.md에 한국어로 작성한다.",
+      "title": "AW agent-run 타일·코디네이터 제거",
+      "x": 0.0,
+      "y": 0.0
+    },
+    {
+      "id": "trace",
+      "kind": "task",
+      "prompt": "WorktreeAgentRunArea, AgentRunPanelTabs, AgentRunTileLayout, AgentRunRuntimeHost와 panel 상태를 읽는다. 창 시작의 workspace bootstrap/recover, run 시작의 prepare/bind, 전송·handoff·child task, MCP 주입, Tauri·서버 호출을 연결해 확인한다. aw-tui·CLI가 쓰는 bench/run 수명주기와 orchestration 계약을 확인해 제거할 AW 전용 호출과 호환성 유지 지점을 정한다.",
+      "status": "done",
+      "title": "타일·코디네이터 의존성 확인",
+      "x": 0.0,
+      "y": 170.0
+    },
+    {
+      "id": "layout",
+      "kind": "task",
+      "prompt": "AgentRunTileLayout과 타일 토글, 타일 분할·크기·선택 상태, 전용 렌더링·스토리를 제거한다. 기존 저장 설정의 타일 모드는 탭으로 읽히게 한다. 활성 탭 하나만 표시하고 탭 사이를 전환해도 실행·초안·대화 기록이 유지되는지 확인한다. 작업창의 파일·Git 등 보조 패널은 기존 동작을 유지한다.",
+      "status": "done",
+      "title": "타일을 제거하고 탭 전환만 남기기",
+      "x": 260.0,
+      "y": 90.0
+    },
+    {
+      "id": "prompt",
+      "kind": "task",
+      "prompt": "AgentRunPanel의 입력과 큐가 현재 패널의 run 시작·재개·steer 경로를 사용하도록 한다. Main Coordinator 준비·결합·인계 및 남아 있는 위임·다중 대상 전송 진입점을 제거한다. 새 세션과 활성 세션에 입력하면 해당 run에 한 번만 제출되며 에이전트 설정과 권한 요청이 정상 동작해야 한다.",
+      "status": "done",
+      "title": "프롬프트를 현재 세션에 직접 전송",
+      "x": 260.0,
+      "y": 225.0
+    },
+    {
+      "id": "detach",
+      "kind": "task",
+      "prompt": "창 열기·재연결·닫기에서 coordinator workspace에 묶인 코드와 child-task rail, 승격, 인계 UI를 제거한다. 일반 bench/run 생성·재연결·정리는 기존 지원 경로로 연결한다. AW가 시작한 일반 run에 coordinator 전용 컨텍스트와 위임 도구가 노출되지 않는지 확인한다. 기존 데이터는 삭제하지 않고 다른 클라이언트가 사용하는 공유 계약을 보존한다.",
+      "status": "done",
+      "title": "AW에서 코디네이터 수명주기 분리",
+      "x": 520.0,
+      "y": 170.0
+    },
+    {
+      "id": "cleanup",
+      "kind": "task",
+      "prompt": "참조가 사라진 컴포넌트, hook, 상태·저장 키, Storybook 항목, 테스트 픽스처와 전용 Tauri 명령을 정리한다. 공유 Rust/HTTP/WS/CLI 표면은 실제 호출자와 기존 데이터 호환성을 확인한다. docs의 타일과 코디네이터 사용 설명을 갱신한다.",
+      "status": "done",
+      "title": "AW 전용 코드와 문서 정리",
+      "x": 780.0,
+      "y": 95.0
+    },
+    {
+      "id": "verify",
+      "kind": "task",
+      "prompt": "프런트엔드 테스트·타입 검사와 변경된 Rust 테스트를 실행한다. macOS 개발 앱에서 탭 추가·전환·닫기, 기존 타일 설정 로드, 정상 프롬프트·권한·재연결을 확인한다. AW↔aw-tui의 양방향 사용자 프롬프트·응답 공유와 재개를 격리 데이터로 검증하고 결과를 기록한다.",
+      "status": "done",
+      "title": "AW·aw-tui 회귀 테스트",
+      "x": 780.0,
+      "y": 240.0
+    }
+  ],
+  "version": 2
+}

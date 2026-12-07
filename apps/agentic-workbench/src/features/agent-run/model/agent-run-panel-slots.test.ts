@@ -153,6 +153,8 @@ describe("agent run panel slots", () => {
     const removed = removeClosedPanel(first.state, "extra-agent-run-1");
     const removedAgain = removeClosedPanel(removed, "extra-agent-run-1");
 
+    expect(cancelClosePanel(first.state, "extra-agent-run-1")).toEqual(first.state);
+    expect(cancelClosePanel(first.state, "extra-agent-run-1", "closing")).toEqual(state);
     expect(first.activeRunId).toBe("run-extra");
     expect(second.activeRunId).toBeNull();
     expect(removed.slots.map((slot) => slot.id)).toEqual([MAIN_AGENT_RUN_PANEL_ID]);

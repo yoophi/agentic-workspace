@@ -171,7 +171,7 @@ describe.each(["compat", "http"] as const)("AgentRunPanel user boundary [%s]", (
       sessionMode: "new",
     };
     await renderAgentRunPanel({
-      panelId: "main-agent-run",
+      panelId: "primary-agent-run",
       workingDirectory: "/tmp/agent-run-panel-restored-settings",
     });
 
@@ -180,17 +180,17 @@ describe.each(["compat", "http"] as const)("AgentRunPanel user boundary [%s]", (
 
     await waitForAgentRunPanel(() =>
       document
-        .querySelector("button[aria-label='main-agent-run model']")
+        .querySelector("button[aria-label='primary-agent-run model']")
         ?.textContent?.includes("GPT-5.6") ?? false,
     );
     expect(
-      document.querySelector("button[aria-label='main-agent-run effort']")?.textContent,
+      document.querySelector("button[aria-label='primary-agent-run effort']")?.textContent,
     ).toContain("High");
   });
 
   it("renders submitted and remote prompts only from events and recalls both", async () => {
     const panel = await renderAgentRunPanel({
-      panelId: "main-agent-run",
+      panelId: "primary-agent-run",
       workingDirectory: "/tmp/prompt-journal",
       externalPromptRequest: { id: "request", text: "local submission", delivery: "send" },
     });
@@ -213,7 +213,7 @@ describe.each(["compat", "http"] as const)("AgentRunPanel user boundary [%s]", (
   it("retains journal output after a prompt error releases the composer", async () => {
     const settled = vi.fn();
     const panel = await renderAgentRunPanel({
-      panelId: "main-agent-run", workingDirectory: "/tmp/failed-run-journal", onRunSettled: settled,
+      panelId: "primary-agent-run", workingDirectory: "/tmp/failed-run-journal", onRunSettled: settled,
       externalPromptRequest: { id: "request", text: "start", delivery: "send" },
     });
     await waitForAgentRunPanel(() => invocationsFor("start_agent_run").length === 1);
@@ -230,24 +230,24 @@ describe.each(["compat", "http"] as const)("AgentRunPanel user boundary [%s]", (
 
   it("shows compact Codex settings in the panel composer and sends selections", async () => {
     const panel = await renderAgentRunPanel({
-      panelId: "main-agent-run",
+      panelId: "primary-agent-run",
       workingDirectory: "/tmp/agent-run-panel-codex-settings",
     });
 
     await waitForAgentRunPanel(() =>
-      Boolean(document.querySelector("button[aria-label='main-agent-run model']")),
+      Boolean(document.querySelector("button[aria-label='primary-agent-run model']")),
     );
     const model = document.querySelector<HTMLButtonElement>(
-      "button[aria-label='main-agent-run model']",
+      "button[aria-label='primary-agent-run model']",
     );
     const effort = document.querySelector<HTMLButtonElement>(
-      "button[aria-label='main-agent-run effort']",
+      "button[aria-label='primary-agent-run effort']",
     );
     expect(model?.textContent).toContain("Provider default");
     expect(effort?.textContent).toContain("Provider default");
 
-    await panel.selectOption("main-agent-run model", "GPT-5.6");
-    await panel.selectOption("main-agent-run effort", "High");
+    await panel.selectOption("primary-agent-run model", "GPT-5.6");
+    await panel.selectOption("primary-agent-run effort", "High");
     await panel.rerender({
       externalPromptRequest: {
         id: "production-composer-request",
@@ -298,7 +298,7 @@ describe.each(["compat", "http"] as const)("AgentRunPanel user boundary [%s]", (
     await extraPanel.unmount();
 
     await renderAgentRunPanel({
-      panelId: "main-agent-run",
+      panelId: "primary-agent-run",
       workingDirectory: "/tmp/agent-run-panel-shared-settings",
       worktreeRunConfiguration,
     });
@@ -306,7 +306,7 @@ describe.each(["compat", "http"] as const)("AgentRunPanel user boundary [%s]", (
     await waitForAgentRunPanel(
       () =>
         document
-          .querySelector("button[aria-label='main-agent-run effort']")
+          .querySelector("button[aria-label='primary-agent-run effort']")
           ?.textContent?.includes("High") ?? false,
     );
     await waitForAgentRunPanel(() => invocationsFor("save_agent_run_settings").length > 0);
@@ -322,7 +322,7 @@ describe.each(["compat", "http"] as const)("AgentRunPanel user boundary [%s]", (
       candidates: mixedCommandCandidates,
     };
     const panel = await renderAgentRunPanel({
-      panelId: "main-agent-run",
+      panelId: "primary-agent-run",
       workingDirectory: "/tmp/agent-run-panel-main",
     });
 
@@ -349,8 +349,8 @@ describe.each(["compat", "http"] as const)("AgentRunPanel user boundary [%s]", (
       candidates: mixedCommandCandidates,
     };
     const panel = await renderAgentRunPanel({
-      panelId: "child-agent-run",
-      workingDirectory: "/tmp/agent-run-panel-child",
+      panelId: "extra-agent-run-1",
+      workingDirectory: "/tmp/agent-run-panel-extra",
       variant: "extra",
     });
 
@@ -416,7 +416,7 @@ describe.each(["compat", "http"] as const)("AgentRunPanel user boundary [%s]", (
       candidates: [mixedCommandCandidates[0]],
     };
     const panel = await renderAgentRunPanel({
-      panelId: "main-agent-run",
+      panelId: "primary-agent-run",
       workingDirectory: "/tmp/agent-run-panel-empty-slash",
     });
 
@@ -451,7 +451,7 @@ describe.each(["compat", "http"] as const)("AgentRunPanel user boundary [%s]", (
       };
     }
     const panel = await renderAgentRunPanel({
-      panelId: "child-agent-run",
+      panelId: "extra-agent-run-1",
       workingDirectory: `/tmp/agent-run-panel-${status}`,
       variant: "extra",
     });
@@ -469,78 +469,42 @@ describe.each(["compat", "http"] as const)("AgentRunPanel user boundary [%s]", (
     expect(panel.promptValue()).toBe(continuedPrompt);
   });
 
-  it("does not publish an empty run before orchestration hydration", async () => {
-    const onRunStateChange = vi.fn();
+  it("launches the configured agent directly for the submitting tab", async () => {
     const panel = await renderAgentRunPanel({
-      panelId: "main-agent-run",
+      panelId: "session-tab-1",
       workingDirectory: "/tmp/agent-run-panel-main",
-      existingRunId: null,
-      existingIsRunning: false,
-      runtimeHydrated: false,
-      onRunStateChange,
     });
 
-    expect(onRunStateChange).not.toHaveBeenCalled();
-
-    await panel.rerender({ runtimeHydrated: true });
-    await waitForAgentRunPanel(() => onRunStateChange.mock.calls.length === 1);
-
-    expect(onRunStateChange).toHaveBeenLastCalledWith({
-      panelId: "main-agent-run",
-      isRunning: false,
-      activeRunId: null,
-    });
-  });
-
-  it("prepares the Main Coordinator before launching the ACP run", async () => {
-    let finishPreparing: (() => void) | undefined;
-    const preparing = new Promise<void>((resolve) => {
-      finishPreparing = resolve;
-    });
-    const onBeforeRunStart = vi.fn(() => preparing);
-    const panel = await renderAgentRunPanel({
-      panelId: "main-agent-run",
-      workingDirectory: "/tmp/agent-run-panel-main",
-      onBeforeRunStart,
-    });
-
-    // agent 목록을 불러온 뒤(모델 버튼이 있음) 입력한다 — 호환 경로에서는 렌더 직후 이미 불러온 상태였다.
     await waitForAgentRunPanel(() =>
-      Boolean(document.querySelector("button[aria-label='main-agent-run model']")),
+      Boolean(panel.container.querySelector("button[aria-label='session-tab-1 model']")),
     );
     await panel.enterPrompt("Inspect the current worktree");
     await panel.pressPromptKey("Enter");
-    await waitForAgentRunPanel(() => onBeforeRunStart.mock.calls.length === 1);
-
-    expect(invocationsFor("start_agent_run")).toEqual([]);
-    expect(
-      document.querySelector<HTMLButtonElement>(
-        "button[aria-label='main-agent-run model']",
-      )?.disabled,
-    ).toBe(true);
-    expect(
-      document.querySelector<HTMLButtonElement>(
-        "button[aria-label='main-agent-run effort']",
-      )?.disabled,
-    ).toBe(true);
-
-    finishPreparing?.();
     await waitForAgentRunPanel(() => invocationsFor("start_agent_run").length === 1);
 
-    expect(invocationsFor("start_agent_run")[0]).toMatchObject({
-      panelId: "main-agent-run",
-      request: {
-        goal: "Inspect the current worktree",
-        agentId: "codex",
-        cwd: "/tmp/agent-run-panel-main",
+    expect(invocationsFor("start_agent_run")).toMatchObject([
+      {
+        panelId: "session-tab-1",
+        request: {
+          goal: "Inspect the current worktree",
+          agentId: "codex",
+          cwd: "/tmp/agent-run-panel-main",
+        },
       },
-    });
+    ]);
+    for (const label of ["model", "effort"]) {
+      expect(
+        panel.container.querySelector<HTMLButtonElement>(
+          `button[aria-label='session-tab-1 ${label}']`,
+        )?.disabled,
+      ).toBe(true);
+    }
   });
 
   it("starts a run for an exchange prompt with the exchange delivery key (043 T036)", async () => {
     const recordedBefore = server?.calls.length ?? 0;
     await renderAgentRunPanel({
-      panelId: "main-agent-run",
+      panelId: "primary-agent-run",
       workingDirectory: "/tmp/agent-run-panel-main",
       externalPromptRequest: { id: "x-42", text: "Handle the peer request", exchangeRequestId: "x-42" },
     });
@@ -586,7 +550,7 @@ describe.each(["compat", "http"] as const)("AgentRunPanel user boundary [%s]", (
 
   it("discards a removed exchange prompt on the server and does not steer it", async () => {
     const panel = await renderAgentRunPanel({
-      panelId: "main-agent-run",
+      panelId: "primary-agent-run",
       workingDirectory: "/tmp/agent-run-panel-main",
       externalPromptRequest: { id: "start-1", text: "Work on the task", delivery: "send" },
     });
@@ -637,10 +601,9 @@ describe.each(["compat", "http"] as const)("AgentRunPanel user boundary [%s]", (
 
   it("drives the same prompt and run-event contract in an additional panel", async () => {
     const panel = await renderAgentRunPanel({
-      panelId: "child-agent-run",
-      workingDirectory: "/tmp/agent-run-panel-child",
+      panelId: "extra-agent-run-1",
+      workingDirectory: "/tmp/agent-run-panel-extra",
       variant: "extra",
-      initialPermissionMode: "readOnly",
     });
 
     await panel.enterPrompt("Review the proposed change");
@@ -652,12 +615,12 @@ describe.each(["compat", "http"] as const)("AgentRunPanel user boundary [%s]", (
       request: { runId: string };
     };
     expect(startInvocation).toMatchObject({
-      panelId: "child-agent-run",
+      panelId: "extra-agent-run-1",
       request: {
         goal: "Review the proposed change",
         agentId: "codex",
-        cwd: "/tmp/agent-run-panel-child",
-        permissionMode: "readOnly",
+        cwd: "/tmp/agent-run-panel-extra",
+        permissionMode: "default",
       },
     });
 
@@ -770,7 +733,7 @@ describe("AgentRunPanel when a cancel is not known to have reached the server (C
 
   async function busyRunWithAQueuedExchange() {
     const panel = await renderAgentRunPanel({
-      panelId: "main-agent-run",
+      panelId: "primary-agent-run",
       workingDirectory: "/tmp/agent-run-panel-main",
       externalPromptRequest: { id: "start-1", text: "Work on the task", delivery: "send" },
     });
@@ -1233,7 +1196,7 @@ it("opens the CLI run in its original bench and displays retained terminal outpu
     if (command === "window_cli_replay") return { events: [{ sequence: 514, event: { type: "terminal", operation: "output", message: "one\ntwo" } }], lastSequence: 514, gapDetected: true, terminal: true };
     return fallback(command, args);
   });
-  const panel = await renderAgentRunPanel({ panelId: "main-agent-run", workingDirectory: "/repo" });
+  const panel = await renderAgentRunPanel({ panelId: "primary-agent-run", workingDirectory: "/repo" });
   await panel.clickButton("CLI 세션 열기 · codex · r · idle");
   await waitForAgentRunPanel(() => document.body.textContent?.includes("expired prefix") === true);
   await waitForAgentRunPanel(() => document.body.textContent?.includes("one\ntwo") === true);
@@ -1265,4 +1228,15 @@ it("shows tool output and settlement alongside the first three locations", async
   expect(panel.container.textContent).not.toContain("four");
   expect(panel.container.textContent).toContain("first line\nsecond line");
   expect(panel.container.textContent).toContain("Ended without result");
+});
+
+it("shows a pending permission when its tab becomes active", async () => {
+  const timelineItems = [toTimelineItem("run", {
+    type: "permission", permissionId: "perm", title: "Write", requiresResponse: true,
+    options: [{ optionId: "allow", kind: "allow_once", name: "Allow" }],
+  })];
+  const panel = await renderAgentRunPanel({ workingDirectory: "/repo", timelineItems, isActive: false });
+  expect(document.querySelector('[data-option-id="allow"]')).toBeNull();
+  await panel.rerender({ isActive: true });
+  await waitForAgentRunPanel(() => Boolean(document.querySelector('[data-option-id="allow"]')));
 });

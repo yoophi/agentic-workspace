@@ -7,9 +7,6 @@ import { MarkdownViewer, MermaidExpandedView } from "@yoophi/markdown-annotation
 
 import { MarkdownPreviewToc } from "@/features/worktree-workspace/ui/markdown-preview-toc";
 import { markdownViewerComponents } from "@/features/worktree-workspace/ui/markdown-viewer-components";
-import { AgentPeerMessageDialog } from "@/features/agent-run/ui/agent-peer-message-dialog";
-import { AgentRunWorkspaceToolbar } from "@/features/agent-run/ui/agent-run-workspace-toolbar";
-import type { AgentRunViewMode } from "@/entities/agent-run/model/agent-run-workspace";
 import { WorkspacePanelSelector } from "@/features/worktree-workspace/ui/workspace-panel-selector";
 import {
   toggleWorkspacePanel,
@@ -404,51 +401,6 @@ export const WorktreeMarkdownPreviewMermaidExpanded: Story = {
       />
     </div>
   ),
-};
-
-export const AgentRunWorkspaceControls: Story = {
-  render: function AgentRunWorkspaceControlsStory() {
-    const [viewMode, setViewMode] = useState<AgentRunViewMode>("tiles");
-    const [dialogOpen, setDialogOpen] = useState(false);
-
-    return (
-      <div className="grid max-w-2xl gap-6">
-        <div className="overflow-hidden rounded-md border">
-          <AgentRunWorkspaceToolbar
-            viewMode={viewMode}
-            onViewModeChange={setViewMode}
-            onAddPanel={() => undefined}
-          />
-          <div className="p-4 text-sm text-muted-foreground">
-            현재 보기: {viewMode === "tiles" ? "타일" : "탭"}
-          </div>
-        </div>
-        <Button className="w-fit" onClick={() => setDialogOpen(true)}>
-          피어 메시지 열기
-        </Button>
-        <AgentPeerMessageDialog
-          open={dialogOpen}
-          sourcePanelId="main-agent-run"
-          peers={[
-            {
-              panelId: "extra-agent-run-1",
-              title: "Review",
-              runId: "run-review",
-              status: "running",
-            },
-            {
-              panelId: "extra-agent-run-2",
-              title: "Tests",
-              runId: null,
-              status: "idle",
-            },
-          ]}
-          onOpenChange={setDialogOpen}
-          onSubmit={async () => undefined}
-        />
-      </div>
-    );
-  },
 };
 
 export const WorkspacePanelSelectorStates: Story = {

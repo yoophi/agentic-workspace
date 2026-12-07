@@ -1,6 +1,6 @@
 import { CircleIcon, PlusIcon, XIcon } from "lucide-react";
 
-import type { AgentRunPanelSlot } from "@/features/agent-run/model/agent-run-panel-slots";
+import { MAX_AGENT_RUN_PANELS, type AgentRunPanelSlot } from "@/features/agent-run/model/agent-run-panel-slots";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -38,6 +38,8 @@ export function AgentRunPanelTabs({
               <button
                 type="button"
                 role="tab"
+                id={`${slot.id}-tab`}
+                aria-controls={`${slot.id}-tabpanel`}
                 aria-selected={isActive}
                 disabled={slot.closeState === "closing"}
                 className="flex h-full min-w-0 items-center gap-1.5 px-2.5"
@@ -75,6 +77,7 @@ export function AgentRunPanelTabs({
         aria-label="Extra agent panel 추가"
         className="size-8 shrink-0"
         onClick={onAddExtraPanel}
+        disabled={slots.length >= MAX_AGENT_RUN_PANELS}
       >
         <PlusIcon className="size-4" />
       </Button>
