@@ -9,7 +9,9 @@ use std::{
 };
 
 use acp_agent_core::domain::run::AgentRunRequest;
-use workbench_core::ports::desktop_bridge::{LaunchContext, RunLaunchDecorator};
+use workbench_core::ports::desktop_bridge::{
+    LaunchContext, OrchestrationLaunchRole, RunLaunchDecorator,
+};
 
 use crate::mcp::{
     AW_MCP_RUN_ID_ENV, AW_MCP_TOKEN_ENV, AW_MCP_URL_ENV, McpLaunchEnv, McpServerState,
@@ -43,7 +45,11 @@ impl RunLaunchDecorator for McpLaunchDecorator {
             .mcp
             .get()
             .ok_or_else(|| MESSAGE_MCP_NOT_READY.to_owned())?;
-        inject_mcp_launch_env(request, mcp.launch_env(&context.run_id));
+        inject_mcp_launch_env(
+            request,
+            mcp.launch_env(&context.run_id),
+            context.orchestration.as_ref(),
+        );
         Ok(())
     }
 
@@ -54,13 +60,17 @@ impl RunLaunchDecorator for McpLaunchDecorator {
     }
 }
 
-pub fn inject_mcp_launch_env(request: &mut AgentRunRequest, env: McpLaunchEnv) {
+pub fn inject_mcp_launch_env(
+    request: &mut AgentRunRequest,
+    env: McpLaunchEnv,
+    role: Option<&OrchestrationLaunchRole>,
+) {
     let agent_env = request.agent_env.get_or_insert_with(BTreeMap::new);
     agent_env.insert(AW_MCP_URL_ENV.to_string(), env.url.clone());
     agent_env.insert(AW_MCP_TOKEN_ENV.to_string(), env.token.clone());
     agent_env.insert(AW_MCP_RUN_ID_ENV.to_string(), env.run_id.clone());
     request.mcp_servers.push(env.server_config());
-    request.goal = with_mcp_agent_instructions(&request.goal, &env.agent_instructions());
+    request.goal = with_mcp_agent_instructions(&request.goal, &env.agent_instructions(role));
 }
 
 pub fn with_mcp_agent_instructions(goal: &str, instructions: &str) -> String {
@@ -89,6 +99,7 @@ mod tests {
                 token: "secret".into(),
                 run_id: "run-1".into(),
             },
+            None,
         );
         let env = request.agent_env.as_ref().unwrap();
         assert_eq!(

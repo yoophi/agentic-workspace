@@ -25,7 +25,10 @@ use axum::{
 };
 use serde_json::{Value, json};
 use tokio::net::TcpListener;
-use workbench_core::application::workbench_runtime::WorkbenchRuntime;
+use workbench_core::{
+    application::workbench_runtime::WorkbenchRuntime,
+    ports::desktop_bridge::OrchestrationLaunchRole,
+};
 
 pub mod agent_exchange_tool;
 pub mod capability_registry;
@@ -75,7 +78,16 @@ impl McpLaunchEnv {
         }
     }
 
-    pub fn agent_instructions(&self) -> String {
+    pub fn agent_instructions(&self, role: Option<&OrchestrationLaunchRole>) -> String {
+        let role_tools = match role {
+            Some(OrchestrationLaunchRole::Coordinator { .. }) => {
+                "\n- Create, monitor, wait for, and collect direct Child tasks with the `aw_*_child_*` tools."
+            }
+            Some(OrchestrationLaunchRole::Child { .. }) => {
+                "\n- Inspect your own task and report progress, input requests, blocked state, and the final result with the `aw_report_*` tools."
+            }
+            None => "",
+        };
         format!(
             r#"## Agentic Workbench MCP tools
 
@@ -86,9 +98,7 @@ Available tools:
 - `set_window_title`: change only the current Worktree Session window title.
 - `list_peer_agents`: list other agent-run panels in this same session window.
 - `send_message_to_agent`: send a scoped `send`, `queue`, or `draft` message to a listed peer.
-- `get_agent_exchange_status`: inspect the final delivery status of a sent message.
-- Main Coordinator runs can create, monitor, wait for, and collect direct Child tasks with `aw_*_child_*` tools.
-- Child runs can inspect their own task and report progress, input requests, blocked state, and the final result with `aw_report_*` tools.
+- `get_agent_exchange_status`: inspect the final delivery status of a sent message.{role_tools}
 
 When the user asks to change, label, rename, or summarize the current session/window title, call `set_window_title` with:
 - `runId`: `{run_id}`
@@ -475,7 +485,7 @@ mod tests {
     fn launch_env_builds_agent_instructions() {
         let state = test_state();
 
-        let instructions = state.launch_env("run-1").agent_instructions();
+        let instructions = state.launch_env("run-1").agent_instructions(None);
 
         assert!(instructions.contains(AW_MCP_SERVER_NAME));
         assert!(instructions.contains("set_window_title"));
@@ -483,5 +493,7 @@ mod tests {
         assert!(instructions.contains("send_message_to_agent"));
         assert!(instructions.contains("runId`: `run-1`"));
         assert!(instructions.contains("If the title tool fails"));
+        assert!(!instructions.contains("aw_*_child_*"));
+        assert!(!instructions.contains("aw_report_*"));
     }
 }

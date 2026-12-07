@@ -1897,6 +1897,7 @@ mod tests {
                 token: "secret".into(),
                 run_id: "run-1".into(),
             },
+            None,
         );
 
         let env = request.agent_env.unwrap();
