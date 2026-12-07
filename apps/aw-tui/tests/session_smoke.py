@@ -277,13 +277,19 @@ def shared_run(root, report):
     command = shlex.join([sys.executable, str(agent), "--echo", "--load-session", "fake-session",
                           "--history-file", str(root / "history"), "--log", str(report / "agent.log")])
     catalog = root / "catalog.json"
-    catalog.write_text(json.dumps([dict(id="claude-code", label="Test agent", command=command)]))
+    # The desktop's ordinary primary tab starts its default Codex profile in the same fixture.
+    catalog.write_text(json.dumps([dict(id="claude-code", label="Test agent", command=command),
+                                   dict(id="codex", label="Test Codex", command=command)]))
     env = {**os.environ, "HOME": str(home), "CLAUDE_CONFIG_DIR": str(home / ".claude"),
            "ACP_AGENT_CATALOG_PATH": str(catalog)}
     data_dir = root
     if os.environ.get("AW_PARITY_DATA_DIR"):
         data_dir = Path(os.environ["AW_PARITY_DATA_DIR"])
         data_dir.mkdir(mode=0o700, exist_ok=False)
+    (data_dir / "worktree-workspace-layouts.json").write_text(json.dumps([{
+        "workingDirectory": str(directory), "outerPanelWidthPx": 414,
+        "panelWidthsPx": {"files": 210}, "viewMode": "tiles",
+    }]))
     descriptor = data_dir / "workbench/server/server.json"
     tmux = ["tmux", "-L", f"aw-parity-{os.getpid()}"]
     target = "fresh"
@@ -397,7 +403,11 @@ def shared_run(root, report):
             (report / "tui-resumed.txt").write_text(screen)
             journal(resumed, "resumed-journal")
             publish("resume-ready", resumed)
-            wait_for("resume-confirmed")
+            assert wait_for("resume-confirmed")["sessionTabsVerified"]
+            submitted = [json.loads(line.split(":", 2)[2]) for line in
+                         (report / "agent.log").read_text().splitlines() if line.startswith("prompt-text:")]
+            ordinary, = [text for text in submitted if text.endswith("ordinary desktop tab")]
+            assert "aw_*_child_*" not in ordinary and "aw_report_*" not in ordinary, ordinary
             keys("C-c")
             expect("TUI_EXIT=0")
         except Exception as error:

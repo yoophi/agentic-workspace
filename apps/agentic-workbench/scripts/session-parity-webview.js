@@ -55,6 +55,8 @@ async function verify() {
     });
     return;
   }
+  const layout = await native.invoke("get_worktree_workspace_layout", { workingDirectory: ready.cwd });
+  if (layout?.panelWidthsPx.files !== 210) throw new Error("Saved workspace width did not load");
   const resumedAtLaunch = await read("resume-ready");
   if (resumedAtLaunch) return verifyResumed(resumedAtLaunch);
   await openRun(ready.runId);
@@ -96,6 +98,30 @@ async function verify() {
   // Reattach after the old run ends so the worktree list is fetched for this open, just as for a late reader.
   location.reload();
 }
+async function verifySessionTabs() {
+  const tablist = await waitFor(() => document.querySelector('[role="tablist"][aria-label="Agent panels"]'), "session tabs");
+  const tabs = () => [...tablist.querySelectorAll('[role="tab"]')];
+  const activePanel = () => {
+    const panels = [...document.querySelectorAll('[role="tabpanel"]')].filter(el => el.getClientRects().length);
+    return panels.length === 1 && panels[0];
+  };
+  const primary = await waitFor(activePanel, "one visible agent panel");
+  const input = primary.querySelector('textarea[placeholder="선택한 worktree에서 실행할 작업을 입력하세요."]');
+  const prompt = "ordinary desktop tab";
+  Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(input, prompt);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  document.querySelector('button[aria-label="Extra agent panel 추가"]').click();
+  await waitFor(() => tabs().length === 2 && activePanel() && activePanel() !== primary, "new active tab");
+  tabs()[0].click();
+  await waitFor(() => activePanel() === primary && input.value === prompt, "restored primary draft");
+  tablist.querySelector('button[aria-label$=" 닫기"]').click();
+  await waitFor(() => tabs().length === 1 && activePanel() === primary, "closed extra tab");
+  const run = await waitFor(() => buttons(primary).find(btn => btn.textContent.trim() === "Run" && !btn.disabled), "ready to start");
+  run.click();
+  const allow = await waitFor(pending, "ordinary tab permission");
+  allow.click();
+  await waitFor(() => !pending() && primary.textContent.includes(prompt), "ordinary tab conversation");
+}
 async function verifyResumed(resumed) {
   await save("desktop-progress", { stage: "opening resumed", runId: resumed.runId });
   await openRun(resumed.runId);
@@ -103,7 +129,10 @@ async function verifyResumed(resumed) {
   await waitFor(() => messages().filter(row => expectedPrompts.includes(row)).length >= 2, "restored prompts");
   const restored = messages().filter(row => expectedPrompts.includes(row));
   if (JSON.stringify(restored) !== JSON.stringify(expectedPrompts)) throw new Error("Duplicate or reordered user history");
-  await save("resume-confirmed", { runId: resumed.runId, restored, rows: rows() });
+  const resumedRows = rows();
+  conversation().querySelector('[data-slot="dialog-close"]').click();
+  await verifySessionTabs();
+  await save("resume-confirmed", { runId: resumed.runId, restored, rows: resumedRows, sessionTabsVerified: true });
 }
 verify().catch(async error => {
   const detail = { source: "native-webview", error: String(error), route: location.hash,
