@@ -7,4 +7,5 @@ commands.allow = [
   "read_markdown_file",
   "request_open_document_tab",
   "request_open_document_window",
+  "agent_connection",
 ]

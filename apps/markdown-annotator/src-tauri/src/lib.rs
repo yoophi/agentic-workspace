@@ -4,6 +4,7 @@ mod domain;
 mod inbound;
 mod infrastructure;
 
+use inbound::agent::{Desktop, agent_connection};
 use inbound::tauri_commands::{
     DocumentWatcherState, check_cli_installed, focus_any_window, initial_cli_args, install_cli,
     open_document_from_cli_args, open_welcome_window, read_markdown_file,
@@ -35,6 +36,12 @@ pub fn run() {
             if let WindowEvent::Destroyed = event {
                 let state = window.state::<DocumentWatcherState>();
                 let _ = state.stop_for_window(window.label());
+                // 창이 닫히면 그 창의 작업대와 에이전트 세션도 닫는다.
+                let app = window.app_handle().clone();
+                let label = window.label().to_owned();
+                tauri::async_runtime::spawn(async move {
+                    app.state::<Desktop>().retire(&label).await;
+                });
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -44,12 +51,20 @@ pub fn run() {
             start_markdown_document_watcher,
             stop_markdown_document_watcher,
             request_open_document_tab,
-            request_open_document_window
+            request_open_document_window,
+            agent_connection
         ])
         .manage(DocumentWatcherState::new())
+        .setup(|app| {
+            app.manage(Desktop::new(app.handle())?);
+            Ok(())
+        })
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
         .run(move |app, event| {
+            if matches!(event, RunEvent::Exit) {
+                tauri::async_runtime::block_on(app.state::<Desktop>().shutdown());
+            }
             if let RunEvent::Ready = event
                 && app.webview_windows().is_empty()
             {
