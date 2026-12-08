@@ -168,9 +168,11 @@ where
         // 래퍼(npx 등)가 띄운 실제 agent까지 함께 끝낼 수 있게 자기 프로세스 그룹에 둔다.
         #[cfg(unix)]
         child.process_group(0);
-        let mut child = child
-            .spawn()
-            .with_context(|| spawn_agent_error_context(&agent_command, &agent_argv[0]))?;
+        let mut child = AgentProcess(
+            child
+                .spawn()
+                .with_context(|| spawn_agent_error_context(&agent_command, &agent_argv[0]))?,
+        );
 
         let stdin = child
             .stdin
@@ -377,7 +379,7 @@ fn spawn_agent_error_context(agent_command: &str, program: &str) -> String {
 
 pub struct AcpSessionSetup {
     pub session: Arc<AcpSession>,
-    pub child: Child,
+    pub child: AgentProcess,
     pub read_task: JoinHandle<Result<()>>,
     pub stderr_task: Option<JoinHandle<()>>,
 }
@@ -454,7 +456,7 @@ where
     S: RunEventSink,
 {
     launch_intent: SessionLaunchIntent,
-    child: Child,
+    child: AgentProcess,
     read_task: JoinHandle<Result<()>>,
     stderr_task: Option<JoinHandle<()>>,
     session: Arc<AcpSession>,
@@ -823,9 +825,32 @@ fn normalize_workspace(path: &str) -> Result<PathBuf> {
     normalize_path(&expand_tilde(path))
 }
 
+/// 자기 프로세스 그룹에서 도는 agent. 세션을 닫으면 실행 중인 future가 abort되어 이 값이 그대로 drop되는데,
+/// `kill_on_drop`은 직계 자식(래퍼)만 끝내므로 drop에서도 그룹 전체를 끝낸다.
+pub struct AgentProcess(Child);
+
+impl std::ops::Deref for AgentProcess {
+    type Target = Child;
+    fn deref(&self) -> &Child {
+        &self.0
+    }
+}
+
+impl std::ops::DerefMut for AgentProcess {
+    fn deref_mut(&mut self) -> &mut Child {
+        &mut self.0
+    }
+}
+
+impl Drop for AgentProcess {
+    fn drop(&mut self) {
+        kill_agent(&mut self.0);
+    }
+}
+
 /// agent 프로세스를 끝낸다. `npx` 같은 래퍼만 죽이면 그 자식인 실제 agent가 고아로 남아 세션을 계속 쥐고,
 /// 같은 세션의 `session/load`가 "already has an active writer"로 거절된다. 그래서 그룹 전체에 보낸다.
-fn kill_agent(child: &mut tokio::process::Child) {
+fn kill_agent(child: &mut Child) {
     #[cfg(unix)]
     if let Some(pid) = child.id() {
         // SAFETY: pid는 `process_group(0)`으로 띄운 자식이라 그 자신이 그룹 리더다.
