@@ -47,7 +47,14 @@ pub(super) fn discover_models() -> Option<Options> {
     result
 }
 
-async fn query_models() -> Result<Options> {
+type AppServer = (
+    tokio::process::Child,
+    tokio::process::ChildStdin,
+    tokio::io::Lines<BufReader<tokio::process::ChildStdout>>,
+);
+
+/// initialize까지 마친 Codex App Server. 호출자가 끝나면 child를 종료한다.
+pub(super) async fn app_server() -> Result<AppServer> {
     let mut child = Command::new(resolve_program("npx"))
         .args([
             "-y",
@@ -71,35 +78,56 @@ async fn query_models() -> Result<Options> {
             .ok_or_else(|| anyhow!("missing stdout"))?,
     )
     .lines();
+    send(&mut input, json!({"id":1,"method":"initialize","params":{"clientInfo":{"name":"aw-model-discovery","version":env!("CARGO_PKG_VERSION")}}})).await?;
+    receive(&mut lines, 1).await?;
+    send(&mut input, json!({"method":"initialized"})).await?;
+    Ok((child, input, lines))
+}
+
+async fn query_models() -> Result<Options> {
+    let (mut child, mut input, mut lines) = app_server().await?;
     let result = async {
-        send(&mut input, json!({"id":1,"method":"initialize","params":{"clientInfo":{"name":"aw-model-discovery","version":env!("CARGO_PKG_VERSION")}}})).await?;
-        receive(&mut lines, 1).await?;
-        send(&mut input, json!({"method":"initialized"})).await?;
         let mut cursor = Value::Null;
         let mut entries = Vec::new();
         // 모든 페이지를 읽되 잘못된 cursor로 무한 반복하지 않는다.
         for id in 2..102 {
-            send(&mut input, json!({"id":id,"method":"model/list","params":{"limit":100,"cursor":cursor}})).await?;
+            send(
+                &mut input,
+                json!({"id":id,"method":"model/list","params":{"limit":100,"cursor":cursor}}),
+            )
+            .await?;
             let result = receive(&mut lines, id).await?;
-            entries.extend(result.get("data").and_then(Value::as_array).ok_or_else(|| anyhow!("invalid model/list response"))?.iter().cloned());
+            entries.extend(
+                result
+                    .get("data")
+                    .and_then(Value::as_array)
+                    .ok_or_else(|| anyhow!("invalid model/list response"))?
+                    .iter()
+                    .cloned(),
+            );
             let next = result.get("nextCursor").cloned().unwrap_or(Value::Null);
-            if next.is_null() { return parse_models(&entries); }
-            if next == cursor { bail!("model/list repeated cursor"); }
+            if next.is_null() {
+                return parse_models(&entries);
+            }
+            if next == cursor {
+                bail!("model/list repeated cursor");
+            }
             cursor = next;
         }
         bail!("model/list exceeded page limit")
-    }.await;
+    }
+    .await;
     let _ = child.kill().await;
     let _ = child.wait().await;
     result
 }
 
-async fn send(input: &mut tokio::process::ChildStdin, value: Value) -> Result<()> {
+pub(super) async fn send(input: &mut tokio::process::ChildStdin, value: Value) -> Result<()> {
     input.write_all(format!("{value}\n").as_bytes()).await?;
     input.flush().await?;
     Ok(())
 }
-async fn receive(
+pub(super) async fn receive(
     lines: &mut tokio::io::Lines<BufReader<tokio::process::ChildStdout>>,
     id: u64,
 ) -> Result<Value> {
