@@ -2,6 +2,7 @@ import { expectTypeOf, test } from "vitest";
 
 import type {
   AgentDescriptor,
+  AgentUsage,
   AgentExchange,
   AgentRun,
   AgentRunRequest,
@@ -62,6 +63,7 @@ test("operation ids are exactly the registered operations (037 + 038 + 040 + 044
     | "worktree.getCommitFileDiff"
     | "agent.list"
     | "agent.listProviderSessions"
+    | "agent.getUsage"
     | "bench.open"
     | "bench.close"
     | "bench.requestTitle"
@@ -190,6 +192,7 @@ test("worktree queries: optional scope, text preview, history page", () => {
 test("agent queries: catalog list and provider sessions with optional cwd", () => {
   expectTypeOf<OperationMap["agent.list"]["output"]>().toEqualTypeOf<AgentDescriptor[]>();
   expectTypeOf<OperationMap["agent.listProviderSessions"]["output"]>().toEqualTypeOf<ProviderSession[]>();
+  expectTypeOf<OperationMap["agent.getUsage"]["output"]>().toEqualTypeOf<AgentUsage[]>();
   const withoutCwd: OperationMap["agent.listProviderSessions"]["input"] = { agentId: "codex" };
   void withoutCwd;
 });

@@ -1,5 +1,5 @@
 export { createAgentChatClient } from "./client";
-export type { AgentDescriptor } from "@yoophi/workbench-client";
+export type { AgentDescriptor, AgentUsage } from "@yoophi/workbench-client";
 export { AgentChatError } from "./types";
 export type {
   AgentChatClient,

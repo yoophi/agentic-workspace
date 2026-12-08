@@ -2,6 +2,7 @@
 export type * from "./generated/workbench";
 export type {
   AgentDescriptor,
+  AgentUsage,
   AgentExchange,
   AgentPanelEndpoint,
   AgentRun,

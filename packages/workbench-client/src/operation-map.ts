@@ -39,6 +39,7 @@ export type GitFileDiff = Schemas["GitFileDiffDto"];
 // 038 US3: 새 run 화면의 agent 목록과 이어 붙일 provider 세션.
 export type AgentDescriptor = Schemas["AgentDescriptorDto"];
 export type ProviderSession = Schemas["ProviderSessionDto"];
+export type AgentUsage = Schemas["AgentUsageDto"];
 // 040: 작업대(Bench)·run·교환.
 export type BenchOpenInput = Schemas["BenchOpenInput"];
 export type BenchOpenOutput = Schemas["BenchOpenOutput"];

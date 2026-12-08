@@ -39,6 +39,20 @@ export class Fixture {
     const body = JSON.parse(String(init?.body));
     this.calls.push(body);
     const { operation, input, idempotencyKey } = body;
+    if (operation === "agent.getUsage")
+      return this.json({
+        kind: "complete",
+        operation,
+        output: [
+          {
+            agentId: "fake",
+            available: true,
+            account: { email: "dev@example.com", plan: "pro" },
+            windows: [{ label: "weekly", usedPercent: 53.5 }],
+          },
+          { agentId: "other", available: false, windows: [] },
+        ],
+      });
     if (operation === "agent.list")
       return this.json({
         kind: "complete",

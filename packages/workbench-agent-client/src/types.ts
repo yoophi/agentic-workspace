@@ -1,5 +1,6 @@
 import type {
   AgentDescriptor,
+  AgentUsage,
   AgentRunRequest,
   CallOutcome,
   ConnectionInfo,
@@ -79,6 +80,8 @@ export interface AgentChatOptions {
 export interface AgentChatClient {
   connect(): Promise<CallOutcome<{ benchId: string }>>;
   listAgents(): Promise<CallOutcome<AgentDescriptor[]>>;
+  /** Account and usage-limit windows per catalog agent; `available: false` when the provider cannot report them. */
+  getAgentUsage(): Promise<CallOutcome<AgentUsage[]>>;
   createSession(options: SessionOptions): Promise<CallOutcome<{ id: string }>>;
   send(sessionId: string, text: string): Promise<CommandOutcome>;
   respondPermission(

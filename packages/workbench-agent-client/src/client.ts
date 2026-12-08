@@ -302,6 +302,12 @@ export function createAgentChatClient(
       active();
       return result;
     },
+    async getAgentUsage() {
+      active();
+      const result = await awaitActive(calls.call("agent.getUsage", {}));
+      active();
+      return result;
+    },
     async createSession(settings: SessionOptions) {
       const bench = owner();
       const epoch = currentEpoch;

@@ -52,6 +52,29 @@ describe("shared agent chat Interface", () => {
       "bench.open",
     ]);
   });
+  it("reads per-agent account and usage through a query, including unavailable agents", async () => {
+    const fixture = new Fixture();
+    const client = fixture.createClient();
+    clients.push(client);
+    await client.connect();
+    const usage = await client.getAgentUsage();
+    expect(usage.kind === "ok" && usage.output).toEqual([
+      {
+        agentId: "fake",
+        available: true,
+        account: { email: "dev@example.com", plan: "pro" },
+        windows: [{ label: "weekly", usedPercent: 53.5 }],
+      },
+      { agentId: "other", available: false, windows: [] },
+    ]);
+    const query = fixture.calls.find(
+      (call) => call.operation === "agent.getUsage",
+    )!;
+    expect(query.idempotencyKey).toBeUndefined();
+    expect(fixture.effects.map((call) => call.operation)).toEqual([
+      "bench.open",
+    ]);
+  });
   it("preserves NotApplied while offline and does not enqueue a user prompt", async () => {
     vi.useFakeTimers();
     const { fixture, client } = await ready();
