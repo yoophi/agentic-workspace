@@ -154,7 +154,8 @@ where
         // GUI 앱의 제한된 PATH로는 npx/node 등을 찾지 못하므로, 로그인 셸에서
         // 보강한 PATH로 프로그램을 절대경로로 resolve하고 자식 환경에도 주입한다.
         let program = resolve_program(&agent_argv[0]);
-        let mut child = Command::new(&program)
+        let mut child = Command::new(&program);
+        child
             .args(&agent_argv[1..])
             .current_dir(&workspace)
             // 프로필/global env(specs/008)와 보강 PATH를 함께 주입한다. env value는
@@ -163,7 +164,11 @@ where
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
-            .kill_on_drop(true)
+            .kill_on_drop(true);
+        // 래퍼(npx 등)가 띄운 실제 agent까지 함께 끝낼 수 있게 자기 프로세스 그룹에 둔다.
+        #[cfg(unix)]
+        child.process_group(0);
+        let mut child = child
             .spawn()
             .with_context(|| spawn_agent_error_context(&agent_command, &agent_argv[0]))?;
 
@@ -520,7 +525,7 @@ where
                             Err(error) => format!("ACP reader stopped: {error}"),
                         };
                         sink.emit(&run_id, RunEvent::Error { message });
-                        let _ = child.start_kill();
+                        kill_agent(&mut child);
                         child.wait().await
                     }
                 }
@@ -573,7 +578,7 @@ where
                 stderr_task,
                 ..
             } = *self;
-            let _ = child.start_kill();
+            kill_agent(&mut child);
             let _ = child.wait().await;
             read_task.abort();
             if let Some(task) = stderr_task {
@@ -816,6 +821,17 @@ fn active_turn_steer_unsupported_message() -> &'static str {
 
 fn normalize_workspace(path: &str) -> Result<PathBuf> {
     normalize_path(&expand_tilde(path))
+}
+
+/// agent 프로세스를 끝낸다. `npx` 같은 래퍼만 죽이면 그 자식인 실제 agent가 고아로 남아 세션을 계속 쥐고,
+/// 같은 세션의 `session/load`가 "already has an active writer"로 거절된다. 그래서 그룹 전체에 보낸다.
+fn kill_agent(child: &mut tokio::process::Child) {
+    #[cfg(unix)]
+    if let Some(pid) = child.id() {
+        // SAFETY: pid는 `process_group(0)`으로 띄운 자식이라 그 자신이 그룹 리더다.
+        unsafe { libc::killpg(pid as libc::pid_t, libc::SIGKILL) };
+    }
+    let _ = child.start_kill();
 }
 
 fn resume_session_id(session_id: Option<&str>, resume_policy: ResumePolicy) -> Option<String> {
