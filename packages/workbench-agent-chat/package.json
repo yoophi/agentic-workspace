@@ -1,0 +1,27 @@
+{
+  "name": "@yoophi/workbench-agent-chat",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "One agent chat session per document for desktop apps: React hook, stored choices and message helpers",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@yoophi/workbench-agent-client": "workspace:*",
+    "@yoophi/workbench-client": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "react": "^19",
+    "typescript": "^5",
+    "vitest": "^4.1.9"
+  }
+}
