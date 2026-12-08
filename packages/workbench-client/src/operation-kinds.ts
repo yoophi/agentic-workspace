@@ -3,6 +3,7 @@ import type { OperationId } from "./operation-map";
 export type OperationKind = "query" | "command";
 
 export const OPERATION_KINDS: Record<OperationId, OperationKind> = {
+  "agent.getUsage": "query",
   "agent.list": "query",
   "agent.listProviderSessions": "query",
   "agentRunSettings.get": "query",

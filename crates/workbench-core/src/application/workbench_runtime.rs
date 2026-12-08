@@ -49,6 +49,7 @@ use crate::{
     },
     ports::{
         agent_catalog_reader::AgentCatalogReader,
+        agent_usage_reader::AgentUsageReader,
         desktop_bridge::{DesktopBridge, RunLaunchDecorator, RunTerminalHook},
         event_publisher::RunEventPublisher,
         operation_ledger::{LedgerError, OperationLedger},
@@ -61,6 +62,7 @@ use crate::{
 #[derive(Clone)]
 pub struct RuntimeAdapters {
     pub agent_catalog: Arc<dyn AgentCatalogReader>,
+    pub agent_usage: Arc<dyn AgentUsageReader>,
     pub provider_sessions: Arc<dyn ProviderSessionRepository>,
     /// 이벤트 hub 한도(039). 테스트는 낮춘 값으로 overflow·정리를 재현한다.
     pub event_limits: EventHubLimits,
@@ -85,6 +87,7 @@ impl RuntimeAdapters {
             agent_catalog: Arc::new(
                 acp_agent_core::infrastructure::agent_catalog::ConfigurableAgentCatalog::from_env(),
             ),
+            agent_usage: Arc::new(crate::ports::agent_usage_reader::CliAgentUsageReader),
             provider_sessions: Arc::new(
                 crate::infrastructure::fs::provider_session_repository::FsProviderSessionRepository::new(),
             ),

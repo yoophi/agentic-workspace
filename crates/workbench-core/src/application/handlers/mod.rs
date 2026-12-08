@@ -277,6 +277,7 @@ pub fn build_registry(
     agent::register(
         &mut registry,
         &adapters.agent_catalog,
+        &adapters.agent_usage,
         &adapters.provider_sessions,
     );
     bench::register(&mut registry, benches);

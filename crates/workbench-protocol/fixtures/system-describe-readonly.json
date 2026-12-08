@@ -140,6 +140,13 @@
             ]
           },
           {
+            "id": "agent.getUsage",
+            "kind": "query",
+            "requiredScopes": [
+              "agent:read"
+            ]
+          },
+          {
             "id": "run.listToolCandidates",
             "kind": "query",
             "requiredScopes": [

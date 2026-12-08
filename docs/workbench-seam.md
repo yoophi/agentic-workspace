@@ -21,7 +21,7 @@
 | agent 실행 설정 | `agentRunSettings.get` · `save` | `agent-run-settings.json` |
 | Git(저장소 단위) | `git.listRemotes` · `listBranches` · `listWorktrees` · `createWorktree` · `deleteWorktree` | 사용자 저장소(생성·삭제는 외부 부작용) |
 | worktree(체크아웃 디렉터리 단위) | `worktree.listChanges` · `getChanges` · `getFileDiff` · `listFiles` · `readTextFile` · `listHistory` · `getGraph` · `getCommitDetail` · `getCommitFileDiff` | 사용자 저장소·파일시스템(읽기) |
-| agent | `agent.list` · `agent.listProviderSessions` | 실행 환경(환경 변수 catalog, provider 로컬 파일) |
+| agent | `agent.list` · `agent.listProviderSessions` · `agent.getUsage` | 실행 환경(환경 변수 catalog, provider 로컬 파일, provider CLI의 계정·사용량 조회) |
 
 ## 비범위
 

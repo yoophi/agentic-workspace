@@ -521,6 +521,30 @@
           }
         }
       },
+      "AgentAccountDto": {
+        "type": "object",
+        "description": "provider 계정 식별 정보. provider가 주지 않는 값은 생략된다.",
+        "properties": {
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "plan": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "organization": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "AgentCommandOverridesDto": {
         "type": "object",
         "properties": {
@@ -718,6 +742,10 @@
           "failed",
           "cancelled"
         ]
+      },
+      "AgentGetUsageInput": {
+        "type": "object",
+        "additionalProperties": false
       },
       "AgentListInput": {
         "type": "object",
@@ -1434,6 +1462,63 @@
       "AgentToolOutput": {
         "type": "object",
         "description": "오늘 MCP 도구의 structuredContent와 같은 객체."
+      },
+      "AgentUsageDto": {
+        "type": "object",
+        "description": "catalog agent 하나의 계정·사용량. 조회할 수 없는 agent는 `available: false`이고 나머지가 비어 있다.",
+        "required": [
+          "agentId",
+          "available"
+        ],
+        "properties": {
+          "agentId": {
+            "type": "string"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "account": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AgentAccountDto"
+              }
+            ]
+          },
+          "windows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentUsageWindowDto"
+            }
+          }
+        }
+      },
+      "AgentUsageWindowDto": {
+        "type": "object",
+        "description": "사용량 한도 창 하나. `label`은 \"5h\"·\"weekly\"처럼 창을 가리키고, `usedPercent`는 0~100, `resetsAt`은 RFC3339.",
+        "required": [
+          "label"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "usedPercent": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "resetsAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
       },
       "AgentWorkspaceSyncRequestDto": {
         "type": "object",
@@ -2704,6 +2789,39 @@
                 "type": "array",
                 "items": {
                   "$ref": "#/components/schemas/ProviderSessionDto"
+                }
+              },
+              "revision": {
+                "type": "integer",
+                "description": "command 성공 시 새 aggregate revision. query는 없다."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "title": "CallReply_agent_getUsage",
+            "required": [
+              "kind",
+              "operation",
+              "output"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "complete"
+                ]
+              },
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "agent.getUsage"
+                ]
+              },
+              "output": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AgentUsageDto"
                 }
               },
               "revision": {
@@ -5866,6 +5984,45 @@
               },
               "input": {
                 "$ref": "#/components/schemas/AgentListProviderSessionsInput"
+              },
+              "idempotencyKey": {
+                "$ref": "#/components/schemas/IdempotencyKey"
+              },
+              "expectedRevision": {
+                "type": "integer",
+                "description": "command에서만 의미. aggregate revision과 다르면 preconditionFailed."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "description": "서버가 상한을 적용하는 상대 시간(ms). 037은 검증만 한다."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "title": "CallRequest_agent_getUsage",
+            "required": [
+              "protocolVersion",
+              "operation",
+              "requestId",
+              "input"
+            ],
+            "properties": {
+              "protocolVersion": {
+                "type": "integer",
+                "description": "generic call/event wire 호환성 축. 037은 1만 지원한다."
+              },
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "agent.getUsage"
+                ]
+              },
+              "requestId": {
+                "$ref": "#/components/schemas/RequestId"
+              },
+              "input": {
+                "$ref": "#/components/schemas/AgentGetUsageInput"
               },
               "idempotencyKey": {
                 "$ref": "#/components/schemas/IdempotencyKey"

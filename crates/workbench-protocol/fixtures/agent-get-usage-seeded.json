@@ -1,0 +1,58 @@
+{
+  "name": "agent-get-usage-seeded",
+  "principal": "desktop",
+  "seed": {
+    "agents": [
+      {
+        "id": "codex",
+        "label": "Codex",
+        "command": "codex-acp",
+        "models": [
+          {
+            "id": "gpt-5",
+            "label": "GPT-5"
+          }
+        ]
+      },
+      {
+        "id": "claude-code",
+        "label": "Claude Code",
+        "command": "claude-code-acp",
+        "runtimeVersion": "1.0.0"
+      }
+    ]
+  },
+  "request": {
+    "protocolVersion": 1,
+    "operation": "agent.getUsage",
+    "requestId": "r-usage-1",
+    "input": {}
+  },
+  "expect": {
+    "reply": {
+      "kind": "complete",
+      "output": [
+        {
+          "agentId": "codex",
+          "available": true,
+          "account": {
+            "email": "dev@example.com",
+            "plan": "pro"
+          },
+          "windows": [
+            {
+              "label": "weekly",
+              "usedPercent": 53.5,
+              "resetsAt": "2026-12-10T07:27:00Z"
+            }
+          ]
+        },
+        {
+          "agentId": "claude-code",
+          "available": false,
+          "windows": []
+        }
+      ]
+    }
+  }
+}

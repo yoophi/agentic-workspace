@@ -203,6 +203,12 @@ export interface components {
              */
             reservations: number;
         };
+        /** @description provider 계정 식별 정보. provider가 주지 않는 값은 생략된다. */
+        AgentAccountDto: {
+            email?: string | null;
+            plan?: string | null;
+            organization?: string | null;
+        };
         AgentCommandOverridesDto: {
             globalCommand?: string | null;
             agentCommands?: {
@@ -250,6 +256,7 @@ export interface components {
         };
         /** @enum {string} */
         AgentExchangeStatusDto: "pending" | "accepted" | "delivered" | "rejected" | "failed" | "cancelled";
+        AgentGetUsageInput: Record<string, never>;
         AgentListInput: Record<string, never>;
         /** @description `cwd`가 없거나 공백이면 전체 범위. 결과는 최신순 최대 50개. 네이티브 세션 조회를 지원하지 않는 agent는 빈 목록. */
         AgentListProviderSessionsInput: {
@@ -427,6 +434,20 @@ export interface components {
         };
         /** @description 오늘 MCP 도구의 structuredContent와 같은 객체. */
         AgentToolOutput: Record<string, never>;
+        /** @description catalog agent 하나의 계정·사용량. 조회할 수 없는 agent는 `available: false`이고 나머지가 비어 있다. */
+        AgentUsageDto: {
+            agentId: string;
+            available: boolean;
+            account?: null | components["schemas"]["AgentAccountDto"];
+            windows?: components["schemas"]["AgentUsageWindowDto"][];
+        };
+        /** @description 사용량 한도 창 하나. `label`은 "5h"·"weekly"처럼 창을 가리키고, `usedPercent`는 0~100, `resetsAt`은 RFC3339. */
+        AgentUsageWindowDto: {
+            label: string;
+            /** Format: double */
+            usedPercent?: number | null;
+            resetsAt?: string | null;
+        };
         AgentWorkspaceSyncRequestDto: {
             worktreePath: string;
             /** Format: int64 */
@@ -761,6 +782,14 @@ export interface components {
             /** @enum {string} */
             operation: "agent.listProviderSessions";
             output: components["schemas"]["ProviderSessionDto"][];
+            /** @description command 성공 시 새 aggregate revision. query는 없다. */
+            revision?: number;
+        } | {
+            /** @enum {string} */
+            kind: "complete";
+            /** @enum {string} */
+            operation: "agent.getUsage";
+            output: components["schemas"]["AgentUsageDto"][];
             /** @description command 성공 시 새 aggregate revision. query는 없다. */
             revision?: number;
         } | {
@@ -1643,6 +1672,18 @@ export interface components {
             operation: "agent.listProviderSessions";
             requestId: components["schemas"]["RequestId"];
             input: components["schemas"]["AgentListProviderSessionsInput"];
+            idempotencyKey?: components["schemas"]["IdempotencyKey"];
+            /** @description command에서만 의미. aggregate revision과 다르면 preconditionFailed. */
+            expectedRevision?: number;
+            /** @description 서버가 상한을 적용하는 상대 시간(ms). 037은 검증만 한다. */
+            timeoutMs?: number;
+        } | {
+            /** @description generic call/event wire 호환성 축. 037은 1만 지원한다. */
+            protocolVersion: number;
+            /** @enum {string} */
+            operation: "agent.getUsage";
+            requestId: components["schemas"]["RequestId"];
+            input: components["schemas"]["AgentGetUsageInput"];
             idempotencyKey?: components["schemas"]["IdempotencyKey"];
             /** @description command에서만 의미. aggregate revision과 다르면 preconditionFailed. */
             expectedRevision?: number;

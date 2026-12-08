@@ -11,7 +11,10 @@ pub mod scripted_run_engine;
 
 use std::{fs, sync::Arc};
 
-use acp_agent_core::{domain::agent::AgentDescriptor, ports::agent_catalog::AgentCatalog};
+use acp_agent_core::{
+    domain::agent::{AgentAccount, AgentDescriptor, AgentUsage, AgentUsageWindow},
+    ports::agent_catalog::AgentCatalog,
+};
 use serde_json::{json, Value};
 use workbench_core::{
     application::workbench_runtime::{RuntimeAdapters, WorkbenchRuntime},
@@ -20,7 +23,10 @@ use workbench_core::{
         provider_session::{provider_kind_for, ProviderSession, SessionScope},
     },
     infrastructure::data_paths::DataPaths,
-    ports::provider_session_repository::ProviderSessionRepository,
+    ports::{
+        agent_usage_reader::AgentUsageReader,
+        provider_session_repository::ProviderSessionRepository,
+    },
 };
 use workbench_protocol::{
     AuthenticatedPrincipal, CallReply, CallRequest, IdempotencyKey, OperationId, RequestId,
@@ -34,6 +40,26 @@ pub struct StubCatalog(pub Vec<AgentDescriptor>);
 impl AgentCatalog for StubCatalog {
     fn list_agents(&self) -> Vec<AgentDescriptor> {
         self.0.clone()
+    }
+}
+
+/// 실행 환경(provider CLI)을 읽지 않는 계정·사용량 stub. `codex`만 값을 준다.
+pub struct StubAgentUsage;
+
+impl AgentUsageReader for StubAgentUsage {
+    fn agent_usage(&self, agent_id: &str) -> Option<AgentUsage> {
+        (agent_id == "codex").then(|| AgentUsage {
+            account: Some(AgentAccount {
+                email: Some("dev@example.com".into()),
+                plan: Some("pro".into()),
+                organization: None,
+            }),
+            windows: vec![AgentUsageWindow {
+                label: "weekly".into(),
+                used_percent: Some(53.5),
+                resets_at: Some("2026-12-10T07:27:00Z".into()),
+            }],
+        })
     }
 }
 
@@ -88,6 +114,7 @@ pub fn stub_adapters_with(
     let desktop = Arc::new(recording_desktop::RecordingDesktop::default());
     let mut adapters = RuntimeAdapters::production();
     adapters.agent_catalog = Arc::new(StubCatalog(agents));
+    adapters.agent_usage = Arc::new(StubAgentUsage);
     adapters.provider_sessions = Arc::new(StubProviderSessions(sessions));
     adapters.run_engine = Some(engine.clone());
     adapters.desktop = Some(desktop.clone());

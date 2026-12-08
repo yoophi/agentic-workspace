@@ -5,21 +5,22 @@ use std::{convert::Infallible, sync::Arc};
 
 use workbench_protocol::{
     operations::agent::{
-        AgentDescriptorDto, AgentListInput, AgentListProviderSessionsInput, ProviderSessionDto,
+        AgentDescriptorDto, AgentGetUsageInput, AgentListInput, AgentListProviderSessionsInput,
+        AgentUsageDto, ProviderSessionDto,
     },
     FaultCode, OperationId, RequestId, WorkbenchFault,
 };
 
 use crate::{
     application::{
-        agent_dto::{agent_descriptor_dto, provider_session_dto},
+        agent_dto::{agent_descriptor_dto, agent_usage_dto, provider_session_dto},
         handlers::query_handler,
         provider_session_service::{self, PROVIDER_SESSION_LIMIT},
         registry::Registry,
     },
     domain::errors::ProviderSessionError,
     ports::{
-        agent_catalog_reader::AgentCatalogReader,
+        agent_catalog_reader::AgentCatalogReader, agent_usage_reader::AgentUsageReader,
         provider_session_repository::ProviderSessionRepository,
     },
 };
@@ -40,6 +41,7 @@ pub fn provider_session_fault(
 pub fn register(
     registry: &mut Registry,
     agent_catalog: &Arc<dyn AgentCatalogReader>,
+    agent_usage: &Arc<dyn AgentUsageReader>,
     provider_sessions: &Arc<dyn ProviderSessionRepository>,
 ) {
     let catalog = Arc::clone(agent_catalog);
@@ -51,6 +53,20 @@ pub fn register(
                     .list_agents()
                     .iter()
                     .map(agent_descriptor_dto)
+                    .collect(),
+            )
+        }),
+    );
+    // 조회 실패도 fault가 아니라 agent별 `available: false`다(일부 provider만 로그인한 것이 보통이다).
+    let (catalog, usage) = (Arc::clone(agent_catalog), Arc::clone(agent_usage));
+    registry.register(
+        OperationId::AgentGetUsage,
+        query_handler(never, move |_: AgentGetUsageInput| {
+            Ok::<Vec<AgentUsageDto>, Infallible>(
+                catalog
+                    .list_agents()
+                    .iter()
+                    .map(|agent| agent_usage_dto(&agent.id, usage.agent_usage(&agent.id)))
                     .collect(),
             )
         }),

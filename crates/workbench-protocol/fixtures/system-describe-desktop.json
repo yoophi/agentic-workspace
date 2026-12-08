@@ -244,6 +244,13 @@
             ]
           },
           {
+            "id": "agent.getUsage",
+            "kind": "query",
+            "requiredScopes": [
+              "agent:read"
+            ]
+          },
+          {
             "id": "bench.open",
             "kind": "command",
             "requiredScopes": [

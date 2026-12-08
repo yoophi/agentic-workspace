@@ -1,8 +1,9 @@
 //! agent catalog·provider 세션 ↔ protocol DTO 변환(038 US3, research R1).
 
-use acp_agent_core::domain::agent::{AgentDescriptor, AgentOptionDescriptor};
+use acp_agent_core::domain::agent::{AgentDescriptor, AgentOptionDescriptor, AgentUsage};
 use workbench_protocol::operations::agent::{
-    AgentDescriptorDto, AgentOptionDescriptorDto, ProviderSessionDto,
+    AgentAccountDto, AgentDescriptorDto, AgentOptionDescriptorDto, AgentUsageDto,
+    AgentUsageWindowDto, ProviderSessionDto,
 };
 
 use crate::domain::provider_session::ProviderSession;
@@ -23,6 +24,29 @@ pub fn agent_descriptor_dto(agent: &AgentDescriptor) -> AgentDescriptorDto {
         models: agent.models.iter().map(option_dto).collect(),
         efforts: agent.efforts.iter().map(option_dto).collect(),
         context_sizes: agent.context_sizes.iter().map(option_dto).collect(),
+    }
+}
+
+pub fn agent_usage_dto(agent_id: &str, usage: Option<AgentUsage>) -> AgentUsageDto {
+    let available = usage.is_some();
+    let usage = usage.unwrap_or_default();
+    AgentUsageDto {
+        agent_id: agent_id.into(),
+        available,
+        account: usage.account.map(|account| AgentAccountDto {
+            email: account.email,
+            plan: account.plan,
+            organization: account.organization,
+        }),
+        windows: usage
+            .windows
+            .into_iter()
+            .map(|window| AgentUsageWindowDto {
+                label: window.label,
+                used_percent: window.used_percent,
+                resets_at: window.resets_at,
+            })
+            .collect(),
     }
 }
 

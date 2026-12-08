@@ -57,6 +57,45 @@ pub struct AgentListProviderSessionsInput {
     pub cwd: Option<String>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub struct AgentGetUsageInput {}
+
+/// provider 계정 식별 정보. provider가 주지 않는 값은 생략된다.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct AgentAccountDto {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub email: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plan: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub organization: Option<String>,
+}
+
+/// 사용량 한도 창 하나. `label`은 "5h"·"weekly"처럼 창을 가리키고, `usedPercent`는 0~100, `resetsAt`은 RFC3339.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct AgentUsageWindowDto {
+    pub label: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub used_percent: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resets_at: Option<String>,
+}
+
+/// catalog agent 하나의 계정·사용량. 조회할 수 없는 agent는 `available: false`이고 나머지가 비어 있다.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct AgentUsageDto {
+    pub agent_id: String,
+    pub available: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub account: Option<AgentAccountDto>,
+    #[serde(default)]
+    pub windows: Vec<AgentUsageWindowDto>,
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::json;

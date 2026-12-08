@@ -73,7 +73,7 @@ const fn epoch_command(id: OperationId, scope: &'static [Scope]) -> OperationSpe
 }
 
 /// `OperationId::ALL`과 같은 순서.
-pub const OPERATIONS: [OperationSpec; 95] = [
+pub const OPERATIONS: [OperationSpec; 96] = [
     query(OperationId::ProjectList, &[Scope::ProjectRead]),
     command(OperationId::ProjectCreate, &[Scope::ProjectWrite]),
     command(OperationId::ProjectUpdate, &[Scope::ProjectWrite]),
@@ -114,6 +114,7 @@ pub const OPERATIONS: [OperationSpec; 95] = [
     ),
     query(OperationId::AgentList, &[Scope::AgentRead]),
     query(OperationId::AgentListProviderSessions, &[Scope::AgentRead]),
+    query(OperationId::AgentGetUsage, &[Scope::AgentRead]),
     epoch_command(OperationId::BenchOpen, &[Scope::BenchWrite]),
     epoch_command(OperationId::BenchClose, &[Scope::BenchWrite]),
     epoch_command(OperationId::BenchRequestTitle, &[Scope::PresentationWrite]),
@@ -402,6 +403,10 @@ pub fn schema_for(id: OperationId) -> (serde_json::Value, serde_json::Value) {
         OperationId::AgentListProviderSessions => (
             agent::AgentListProviderSessionsInput::schema(),
             common::array_schema(agent::ProviderSessionDto::schema()),
+        ),
+        OperationId::AgentGetUsage => (
+            agent::AgentGetUsageInput::schema(),
+            common::array_schema(agent::AgentUsageDto::schema()),
         ),
         OperationId::BenchOpen => (
             bench::BenchOpenInput::schema(),

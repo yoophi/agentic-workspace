@@ -38,6 +38,7 @@ pub fn drain_class(operation: OperationId) -> DrainClass {
     match operation {
         OperationId::AgentList
         | OperationId::AgentListProviderSessions
+        | OperationId::AgentGetUsage
         | OperationId::AgentRunSettingsGet
         | OperationId::BenchList
         | OperationId::ExchangeGetForRun

@@ -15,6 +15,7 @@
 |---|---|---|---|
 | `agent.list` | query | Q | 조회 |
 | `agent.listProviderSessions` | query | Q | 조회 |
+| `agent.getUsage` | query | Q | 조회 |
 | `agentRunSettings.get` | query | Q | 조회 |
 | `agentRunSettings.save` | command | N | 새 작업 또는 새 데이터 변경 |
 | `bench.close` | command | C | 작업대의 run을 취소하고 자원을 푼다(활성 작업 감소) |
