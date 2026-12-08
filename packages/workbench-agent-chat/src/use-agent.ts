@@ -192,6 +192,8 @@ export function useAgent(options: AgentOptions, generation: number) {
   }) ?? [];
 
   const usage = session?.events.filter(({ event }) => event.type === "usage").pop()?.event;
+  // shortcut: like `mcpUnavailable`, the server reports a failed resume only as a diagnostic message.
+  const fresh = session?.events.filter(({ event }) => event.type === "diagnostic" && event.message.includes("starting a new session")).pop()?.event;
 
   return {
     // How full the session's context window is, as the agent last reported it.
@@ -200,6 +202,8 @@ export function useAgent(options: AgentOptions, generation: number) {
     agents, agent, model, select, session, asking, queue, loading, submit, respondPermission,
     // shortcut: the server only reports this as a diagnostic message; match a typed event when it has one.
     mcpUnavailable: !!session?.events.some(({ event }) => event.type === "diagnostic" && event.message.includes("HTTP MCP")),
+    // Why the document's earlier conversation could not be continued, when a new one was started instead.
+    resumeFailure: fresh?.type === "diagnostic" ? fresh.message : "",
     connection: snapshot?.connection,
     error: error || session?.error || session?.streamError || "",
   };
