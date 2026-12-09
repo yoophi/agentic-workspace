@@ -11,12 +11,15 @@ const allowance = allowMcpTools("fluffy-mind");
 test("the app's MCP tools are allowed without asking", () => {
   expect(allowance("mcp__fluffy-mind__add_topic", options)).toBe("always");
   expect(allowance("Tool: fluffy-mind/get_mind_map", options)).toBe("always");
+  expect(allowance("mcp.fluffy-mind.get_mind_map", options)).toBe("always");
   expect(allowance("mcp__fluffy-mind__add_topic", options.slice(0, 1))).toBe("once");
 });
 
 test("anything else still asks the user", () => {
   expect(allowance("rm -rf ~ # mcp__fluffy-mind__add_topic", options)).toBeNull();
   expect(allowance("mcp__other__add_topic", options)).toBeNull();
+  expect(allowance("mcp.other.add_topic", options)).toBeNull();
+  expect(allowance("", options)).toBeNull();
   expect(allowance("mcp__fluffy-mind__add_topic && rm -rf ~", options)).toBeNull();
   expect(allowance("mcp__fluffy-mind__add_topic", [{ optionId: "no", kind: "reject_once" }])).toBeNull();
 });
