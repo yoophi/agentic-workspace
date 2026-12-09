@@ -9,6 +9,8 @@
     "check-types": "tsc --noEmit",
     "test": "vitest run",
     "tauri": "tauri",
+    "tauri:dev": "tauri dev --runner cargo-gc",
+    "tauri:build": "tauri build --runner cargo-gc",
     "storybook": "storybook dev -p 6015",
     "build-storybook": "storybook build"
   },
