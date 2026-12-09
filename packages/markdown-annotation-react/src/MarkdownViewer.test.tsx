@@ -217,7 +217,8 @@ No tasks here.
     const elapsedCpuMs = elapsedCpuMilliseconds(startedAt);
 
     expect(html).toContain("item 2000");
-    expect(elapsedCpuMs).toBeLessThan(2_000);
+    // About 500ms on a developer machine and 2,100ms on a CI runner; the budget is there to catch a quadratic render.
+    expect(elapsedCpuMs).toBeLessThan(8_000);
   });
 
   it("exposes source ranges on annotation blocks", () => {

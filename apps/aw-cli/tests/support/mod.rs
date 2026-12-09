@@ -38,7 +38,8 @@ async fn finish_inner(mut child: Child, input: Option<&[u8]>) -> Output {
     let mut stderr = child.stderr.take().unwrap().take(16 * 1024 * 1024 + 1);
     let mut out = Vec::new();
     let mut err = Vec::new();
-    let result = tokio::time::timeout(Duration::from_secs(3), async {
+    // only guards against a hung CLI; 3s expired on a busy machine while the CLI was still working
+    let result = tokio::time::timeout(Duration::from_secs(30), async {
         let (_, read_out, read_err, status) = tokio::join!(
             async {
                 if let (Some(mut stdin), Some(input)) = (stdin, input) {
