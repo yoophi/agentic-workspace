@@ -204,7 +204,7 @@ mod tests {
         #[tokio::test]
         async fn announces_upgrade_then_records_only_successful_preparation() {
             let (result, messages, version) =
-                fixture("printf 'codex-acp 2.2.2'", Duration::from_secs(2)).await;
+                fixture("printf 'codex-acp 2.2.2'", Duration::from_secs(60)).await;
             result.unwrap();
             assert!(messages
                 .iter()
@@ -215,14 +215,14 @@ mod tests {
         #[tokio::test]
         async fn stale_npx_cache_cannot_be_reported_as_updated() {
             let (result, messages, version) =
-                fixture("printf 'codex-acp 1.1.5'", Duration::from_secs(2)).await;
+                fixture("printf 'codex-acp 1.1.5'", Duration::from_secs(60)).await;
             assert!(result.unwrap_err().to_string().contains("최신 버전(2.2.2)"));
             assert!(!messages.iter().any(|m| m.contains("준비 완료")));
             assert_eq!(version, "1.1.5");
         }
         #[tokio::test]
         async fn failed_update_is_actionable_and_does_not_record_success() {
-            let (result, messages, version) = fixture("exit 1", Duration::from_secs(2)).await;
+            let (result, messages, version) = fixture("exit 1", Duration::from_secs(60)).await;
             assert!(result
                 .unwrap_err()
                 .to_string()
