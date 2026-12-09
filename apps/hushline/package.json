@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "check-types": "tsc --noEmit",
-    "test": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "test": "cargo gc test --manifest-path src-tauri/Cargo.toml",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "preview": "vite preview",
