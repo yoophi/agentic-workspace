@@ -63,8 +63,8 @@ fn box_dev_webview_can_connect_with_its_own_origin_bound_window_token() {
 #[test]
 fn every_desktop_app_dev_origin_gets_a_window_token() {
     let server = Server::start();
-    // my-scapple, fluffy-mind, prompt-dag, box.md
-    for port in [1420, 1426, 1427, 1430] {
+    // my-scapple, markdown-annotator, fluffy-mind, prompt-dag, box.md
+    for port in [1420, 1421, 1426, 1427, 1430] {
         let (status, issued) = server.owner_call(
             "desktop.issueWindowToken",
             json!({

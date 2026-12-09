@@ -30,6 +30,8 @@ tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 tauri-plugin-single-instance = "2"
 url = "2"
+uuid = { version = "1", features = ["v4"] }
+workbench-desktop-client = { path = "../../../crates/workbench-desktop-client" }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"

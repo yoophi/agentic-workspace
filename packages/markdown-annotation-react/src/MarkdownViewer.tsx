@@ -7,6 +7,7 @@ import { transformWikilinks } from "@yoophi/markdown-annotation-core";
 import { cn } from "./cn";
 import { MermaidExpandedView } from "./MermaidExpandedView";
 import { MarkdownList } from "./markdown-components";
+import { rehypeInlineAnnotations } from "./rehype-inline-annotations";
 import { segmentTextByAnnotations } from "./segment-text";
 import type {
   MarkdownViewerBlockNote,
@@ -41,7 +42,7 @@ function InlineAnnotationMark({
   onEditInlineAnnotation,
 }: {
   annotation: MarkdownViewerInlineAnnotation;
-  children: string;
+  children: ReactNode;
   components: MarkdownViewerComponents;
   onCancelInlineAnnotation?: (annotationId: string) => void;
   onEditInlineAnnotation?: (annotationId: string) => void;
@@ -157,22 +158,31 @@ function InlineMarkdown({
   onEditInlineAnnotation?: (annotationId: string) => void;
   onLinkActivate?: (href: string) => void;
 }) {
-  if (annotations.length > 0) {
-    return (
-      <AnnotatedText
-        annotations={annotations}
-        components={components}
-        onCancelInlineAnnotation={onCancelInlineAnnotation}
-        onEditInlineAnnotation={onEditInlineAnnotation}
-      >
-        {children}
-      </AnnotatedText>
-    );
-  }
+  // 주석이 있어도 같은 ReactMarkdown 경로로 그린다. 하이라이트는 렌더 결과(hast)의
+  // text node에 끼워 넣으므로 서식이 남고 offset이 선택 기준(렌더 텍스트)과 맞는다.
+  const annotationsById = new Map(annotations.map((annotation) => [annotation.id, annotation]));
 
   return (
     <ReactMarkdown
       components={{
+        mark: ({ children: markChildren, ...props }) => {
+          const annotation = annotationsById.get(
+            String((props as Record<string, unknown>)["data-annotation-id"] ?? ""),
+          );
+          if (!annotation) {
+            return <mark>{markChildren}</mark>;
+          }
+          return (
+            <InlineAnnotationMark
+              annotation={annotation}
+              components={components}
+              onCancelInlineAnnotation={onCancelInlineAnnotation}
+              onEditInlineAnnotation={onEditInlineAnnotation}
+            >
+              {markChildren}
+            </InlineAnnotationMark>
+          );
+        },
         a: ({ children: linkChildren, href }) => (
           <a
             href={href}
@@ -188,6 +198,7 @@ function InlineMarkdown({
         ),
         p: ({ children: inlineChildren }) => <>{inlineChildren}</>,
       }}
+      rehypePlugins={annotations.length > 0 ? [rehypeInlineAnnotations(annotations)] : undefined}
       remarkPlugins={[remarkGfm]}
     >
       {transformWikilinks(children)}

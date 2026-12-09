@@ -1,9 +1,7 @@
 import {
-  CheckCircle2,
   ClipboardCopy,
   FileText,
   FolderOpen,
-  MessageSquarePlus,
   PanelLeftClose,
   PanelLeftOpen,
   StickyNote,
@@ -23,20 +21,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Select,
@@ -47,16 +31,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { AnnotationAnchor, AnnotationDraft, AnnotationType } from "@/entities/annotation";
 import {
   extractTocEntries,
   formatAnnotationsForAgent,
   parseMarkdownToBlocks,
-  type AgentPromptGoal,
   type TocEntry,
   buildBlockQuickPromptContext,
   buildDocumentQuickPromptContext,
@@ -83,10 +63,7 @@ import {
   AnnotationInputDialog,
   MarkdownToc,
   MarkdownViewer,
-  annotationTypes,
   buildViewerAnnotationMaps,
-  getAnnotationCommentLabel as annotationCommentLabel,
-  getAnnotationCommentPlaceholder as annotationCommentPlaceholder,
   getSelectionAnchors,
   getSelectionRects,
   requiresComment,
@@ -102,28 +79,11 @@ import {
 } from "@yoophi/workspace-auto-refresh";
 import { annotationDialogComponents } from "@/shared/ui/annotation-dialog-components";
 import { markdownViewerComponents } from "@/shared/ui/markdown-viewer-components";
+import { AgentChatPanel, buildChatPrompt, useDocumentAgent } from "@/features/agent-chat";
 import { standaloneQuickPromptTarget } from "@/features/quick-prompt/model/quick-prompt-target";
 import { QuickPromptDialog, type QuickPromptDialogStatus } from "@/features/quick-prompt/ui/QuickPromptDialog";
 
 const WINDOW_HIGHLIGHT_EVENT = "markdown-annotator://window-highlight";
-
-const promptGoals: Array<{ value: AgentPromptGoal; label: string; description: string }> = [
-  {
-    value: "edit-document",
-    label: "문서 수정",
-    description: "Agent가 annotation을 실제 문서 변경 요청으로 해석합니다.",
-  },
-  {
-    value: "review-reference",
-    label: "검토 참고",
-    description: "Agent가 annotation을 수정 지시가 아닌 리뷰 메모로 참고합니다.",
-  },
-  {
-    value: "custom",
-    label: "기타",
-    description: "아래 사용자 지침을 우선 따릅니다.",
-  },
-];
 
 type SelectionToolbarPosition = {
   left: number;
@@ -151,12 +111,6 @@ export function AnnotatorPage() {
   const [selectionAnchors, setSelectionAnchors] = useState<AnnotationAnchor[]>([]);
   const [annotationType, setAnnotationType] = useState<AnnotationType>("change-request");
   const [comment, setComment] = useState("");
-  const [promptGoal, setPromptGoal] = useState<AgentPromptGoal>("edit-document");
-  const [promptInstruction, setPromptInstruction] = useState("수정 요청은 문서에 반영하고, note는 참고 정보로만 사용하세요.");
-  const [promptFilePath, setPromptFilePath] = useState(() => {
-    const initial = exampleMarkdownDocuments[0];
-    return initial ? `examples/markdown-annotator/${initial.fileName}` : "";
-  });
   const [annotations, setAnnotations] = useState<AnnotationDraft[]>([]);
   const [editingAnnotationId, setEditingAnnotationId] = useState<string | null>(null);
   const [noteDialogOpen, setNoteDialogOpen] = useState(false);
@@ -181,14 +135,13 @@ export function AnnotatorPage() {
     isTauriRuntime() && !document.absolutePath.startsWith("examples/markdown-annotator/");
   const blocks = useMemo(() => parseMarkdownToBlocks(document.markdownText), [document.markdownText]);
   const tocEntries = useMemo(() => extractTocEntries(blocks), [blocks]);
+  const agent = useDocumentAgent(document.absolutePath);
   const exportText = useMemo(
     () =>
       formatAnnotationsForAgent(document.fileName, annotations, blocks, {
-        filePath: promptFilePath || document.absolutePath,
-        goal: promptGoal,
-        instruction: promptInstruction,
+        filePath: document.absolutePath,
       }),
-    [annotations, blocks, document.absolutePath, document.fileName, promptFilePath, promptGoal, promptInstruction],
+    [annotations, blocks, document.absolutePath, document.fileName],
   );
   const { annotatedBlockIds, deletedBlockIds, inlineAnnotationsByBlock, noteAnnotationsByBlock } =
     useMemo(() => buildViewerAnnotationMaps(annotations, blocks), [annotations, blocks]);
@@ -244,7 +197,6 @@ export function AnnotatorPage() {
   function loadDocumentIntoWindow(opened: MarkdownDocument, message: string) {
     setSelectedExampleId("");
     setDocument(opened);
-    setPromptFilePath(opened.absolutePath);
     setAnnotations([]);
     setDocumentReloadError(null);
     setStaleDocument(null);
@@ -297,7 +249,6 @@ export function AnnotatorPage() {
       absolutePath: `examples/markdown-annotator/${example.fileName}`,
       markdownText: example.markdownText,
     });
-    setPromptFilePath(`examples/markdown-annotator/${example.fileName}`);
     setAnnotations([]);
     setDocumentReloadError(null);
     setStaleDocument(null);
@@ -381,7 +332,6 @@ export function AnnotatorPage() {
       if (shouldSwapDocument(latestDocumentRef.current, reloaded)) {
         latestDocumentRef.current = reloaded;
         setDocument(reloaded);
-        setPromptFilePath(reloaded.absolutePath);
       }
       if (announceSuccess) {
         setStatus(`${reloaded.fileName} 파일을 다시 불러왔습니다.`);
@@ -771,48 +721,6 @@ export function AnnotatorPage() {
     setNoteDialogOpen(false);
   }
 
-  function addAnnotation() {
-    if (!selection || activeSelectionAnchors().length === 0 || (requiresComment(annotationType) && !comment.trim())) {
-      setStatus("텍스트를 선택하고 comment를 입력하세요.");
-      return;
-    }
-
-    if (editingAnnotationId) {
-      const editingAnnotation = annotations.find((annotation) => annotation.id === editingAnnotationId);
-      const editingGroupId = editingAnnotation?.groupId;
-
-      setAnnotations((current) =>
-        current.map((annotation) =>
-          annotation.id === editingAnnotationId || (editingGroupId !== undefined && annotation.groupId === editingGroupId)
-            ? {
-                ...annotation,
-                comment: comment.trim(),
-                type: annotationType,
-              }
-            : annotation,
-        ),
-      );
-      setComment("");
-      resetSelectionState();
-      setEditingAnnotationId(null);
-      setNoteDialogOpen(false);
-      setStatus("Annotation을 수정했습니다.");
-      return;
-    }
-
-    const nextAnnotations = makeAnnotationsFromSelection(annotationType, comment.trim());
-    setAnnotations((current) => [...current, ...nextAnnotations]);
-    setComment("");
-    resetSelectionState();
-    setEditingAnnotationId(null);
-    setNoteDialogOpen(false);
-    setStatus(
-      nextAnnotations.length > 1
-        ? `${nextAnnotations.length}개 블록에 annotation을 추가했습니다.`
-        : "Annotation을 추가했습니다.",
-    );
-  }
-
   function deleteAnnotation(annotationId: string) {
     const target = annotations.find((annotation) => annotation.id === annotationId);
     const targetGroupId = target?.groupId;
@@ -1060,214 +968,34 @@ export function AnnotatorPage() {
         </div>
 
         <aside className="min-h-0 border-l bg-card">
-          <Tabs defaultValue="annotate" className="h-full gap-0">
-            <div className="border-b p-3">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="annotate">Annotate</TabsTrigger>
-                <TabsTrigger value="prompt">Prompt</TabsTrigger>
-              </TabsList>
-            </div>
-
-            <TabsContent value="annotate" className="min-h-0 flex-1">
-              <ScrollArea className="h-[calc(100vh-8rem)]">
-                <div className="flex flex-col gap-4 p-4">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Add annotation</CardTitle>
-                      <CardDescription>문서에서 텍스트를 선택한 뒤 comment를 입력합니다.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <FieldGroup>
-                        <Field>
-                          <FieldLabel>Selected text</FieldLabel>
-                          <div className="min-h-16 rounded-lg border bg-muted/50 p-3 text-sm text-muted-foreground">
-                            {selection || "문서에서 텍스트를 드래그하세요."}
-                          </div>
-                          <FieldDescription>
-                            {selectionAnchors.length > 0 || selectionAnchor
-                              ? "선택 범위가 저장되었습니다."
-                              : "선택하면 block anchor와 offset을 내부적으로 저장합니다."}
-                          </FieldDescription>
-                        </Field>
-                        <Field>
-                          <FieldLabel>Type</FieldLabel>
-                          <Select
-                            value={annotationType}
-                            onValueChange={(value) => {
-                              if (value) {
-                                setAnnotationType(value as AnnotationType);
-                              }
-                            }}
-                          >
-                            <SelectTrigger className="w-full">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectGroup>
-                                <SelectLabel>Annotation type</SelectLabel>
-                                {annotationTypes.map((type) => (
-                                  <SelectItem key={type.value} value={type.value}>
-                                    {type.label}
-                                  </SelectItem>
-                                ))}
-                              </SelectGroup>
-                            </SelectContent>
-                          </Select>
-                        </Field>
-                        <Field>
-                          <FieldLabel htmlFor="annotation-comment">{annotationCommentLabel(annotationType)}</FieldLabel>
-                          <Textarea
-                            id="annotation-comment"
-                            value={comment}
-                            onChange={(event) => setComment(event.target.value)}
-                            placeholder={annotationCommentPlaceholder(annotationType)}
-                            rows={5}
-                          />
-                        </Field>
-                        <Button type="button" onClick={addAnnotation}>
-                          <MessageSquarePlus data-icon="inline-start" aria-hidden="true" />
-                          {editingAnnotationId ? "Save annotation" : "Add annotation"}
-                        </Button>
-                      </FieldGroup>
-                    </CardContent>
-                  </Card>
-
-                  <Separator />
-
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-medium">Annotations</h2>
-                    <Badge variant="outline">{visibleAnnotations.length}</Badge>
-                  </div>
-
-                  {annotations.length === 0 ? (
-                    <Empty>
-                      <EmptyHeader>
-                        <EmptyMedia variant="icon">
-                          <CheckCircle2 aria-hidden="true" />
-                        </EmptyMedia>
-                        <EmptyTitle>No annotations yet</EmptyTitle>
-                        <EmptyDescription>
-                          Select text in the document to create structured feedback.
-                        </EmptyDescription>
-                      </EmptyHeader>
-                    </Empty>
-                  ) : (
-                    visibleAnnotations.map((annotation) => {
-                      const groupAnnotations = annotation.groupId
-                        ? annotations.filter((candidate) => candidate.groupId === annotation.groupId)
-                        : [annotation];
-                      const selectedText = groupAnnotations.map((candidate) => candidate.selectedText).join("\n");
-
-                      return (
-                        <Card key={annotation.id} size="sm">
-                          <CardHeader>
-                            <CardTitle className="line-clamp-2 text-sm">{selectedText}</CardTitle>
-                            <CardDescription>{annotation.type}</CardDescription>
-                            <CardAction>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon-sm"
-                                onClick={() => deleteAnnotation(annotation.id)}
-                                aria-label="Delete annotation"
-                              >
-                                <Trash2 aria-hidden="true" />
-                              </Button>
-                            </CardAction>
-                          </CardHeader>
-                          <CardContent className="flex flex-col gap-2">
-                            <Badge className="w-fit" variant="secondary">
-                              {annotation.type}
-                              {groupAnnotations.length > 1 ? ` · ${groupAnnotations.length} blocks` : ""}
-                            </Badge>
-                            <p className="text-sm text-muted-foreground">{annotation.comment}</p>
-                          </CardContent>
-                        </Card>
-                      );
-                    })
-                  )}
-                </div>
-              </ScrollArea>
-            </TabsContent>
-
-            <TabsContent value="prompt" className="min-h-0 flex-1">
-              <div className="flex h-[calc(100vh-8rem)] flex-col gap-3 p-4">
-                <Card size="sm">
-                  <CardHeader>
-                    <CardTitle className="text-sm">Prompt instruction</CardTitle>
-                    <CardDescription>Agent가 annotation을 어떻게 처리할지 지정합니다.</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <FieldGroup>
-                      <Field>
-                        <FieldLabel htmlFor="prompt-file-path">File path</FieldLabel>
-                        <Input
-                          id="prompt-file-path"
-                          value={promptFilePath}
-                          onChange={(event) => setPromptFilePath(event.target.value)}
-                          placeholder="/absolute/path/to/document.md"
-                        />
-                        <FieldDescription>
-                          Agent가 파일을 직접 수정해야 한다면 절대경로를 입력하는 것이 안전합니다.
-                        </FieldDescription>
-                      </Field>
-                      <Field>
-                        <FieldLabel>Goal</FieldLabel>
-                        <Select
-                          value={promptGoal}
-                          onValueChange={(value) => {
-                            if (value) {
-                              setPromptGoal(value as AgentPromptGoal);
-                            }
-                          }}
-                        >
-                          <SelectTrigger className="w-full">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectGroup>
-                              <SelectLabel>Agent goal</SelectLabel>
-                              {promptGoals.map((goal) => (
-                                <SelectItem key={goal.value} value={goal.value}>
-                                  {goal.label}
-                                </SelectItem>
-                              ))}
-                            </SelectGroup>
-                          </SelectContent>
-                        </Select>
-                        <FieldDescription>
-                          {promptGoals.find((goal) => goal.value === promptGoal)?.description}
-                        </FieldDescription>
-                      </Field>
-                      <Field>
-                        <FieldLabel htmlFor="prompt-instruction">User instruction</FieldLabel>
-                        <Textarea
-                          id="prompt-instruction"
-                          value={promptInstruction}
-                          onChange={(event) => setPromptInstruction(event.target.value)}
-                          placeholder="예: change-request는 문서에 반영하고 note는 참고만 하세요."
-                          rows={3}
-                        />
-                      </Field>
-                    </FieldGroup>
-                  </CardContent>
-                </Card>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h2 className="text-sm font-medium">Agent prompt</h2>
-                    <p className="text-sm text-muted-foreground">
-                      파일 경로와 사용자 지침을 포함해 agent session에 전달할 Markdown입니다.
-                    </p>
-                  </div>
-                  <Button type="button" size="sm" onClick={copyExport}>
-                    <ClipboardCopy data-icon="inline-start" aria-hidden="true" />
-                    Copy
-                  </Button>
-                </div>
-                <Textarea className="min-h-0 flex-1 resize-none font-mono text-xs" readOnly value={exportText} />
-              </div>
-            </TabsContent>
-          </Tabs>
+          <AgentChatPanel
+            agent={agent}
+            attachments={visibleAnnotations.map((annotation) => ({
+              id: annotation.id,
+              type: annotation.type,
+              comment: annotation.comment,
+              selectedText: (annotation.groupId
+                ? annotations.filter((candidate) => candidate.groupId === annotation.groupId)
+                : [annotation]
+              )
+                .map((candidate) => candidate.selectedText)
+                .join("\n"),
+            }))}
+            buildPrompt={(text) =>
+              buildChatPrompt({
+                text,
+                annotations,
+                blocks,
+                fileName: document.fileName,
+                filePath: document.absolutePath,
+              })
+            }
+            onRemoveAttachment={deleteAnnotation}
+            onSent={() => {
+              setAnnotations([]);
+              setStatus("메시지를 에이전트에 보냈습니다.");
+            }}
+          />
         </aside>
       </section>
 

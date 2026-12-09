@@ -24,6 +24,8 @@
     "@vitejs/plugin-react": "^5.0.0",
     "@yoophi/markdown-annotation-core": "workspace:*",
     "@yoophi/markdown-annotation-react": "workspace:*",
+    "@yoophi/workbench-agent-chat": "workspace:*",
+    "@yoophi/workbench-client": "workspace:*",
     "@yoophi/workspace-auto-refresh": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
