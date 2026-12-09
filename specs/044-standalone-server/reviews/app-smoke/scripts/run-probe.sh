@@ -19,7 +19,7 @@ if [ "${NEIGHBOR:-}" = 1 ]; then unset AW_WORKBENCH_SERVER_PATH; echo "server-pa
 unset AW_WORKBENCH_MODE
 cd "$WT"
 if [ "$ORIGIN" = dev ]; then
-  CARGO_INCREMENTAL=0 VITE_AW_DEBUG_PROBE=1 nohup pnpm --filter @yoophi/agentic-workbench tauri dev --config "{\"identifier\":\"$IDENT\"}" > "$R/app.log" 2>&1 &
+  CARGO_INCREMENTAL=0 VITE_AW_DEBUG_PROBE=1 nohup pnpm --filter @yoophi/agentic-workbench tauri dev --runner cargo-gc --config "{\"identifier\":\"$IDENT\"}" > "$R/app.log" 2>&1 &
 else
   nohup "$WT/target/debug/agentic-workbench" > "$R/app.log" 2>&1 &
 fi
