@@ -49,6 +49,8 @@ export function useAgent(options: AgentOptions, generation: number) {
   /** The agent's own session ID for this document, kept here until the document gets a session key. */
   const known = useRef<DocumentSession | null>(null);
   const runGeneration = useRef(-1);
+  /** The close of the session a model change ended. The agent keeps the conversation locked until it is done. */
+  const closing = useRef<Promise<unknown> | undefined>(undefined);
   const session = snapshot?.sessions.find(item => item.id === run);
   const over = !!session && ended.includes(session.status);
 
@@ -109,7 +111,7 @@ export function useAgent(options: AgentOptions, generation: number) {
     setSelection(next);
     saveSelection(storagePrefix, next);
     // A session keeps the agent and model it started with, so the next message starts a new one.
-    if (run) void live.current?.closeSession(run).catch(() => undefined);
+    if (run) closing.current = live.current?.closeSession(run).catch(() => undefined);
     setRun("");
     setQueue([]);
   }
@@ -132,6 +134,8 @@ export function useAgent(options: AgentOptions, generation: number) {
     const { sessionKey, mcp } = current.current;
     const bound = sessionKey ? documentSession(storagePrefix, sessionKey) : known.current;
     try {
+      // Resuming while the earlier session still holds the conversation fails, and a new conversation starts instead.
+      await closing.current;
       const url = await mcp?.url();
       output(await client.createSession({
         // Lets the agent read and edit the app's documents. The server drops it for agents without HTTP MCP.
@@ -192,6 +196,8 @@ export function useAgent(options: AgentOptions, generation: number) {
   }) ?? [];
 
   const usage = session?.events.filter(({ event }) => event.type === "usage").pop()?.event;
+  // shortcut: like `mcpUnavailable`, the server reports a failed resume only as a diagnostic message.
+  const fresh = session?.events.filter(({ event }) => event.type === "diagnostic" && event.message.includes("starting a new session")).pop()?.event;
 
   return {
     // How full the session's context window is, as the agent last reported it.
@@ -200,6 +206,8 @@ export function useAgent(options: AgentOptions, generation: number) {
     agents, agent, model, select, session, asking, queue, loading, submit, respondPermission,
     // shortcut: the server only reports this as a diagnostic message; match a typed event when it has one.
     mcpUnavailable: !!session?.events.some(({ event }) => event.type === "diagnostic" && event.message.includes("HTTP MCP")),
+    // Why the document's earlier conversation could not be continued, when a new one was started instead.
+    resumeFailure: fresh?.type === "diagnostic" ? fresh.message : "",
     connection: snapshot?.connection,
     error: error || session?.error || session?.streamError || "",
   };
