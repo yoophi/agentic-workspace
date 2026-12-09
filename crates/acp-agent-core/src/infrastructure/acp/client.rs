@@ -51,6 +51,8 @@ where
     terminals: TerminalHandler,
     last_tool_signature: Mutex<Option<ToolSignature>>,
     pending_tool_locations: Mutex<HashMap<String, Vec<String>>>,
+    /// Titles of tool calls still running, for permission requests that leave theirs out.
+    tool_titles: Mutex<HashMap<String, String>>,
     replaying_history: AtomicBool,
     raw_event_log_path: PathBuf,
     sink: S,
@@ -79,6 +81,7 @@ where
             terminals: TerminalHandler::new(),
             last_tool_signature: Mutex::new(None),
             pending_tool_locations: Mutex::new(HashMap::new()),
+            tool_titles: Mutex::new(HashMap::new()),
             replaying_history: AtomicBool::new(false),
             raw_event_log_path,
             sink,
@@ -157,13 +160,30 @@ where
 
     async fn request_permission(&self, params: Value) -> Result<Value> {
         permission_flow::request_permission(
-            params,
+            self.with_tool_title(params).await,
             &self.run_id,
             self.auto_allow,
             &self.permission_decisions,
             |event| self.emit(event),
         )
         .await
+    }
+
+    /// Codex asks to approve an MCP tool call without repeating the title its `tool_call` gave
+    /// (`mcp.<server>.<tool>`); without it a client cannot tell which tool is asking.
+    async fn with_tool_title(&self, mut params: Value) -> Value {
+        if let Some(tool_call) = params.get_mut("toolCall").and_then(Value::as_object_mut) {
+            if clean_tool_title(tool_call.get("title").and_then(Value::as_str)).is_empty() {
+                let known = match tool_call.get("toolCallId").and_then(Value::as_str) {
+                    Some(id) => self.tool_titles.lock().await.get(id).cloned(),
+                    None => None,
+                };
+                if let Some(title) = known {
+                    tool_call.insert("title".into(), Value::String(title));
+                }
+            }
+        }
+        params
     }
 
     pub fn set_replaying_history(&self, replaying: bool) {
@@ -217,12 +237,23 @@ where
             }
         }
 
+        if let Some(tool_call_id) = &tool_call_id {
+            let own = clean_tool_title(update.get("title").and_then(Value::as_str));
+            if !own.is_empty() {
+                self.tool_titles
+                    .lock()
+                    .await
+                    .insert(tool_call_id.clone(), own);
+            }
+        }
+
         if matches!(status.as_str(), "completed" | "failed") {
             if let Some(tool_call_id) = &tool_call_id {
                 self.pending_tool_locations
                     .lock()
                     .await
                     .remove(tool_call_id);
+                self.tool_titles.lock().await.remove(tool_call_id);
             }
         }
 
@@ -803,6 +834,44 @@ mod tests {
             "rawOutput":{"stdout":"out\n","stderr":"err"}});
         assert_eq!(tool_summary(&update), "Run checks · cargo test …");
         assert_eq!(tool_output(&update).as_deref(), Some("out\nerr"));
+    }
+
+    #[tokio::test]
+    async fn permission_request_without_a_title_takes_its_tool_calls() {
+        let client = AcpClient::new(
+            "run-1".to_string(),
+            PathBuf::from("/tmp/workspace"),
+            false,
+            PermissionBroker::default(),
+            CapturingSink::default(),
+        );
+        client
+            .tool_update(&json!({
+                "sessionUpdate": "tool_call", "toolCallId": "call-1", "kind": "execute",
+                "title": "mcp.my-scapple.add_note", "status": "in_progress",
+                "rawInput": {"server": "my-scapple", "tool": "add_note"}
+            }))
+            .await;
+        let untitled =
+            json!({"toolCall": {"toolCallId": "call-1", "status": "pending"}, "options": []});
+        assert_eq!(
+            client.with_tool_title(untitled).await["toolCall"]["title"],
+            "mcp.my-scapple.add_note"
+        );
+        let titled =
+            json!({"toolCall": {"toolCallId": "call-1", "title": "Edit a.md"}, "options": []});
+        assert_eq!(
+            client.with_tool_title(titled).await["toolCall"]["title"],
+            "Edit a.md"
+        );
+
+        client
+            .tool_update(&json!({"sessionUpdate": "tool_call_update", "toolCallId": "call-1", "status": "completed"}))
+            .await;
+        let after = json!({"toolCall": {"toolCallId": "call-1"}, "options": []});
+        assert!(client.with_tool_title(after).await["toolCall"]
+            .get("title")
+            .is_none());
     }
 
     #[tokio::test]

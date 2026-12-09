@@ -6,9 +6,10 @@ type Option = { optionId: string; kind: string };
  */
 export function allowMcpTools(serverName: string) {
   const name = serverName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  // Claude names an MCP tool `mcp__<server>__<tool>`; Codex shows `Tool: <server>/<tool>`.
+  // Claude names an MCP tool `mcp__<server>__<tool>`; Codex shows `Tool: <server>/<tool>` or, through codex-acp,
+  // `mcp.<server>.<tool>` (the server copies it onto the approval request, which arrives without a title).
   // The whole title must match, so a shell command that merely mentions the server still asks.
-  const tool = new RegExp(`^(mcp__${name}__|(Tool: )?${name}[./])[a-z_]+$`);
+  const tool = new RegExp(`^(mcp__${name}__|mcp\\.${name}\\.|(Tool: )?${name}[./])[a-z_]+$`);
   return (title: string, options: readonly Option[]): string | null => {
     if (!tool.test(title)) return null;
     const allow = options.find(option => option.kind === "allow_always") ?? options.find(option => option.kind === "allow_once");
