@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 export const REPO_ROOT = resolve(__dirname, "../../../../..");
 
 export default function setup() {
-  execFileSync("cargo", ["build", "-p", "workbench-host", "--example", "http_test_host", "--features", "test-hooks"], {
+  execFileSync("cargo", ["gc", "build", "-p", "workbench-host", "--example", "http_test_host", "--features", "test-hooks"], {
     cwd: REPO_ROOT,
     stdio: "inherit",
     env: { ...process.env, CARGO_INCREMENTAL: "0" },
