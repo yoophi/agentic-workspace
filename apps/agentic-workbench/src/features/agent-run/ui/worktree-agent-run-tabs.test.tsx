@@ -3,12 +3,26 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
+import { syncAgentWorkspace } from "@/entities/agent-run/api/agent-exchange-repository";
+import type { AgentPanelRunState } from "@/entities/agent-run/model/agent-run-workspace";
 
 import { WorktreeAgentRunArea } from "./worktree-agent-run-area";
 
 vi.mock("./agent-run-panel", () => ({
-  AgentRunPanel: ({ panelId }: { panelId: string }) => (
-    <textarea aria-label={`Draft for ${panelId}`} />
+  AgentRunPanel: ({ panelId, onRunStateChange }: {
+    panelId: string;
+    onRunStateChange: (state: AgentPanelRunState) => void;
+  }) => (
+    <>
+      <textarea aria-label={`Draft for ${panelId}`} />
+      {[true, false].map((startPending) => (
+        <button key={String(startPending)} onClick={() => onRunStateChange({
+          panelId, isRunning: true, activeRunId: "run-1", startPending,
+        })}>
+          {startPending ? "start" : "confirm"}
+        </button>
+      ))}
+    </>
   ),
 }));
 
@@ -17,6 +31,34 @@ vi.mock("@/entities/agent-run/api/agent-exchange-repository", () => ({
   listenAgentExchangeRequests: vi.fn(() => Promise.resolve(() => undefined)),
   listenAgentExchangeStatus: vi.fn(() => Promise.resolve(() => undefined)),
 }));
+
+it("publishes only confirmed IDs and ignores late sync failures after recovery", async () => {
+  const container = document.createElement("div");
+  const root = createRoot(container);
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const sync = vi.mocked(syncAgentWorkspace);
+  sync.mockClear();
+  let rejectFirst!: (error: Error) => void;
+  sync.mockImplementationOnce(() => new Promise((_, reject) => { rejectFirst = reject; }));
+  sync.mockRejectedValueOnce(new Error("offline"));
+  try {
+    await act(async () => {
+      root.render(<WorktreeAgentRunArea worktree={{ path: "/tmp/worktree", status: "clean", canDelete: false }} />);
+    });
+    const [start, confirm] = container.querySelectorAll<HTMLButtonElement>('[role="tabpanel"] button');
+    await act(async () => start.click());
+    expect(sync.mock.lastCall?.[0].panels[0]).toMatchObject({ runId: null, status: "idle" });
+    expect(container.textContent).toContain("offline");
+    await act(async () => confirm.click());
+    expect(sync.mock.lastCall?.[0].panels[0]).toMatchObject({ runId: "run-1", status: "running" });
+    expect(container.textContent).not.toContain("offline");
+    await act(async () => rejectFirst(new Error("late")));
+    expect(container.textContent).not.toContain("동기화 실패");
+  } finally {
+    await act(async () => root.unmount());
+    vi.unstubAllGlobals();
+  }
+});
 
 it("displays the selected session and retains the hidden session's draft", async () => {
   const container = document.createElement("div");

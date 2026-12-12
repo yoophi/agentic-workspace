@@ -20,6 +20,7 @@ export type AgentRunPanelSlot = {
   externalPromptRequest: AgentPromptRequest | null;
   isRunning: boolean;
   activeRunId: string | null;
+  startPending: boolean;
   closeState: AgentRunPanelCloseState;
 };
 
@@ -27,6 +28,7 @@ export type AgentPanelRunState = {
   panelId: string;
   isRunning: boolean;
   activeRunId: string | null;
+  startPending?: boolean;
 };
 
 export type AgentRunWorkspaceState = {
@@ -59,6 +61,7 @@ function createSlot(
     externalPromptRequest: null,
     isRunning: false,
     activeRunId: null,
+    startPending: false,
     closeState: "open",
   };
 }
@@ -110,9 +113,11 @@ export function updatePanelRunState(
     return state;
   }
   const nextActiveRunId = report.isRunning ? report.activeRunId : null;
+  const startPending = report.isRunning && report.startPending === true;
   if (
     target.isRunning === report.isRunning &&
-    target.activeRunId === nextActiveRunId
+    target.activeRunId === nextActiveRunId &&
+    target.startPending === startPending
   ) {
     return state;
   }
@@ -120,7 +125,7 @@ export function updatePanelRunState(
     ...state,
     slots: state.slots.map((slot) =>
       slot.id === report.panelId
-        ? { ...slot, isRunning: report.isRunning, activeRunId: nextActiveRunId }
+        ? { ...slot, isRunning: report.isRunning, activeRunId: nextActiveRunId, startPending }
         : slot,
     ),
   };

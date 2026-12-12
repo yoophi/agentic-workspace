@@ -62,6 +62,7 @@ export function WorktreeAgentRunArea({
   const stateRef = useRef(state);
   const workspaceRevisionRef = useRef(0);
   const [targetMessage, setTargetMessage] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
   const [closeError, setCloseError] = useState<string | null>(null);
   const [worktreeRunConfiguration, setWorktreeRunConfiguration] =
     useState<WorktreeRunConfiguration | null>(null);
@@ -70,25 +71,30 @@ export function WorktreeAgentRunArea({
   }, [state]);
 
   useEffect(() => {
-    workspaceRevisionRef.current += 1;
+    const revision = ++workspaceRevisionRef.current;
     void syncAgentWorkspace({
       worktreePath: worktree.path,
-      revision: workspaceRevisionRef.current,
+      revision,
       focusedPanelId: state.activePanelId,
       panels: state.slots.map((slot) => ({
         panelId: slot.id,
         title: slot.title,
-        runId: slot.isRunning ? slot.activeRunId : null,
+        runId: slot.isRunning && !slot.startPending ? slot.activeRunId : null,
         status:
           slot.closeState !== "open"
             ? "closing"
-            : slot.isRunning
+            : slot.isRunning && !slot.startPending
               ? "running"
               : "idle",
       })),
-    }).catch((error) => {
-      setTargetMessage(`에이전트 workspace 동기화 실패: ${String(error)}`);
-    });
+    }).then(
+      () => {
+        if (workspaceRevisionRef.current === revision) setSyncError(null);
+      },
+      (error) => {
+        if (workspaceRevisionRef.current === revision) setSyncError(String(error));
+      },
+    );
   }, [state.activePanelId, state.slots, worktree.path]);
 
   useEffect(() => {
@@ -262,8 +268,13 @@ export function WorktreeAgentRunArea({
         </div>
       )}
 
-      {(targetMessage || closeError) && (
+      {(targetMessage || syncError || closeError) && (
         <div className="border-b px-3 py-2" role="status" aria-live="polite">
+          {syncError && (
+            <SystemMessage variant="warning" fill>
+              에이전트 workspace 동기화 실패: {syncError}
+            </SystemMessage>
+          )}
           {targetMessage && (
             <SystemMessage fill>
               {targetMessage}

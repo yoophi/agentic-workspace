@@ -188,6 +188,48 @@ describe.each(["compat", "http"] as const)("AgentRunPanel user boundary [%s]", (
     ).toContain("High");
   });
 
+  it.each(["active", "cancelled"] as const)(
+    "confirms only a still-active run after a delayed start response (%s)",
+    async (outcome) => {
+      let release!: () => void;
+      const gate = new Promise<void>((resolve) => { release = resolve; });
+      const base = invokeMock.getMockImplementation();
+      invokeMock.mockImplementation(async (command: string, args?: Record<string, unknown>) => {
+        if (command === "start_agent_run") await gate;
+        return base?.(command, args);
+      });
+      const onRunStateChange = vi.fn();
+      const panel = await renderAgentRunPanel({
+        panelId: "primary-agent-run",
+        workingDirectory: "/tmp/start-registration",
+        externalPromptRequest: { id: "request", text: "start", delivery: "send" },
+        onRunStateChange,
+      });
+      try {
+        await waitForAgentRunPanel(() => invocationsFor("start_agent_run").length === 1);
+        const { request: { runId } } = invocationsFor("start_agent_run")[0] as { request: { runId: string } };
+        expect(onRunStateChange).toHaveBeenLastCalledWith(expect.objectContaining({
+          activeRunId: runId, isRunning: true, startPending: true,
+        }));
+        if (outcome === "cancelled") {
+          await panel.emitRunEvent({ runId, event: { type: "lifecycle", status: "cancelled", message: "done" } });
+          await waitForAgentRunPanel(() => onRunStateChange.mock.lastCall?.[0].isRunning === false);
+        }
+        await act(async () => release());
+        if (outcome === "active") {
+          await waitForAgentRunPanel(() => onRunStateChange.mock.lastCall?.[0].startPending === false);
+          expect(onRunStateChange.mock.lastCall?.[0].activeRunId).toBe(runId);
+        } else {
+          expect(onRunStateChange).not.toHaveBeenCalledWith(expect.objectContaining({
+            activeRunId: runId, startPending: false,
+          }));
+        }
+      } finally {
+        release();
+      }
+    },
+  );
+
   it("renders submitted and remote prompts only from events and recalls both", async () => {
     const panel = await renderAgentRunPanel({
       panelId: "primary-agent-run",
