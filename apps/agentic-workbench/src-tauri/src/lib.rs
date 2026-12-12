@@ -196,7 +196,19 @@ macro_rules! app_invoke_handler {
 }
 
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    // Keep menu accelerators active in every window, including settings and worktree windows.
+    #[cfg(windows)]
+    let builder = builder.plugin(
+        tauri::plugin::Builder::<_, ()>::new("hide-menu-bar")
+            .on_window_ready(|window| {
+                if let Err(error) = window.hide_menu() {
+                    eprintln!("Could not hide the menu bar: {error}");
+                }
+            })
+            .build(),
+    );
+    builder
         .plugin(tauri_plugin_dialog::init())
         .menu(build_native_menu)
         .on_menu_event(|app, event| {
