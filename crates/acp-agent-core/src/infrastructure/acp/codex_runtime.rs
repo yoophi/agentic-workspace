@@ -141,7 +141,7 @@ fn apply_env(command: &mut Command, env: Option<&BTreeMap<String, String>>) {
     let path = env
         .and_then(|env| env.get("PATH"))
         .filter(|path| !path.trim().is_empty())
-        .map(|path| format!("{path}:{}", enriched_path()))
+        .map(|path| format!("{path}{}{}", if cfg!(windows) { ";" } else { ":" }, enriched_path()))
         .unwrap_or_else(|| enriched_path().to_owned());
     command
         .env("PATH", path)
@@ -151,8 +151,8 @@ fn apply_env(command: &mut Command, env: Option<&BTreeMap<String, String>>) {
         .kill_on_drop(true);
 }
 fn marker_path() -> Option<PathBuf> {
-    std::env::var_os("HOME")
-        .map(|home| PathBuf::from(home).join(".cache/agentic-workbench/codex-acp-version"))
+    std::env::home_dir()
+        .map(|home| home.join(".cache/agentic-workbench/codex-acp-version"))
 }
 #[cfg(test)]
 mod tests {

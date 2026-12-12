@@ -8,10 +8,12 @@
 use std::{
     fs::{self, File, OpenOptions, TryLockError},
     io,
-    os::unix::fs::{OpenOptionsExt, PermissionsExt},
     path::{Path, PathBuf},
     time::{Duration, Instant},
 };
+
+#[cfg(unix)]
+use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 
 pub const OWNER_LOCK: &str = "owner.lock";
 pub const STARTUP_LOCK: &str = "startup.lock";
@@ -25,20 +27,33 @@ pub fn server_dir(data_dir: &Path) -> PathBuf {
 pub fn ensure_server_dir(data_dir: &Path) -> io::Result<PathBuf> {
     let dir = server_dir(data_dir);
     fs::create_dir_all(&dir)?;
+    #[cfg(windows)]
+    restrict_owner_access(&dir)?;
+    #[cfg(unix)]
     fs::set_permissions(&dir, fs::Permissions::from_mode(0o700))?;
     Ok(dir)
 }
 
 /// 소유 사용자만 읽고 쓰는(0600) 파일을 연다(없으면 만든다).
 pub fn open_owner_only(path: &Path) -> io::Result<File> {
-    let file = OpenOptions::new()
+    let mut options = OpenOptions::new();
+    #[cfg(unix)]
+    options.mode(0o600);
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        options.custom_flags(0x0020_0000); // FILE_FLAG_OPEN_REPARSE_POINT
+    }
+    let file = options
         .read(true)
         .write(true)
         .create(true)
         .truncate(false)
-        .mode(0o600)
         .open(path)?;
+    #[cfg(unix)]
     fs::set_permissions(path, fs::Permissions::from_mode(0o600))?;
+    #[cfg(windows)]
+    restrict_owner_access(path)?;
     Ok(file)
 }
 
@@ -88,6 +103,52 @@ pub fn startup_lock(data_dir: &Path, timeout: Duration) -> io::Result<HeldLock> 
     }
 }
 
+// Protect the server directory before creating the descriptor containing the owner token.
+// Windows inherits these owner and SYSTEM permissions on new files and directories.
+#[cfg(windows)]
+fn restrict_owner_access(dir: &Path) -> io::Result<()> {
+    use std::os::windows::{ffi::OsStrExt, fs::MetadataExt};
+    use windows_sys::Win32::{
+        Foundation::LocalFree,
+        Security::{
+            Authorization::{
+                ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1,
+            },
+            DACL_SECURITY_INFORMATION, PROTECTED_DACL_SECURITY_INFORMATION, SetFileSecurityW,
+        },
+    };
+    if dir.symlink_metadata()?.file_attributes() & 0x400 != 0 {
+        return Err(io::Error::other("refusing a redirected path"));
+    }
+    let path: Vec<_> = dir.as_os_str().encode_wide().chain([0]).collect();
+    let sddl = windows_sys::core::w!("D:P(A;OICI;FA;;;OW)(A;OICI;FA;;;SY)");
+    let mut descriptor = std::ptr::null_mut();
+    // SAFETY: both strings are NUL-terminated. The descriptor remains valid until LocalFree.
+    unsafe {
+        if ConvertStringSecurityDescriptorToSecurityDescriptorW(
+            sddl,
+            SDDL_REVISION_1,
+            &mut descriptor,
+            std::ptr::null_mut(),
+        ) == 0
+        {
+            return Err(io::Error::last_os_error());
+        }
+        let ok = SetFileSecurityW(
+            path.as_ptr(),
+            DACL_SECURITY_INFORMATION | PROTECTED_DACL_SECURITY_INFORMATION,
+            descriptor,
+        );
+        let result = if ok == 0 {
+            Err(io::Error::last_os_error())
+        } else {
+            Ok(())
+        };
+        LocalFree(descriptor);
+        result
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -99,11 +160,13 @@ mod tests {
         assert!(try_owner_lock(dir.path()).unwrap().is_none());
         drop(first);
         assert!(try_owner_lock(dir.path()).unwrap().is_some());
+        #[cfg(unix)]
         let mode = fs::metadata(server_dir(dir.path()))
             .unwrap()
             .permissions()
             .mode()
             & 0o777;
+        #[cfg(unix)]
         assert_eq!(mode, 0o700);
     }
 }

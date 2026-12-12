@@ -139,6 +139,12 @@ pub fn enriched_path() -> &'static str {
     CACHE.get_or_init(build_enriched_path)
 }
 
+#[cfg(windows)]
+fn build_enriched_path() -> String {
+    env::var("PATH").unwrap_or_default()
+}
+
+#[cfg(not(windows))]
 fn build_enriched_path() -> String {
     let mut dirs: Vec<String> = Vec::new();
     let push_unique = |dirs: &mut Vec<String>, value: &str| {
@@ -166,6 +172,7 @@ fn build_enriched_path() -> String {
 
 /// 로그인 + 인터랙티브 셸을 실행해 PATH를 출력시킨다. 인터랙티브(`-i`)로
 /// 띄워야 nvm 등 `.zshrc`/`.bashrc`에 정의된 PATH 변경이 적용된다.
+#[cfg(not(windows))]
 fn login_shell_path() -> Option<String> {
     let shell = env::var("SHELL").unwrap_or_else(|_| "/bin/zsh".to_string());
     let mut child = std::process::Command::new(&shell)
@@ -203,14 +210,21 @@ fn login_shell_path() -> Option<String> {
 /// 이미 경로 구분자(`/`)를 포함하면 그대로 둔다. 후보를 찾지 못하면 원본을
 /// 돌려줘 호출부의 에러 메시지가 일관되게 유지되도록 한다.
 pub fn resolve_program(program: &str) -> String {
-    if program.contains('/') {
+    if Path::new(program).components().count() != 1 {
         return program.to_string();
     }
-    for dir in enriched_path().split(':') {
-        if dir.is_empty() {
+    for dir in env::split_paths(enriched_path()) {
+        if dir.as_os_str().is_empty() {
             continue;
         }
-        let candidate = Path::new(dir).join(program);
+        let candidate = dir.join(program);
+        #[cfg(windows)]
+        for ext in ["exe", "cmd", "bat"] {
+            let path = dir.join(format!("{program}.{ext}"));
+            if path.is_file() {
+                return path.to_string_lossy().into_owned();
+            }
+        }
         if is_executable(&candidate) {
             return candidate.to_string_lossy().into_owned();
         }
@@ -218,6 +232,13 @@ pub fn resolve_program(program: &str) -> String {
     program.to_string()
 }
 
+#[cfg(windows)]
+fn is_executable(path: &Path) -> bool {
+    path.is_file() && path.extension().and_then(|s| s.to_str())
+        .is_some_and(|ext| ["exe", "cmd", "bat"].iter().any(|e| ext.eq_ignore_ascii_case(e)))
+}
+
+#[cfg(unix)]
 fn is_executable(path: &Path) -> bool {
     use std::os::unix::fs::PermissionsExt;
     path.metadata()

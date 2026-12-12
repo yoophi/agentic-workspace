@@ -6,15 +6,21 @@ use crate::{
 };
 use serde::Deserialize;
 use std::{
-    ffi::CString,
     fs::File,
     io::Read,
     net::SocketAddr,
+    path::Path,
+};
+#[cfg(windows)]
+use super::windows_descriptor::open_private_file_for_descriptor;
+#[cfg(unix)]
+use std::{
+    ffi::CString,
     os::unix::{
         fs::MetadataExt,
         io::{AsRawFd, FromRawFd},
     },
-    path::{Component, Path},
+    path::Component,
 };
 
 pub const DESCRIPTOR_LIMIT: usize = 64 * 1024;
@@ -95,10 +101,12 @@ pub fn read_descriptor(
 
 /// Traverse from an owned root FD, refusing links on every component. Shared system
 /// ancestors may be root-owned/sticky; the immediate control directory must be private.
+#[cfg(unix)]
 fn open_private_file_for_descriptor(path: &Path) -> Result<File, ClientError> {
     open_private_file_by(path, true)
 }
 
+#[cfg(unix)]
 pub(crate) fn open_private_parent(path: &Path) -> Result<(File, CString), ClientError> {
     let mut components = path.components();
     if components.next() != Some(Component::RootDir) {
@@ -154,6 +162,7 @@ pub(crate) fn open_private_parent(path: &Path) -> Result<(File, CString), Client
     }
     Ok((directory, name))
 }
+#[cfg(unix)]
 fn open_private_file_by(path: &Path, missing_unavailable: bool) -> Result<File, ClientError> {
     let (directory, name) = open_private_parent(path).map_err(|e| {
         if !missing_unavailable {
@@ -184,6 +193,7 @@ fn open_private_file_by(path: &Path, missing_unavailable: bool) -> Result<File, 
     validate_private_file(&file)?;
     Ok(file)
 }
+#[cfg(unix)]
 pub(crate) fn validate_private_file(file: &File) -> Result<(), ClientError> {
     let meta = file.metadata().map_err(|_| ClientError::PrivateState)?;
     if !private_metadata_is_valid(&meta, unsafe { libc::geteuid() }) {
@@ -210,10 +220,11 @@ pub(crate) fn read_bounded(file: File, limit: usize) -> Result<Vec<u8>, ClientEr
     Ok(bytes)
 }
 
+#[cfg(unix)]
 fn private_metadata_is_valid(meta: &std::fs::Metadata, uid: u32) -> bool {
     meta.is_file() && meta.uid() == uid && meta.mode() & 0o777 == 0o600 && meta.nlink() == 1
 }
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
     use std::{fs, os::unix::fs::PermissionsExt};

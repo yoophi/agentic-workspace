@@ -7,7 +7,6 @@
 
 use std::{
     io::Write,
-    os::unix::fs::{OpenOptionsExt, PermissionsExt},
     path::{Path, PathBuf},
     sync::Arc,
     time::Duration,
@@ -46,16 +45,17 @@ struct Log(Option<Arc<std::sync::Mutex<std::fs::File>>>);
 impl Log {
     fn open(path: Option<&Path>) -> Self {
         let file = path.and_then(|path| {
-            std::fs::OpenOptions::new()
-                .create(true)
-                .append(true)
-                .mode(0o600)
-                .open(path)
-                .and_then(|file| {
-                    file.set_permissions(std::fs::Permissions::from_mode(0o600))?;
-                    Ok(file)
-                })
-                .map_err(|error| {
+            let mut options = std::fs::OpenOptions::new();
+            #[cfg(unix)]
+            std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+            let file = options.create(true).append(true).open(path);
+            #[cfg(unix)]
+            let file = file.and_then(|file| {
+                use std::os::unix::fs::PermissionsExt;
+                file.set_permissions(std::fs::Permissions::from_mode(0o600))?;
+                Ok(file)
+            });
+            file.map_err(|error| {
                     eprintln!(
                         "[workbench-server] cannot open log {}: {error}",
                         path.display()
@@ -261,11 +261,36 @@ async fn finish_shutdown(
 }
 
 /// `SIGTERM`·`SIGINT` 수신기. 런타임 문맥에서 한 번 건다.
+#[cfg(unix)]
 struct StopSignals {
     terminate: tokio::signal::unix::Signal,
     interrupt: tokio::signal::unix::Signal,
 }
 
+#[cfg(windows)]
+struct StopSignals {
+    interrupt: tokio::signal::windows::CtrlC,
+    close: tokio::signal::windows::CtrlClose,
+}
+
+#[cfg(windows)]
+impl StopSignals {
+    fn install() -> std::io::Result<Self> {
+        Ok(Self {
+            interrupt: tokio::signal::windows::ctrl_c()?,
+            close: tokio::signal::windows::ctrl_close()?,
+        })
+    }
+
+    async fn recv(&mut self) -> &'static str {
+        tokio::select! {
+            _ = self.interrupt.recv() => "Ctrl+C",
+            _ = self.close.recv() => "Ctrl+Close",
+        }
+    }
+}
+
+#[cfg(unix)]
 impl StopSignals {
     fn install() -> std::io::Result<Self> {
         use tokio::signal::unix::{SignalKind, signal};

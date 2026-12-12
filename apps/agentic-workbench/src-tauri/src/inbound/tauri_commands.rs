@@ -983,8 +983,9 @@ pub async fn list_provider_sessions(
     .await
 }
 
+// Creating a WebView2 window inside a synchronous Tauri command can deadlock on Windows.
 #[tauri::command]
-pub fn open_worktree_window(
+pub async fn open_worktree_window(
     app: AppHandle,
     project_id: String,
     project_name: String,

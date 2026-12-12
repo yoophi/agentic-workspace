@@ -3,9 +3,8 @@
 //! 서버는 정지할 때 자기 인스턴스의 것일 때만 지운다. `pid`는 진단용이며 살아 있음·동일성 판단에 쓰지 않는다.
 
 use std::{
-    fs::{self, File},
+    fs,
     io::{self, Write},
-    os::unix::fs::OpenOptionsExt,
     path::{Path, PathBuf},
 };
 
@@ -100,15 +99,17 @@ pub fn write_descriptor(server_dir: &Path, descriptor: &Descriptor) -> io::Resul
         uuid::Uuid::new_v4().simple()
     ));
     let result = (|| {
-        let mut file = fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .mode(0o600)
-            .open(&temp)?;
+        let mut options = fs::OpenOptions::new();
+        #[cfg(unix)]
+        std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+        let mut file = options.write(true).create_new(true).open(&temp)?;
         file.write_all(&serde_json::to_vec_pretty(descriptor).map_err(io::Error::other)?)?;
         file.sync_all()?;
+        drop(file);
         fs::rename(&temp, descriptor_path(server_dir))?;
-        File::open(server_dir)?.sync_all()
+        #[cfg(unix)]
+        fs::File::open(server_dir)?.sync_all()?;
+        Ok(())
     })();
     if result.is_err() {
         let _ = fs::remove_file(&temp);
@@ -149,6 +150,7 @@ pub fn remove_stale_descriptor(server_dir: &Path) -> io::Result<()> {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(unix)]
     use std::os::unix::fs::PermissionsExt;
 
     use super::*;
@@ -163,11 +165,13 @@ mod tests {
             "http://127.0.0.1:1",
         );
         write_descriptor(dir.path(), &descriptor).unwrap();
+        #[cfg(unix)]
         let mode = fs::metadata(descriptor_path(dir.path()))
             .unwrap()
             .permissions()
             .mode()
             & 0o777;
+        #[cfg(unix)]
         assert_eq!(mode, 0o600);
         assert_eq!(
             read_descriptor(dir.path()).unwrap(),

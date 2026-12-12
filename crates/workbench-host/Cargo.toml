@@ -26,6 +26,9 @@ uuid = { version = "1", features = ["v4"] }
 name = "http_test_host"
 required-features = ["test-hooks"]
 
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Authorization"] }
+
 [dev-dependencies]
 workbench-core = { path = "../workbench-core", features = ["test-hooks"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "net", "io-util", "io-std", "test-util"] }

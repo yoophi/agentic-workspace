@@ -112,9 +112,8 @@ impl FsProviderSessionRepository {
 }
 
 fn home_dir() -> Result<PathBuf> {
-    std::env::var_os("HOME")
-        .map(PathBuf::from)
-        .ok_or_else(|| anyhow!("HOME is not set"))
+    std::env::home_dir()
+        .ok_or_else(|| anyhow!("home directory not found"))
 }
 
 fn scan_agent(

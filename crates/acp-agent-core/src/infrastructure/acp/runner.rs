@@ -361,7 +361,7 @@ fn spawn_env_vars(
         for (key, value) in env {
             if key == "PATH" {
                 if !value.trim().is_empty() {
-                    path_value = format!("{value}:{enriched}");
+                    path_value = format!("{value}{}{enriched}", if cfg!(windows) { ";" } else { ":" });
                 }
             } else {
                 vars.push((key.clone(), value.clone()));
