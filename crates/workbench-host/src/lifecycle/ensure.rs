@@ -11,7 +11,6 @@
 //! 호출자가 끝나거나 `tauri dev`가 Ctrl+C로 그룹에 신호를 보내도 서버는 산다.
 
 use std::{
-    os::unix::process::CommandExt,
     path::{Path, PathBuf},
     process::{Command, Stdio},
     sync::{Arc, Mutex},
@@ -156,14 +155,18 @@ fn spawn_server(
     server_exe: &Path,
 ) -> Result<Arc<Mutex<Option<i32>>>, EnsureError> {
     let log = open_owner_only(&server_dir.join(SERVER_LOG))?;
-    let mut child = Command::new(server_exe)
+    let mut command = Command::new(server_exe);
+    #[cfg(unix)]
+    std::os::unix::process::CommandExt::process_group(&mut command, 0);
+    #[cfg(windows)]
+    std::os::windows::process::CommandExt::creation_flags(&mut command, 0x0800_0000); // CREATE_NO_WINDOW
+    let mut child = command
         .arg("serve")
         .arg("--data-dir")
         .arg(data_dir)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::from(log))
-        .process_group(0)
         .spawn()?;
     let status = Arc::new(Mutex::new(None));
     let recorded = status.clone();

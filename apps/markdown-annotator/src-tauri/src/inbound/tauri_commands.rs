@@ -103,7 +103,7 @@ pub fn install_cli() -> Result<CliInstallStatus, String> {
         )
     })?;
 
-    let cli_path = bin_dir.join("ma");
+    let cli_path = bin_dir.join(if cfg!(windows) { "ma.cmd" } else { "ma" });
     if cli_path.is_dir() {
         return Err(format!(
             "cannot install ma because path is a directory: {}",
@@ -130,7 +130,7 @@ pub fn install_cli() -> Result<CliInstallStatus, String> {
 pub fn check_cli_installed() -> Result<CliInstallStatus, String> {
     let current_exe =
         env::current_exe().map_err(|error| format!("failed to locate app executable: {error}"))?;
-    let cli_path = user_bin_dir()?.join("ma");
+    let cli_path = user_bin_dir()?.join(if cfg!(windows) { "ma.cmd" } else { "ma" });
     let expected = cli_launcher_script(&current_exe);
     let installed = fs::read_to_string(&cli_path)
         .map(|content| content == expected)
@@ -377,12 +377,18 @@ fn cli_install_status(installed: bool, cli_path: &Path, app_exe: &Path) -> CliIn
 }
 
 fn user_bin_dir() -> Result<PathBuf, String> {
-    let home = env::var_os("HOME")
-        .map(PathBuf::from)
+    let home = env::home_dir()
         .ok_or_else(|| "failed to locate HOME directory".to_string())?;
     Ok(home.join(".local").join("bin"))
 }
 
+#[cfg(windows)]
+fn cli_launcher_script(app_exe: &Path) -> String {
+    let path = app_exe.to_string_lossy().replace('%', "%%");
+    format!("@echo off\r\nsetlocal DisableDelayedExpansion\r\nchcp 65001 >nul\r\nstart \"\" \"{path}\" %*\r\n")
+}
+
+#[cfg(not(windows))]
 fn cli_launcher_script(app_exe: &Path) -> String {
     format!(
         r#"#!/bin/sh
@@ -397,6 +403,7 @@ nohup "$APP_EXE" "$@" >/dev/null 2>&1 &
     )
 }
 
+#[cfg(not(windows))]
 fn shell_quote(value: &str) -> String {
     format!("'{}'", value.replace('\'', "'\\''"))
 }

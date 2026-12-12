@@ -27,6 +27,9 @@ use workbench_host::lifecycle::{
     lock::server_dir,
 };
 
+#[cfg(windows)]
+pub const SERVER_EXECUTABLE: &str = "agentic-workbench-server.exe";
+#[cfg(not(windows))]
 pub const SERVER_EXECUTABLE: &str = "agentic-workbench-server";
 pub const LEASE_RENEW_EVERY: Duration = Duration::from_secs(10);
 /// 종료 경로가 폐기·임대 해제를 기다리는 상한(contracts/desktop-client.md §3).

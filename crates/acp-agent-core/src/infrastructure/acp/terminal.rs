@@ -182,9 +182,10 @@ impl TerminalHandler {
         let state = terminals
             .get(terminal_id)
             .ok_or_else(|| anyhow!("unknown terminal id: {terminal_id}"))?;
-        let child = state.child.lock().await;
-        if let Some(pid) = child.id() {
-            #[cfg(unix)]
+        #[cfg(windows)]
+        state.child.lock().await.start_kill()?;
+        #[cfg(unix)]
+        if let Some(pid) = state.child.lock().await.id() {
             unsafe {
                 libc::kill(pid as i32, libc::SIGTERM);
             }
@@ -192,7 +193,7 @@ impl TerminalHandler {
         emit(RunEvent::Terminal {
             operation: "kill".into(),
             terminal_id: Some(terminal_id.to_string()),
-            message: "SIGTERM sent".into(),
+            message: if cfg!(windows) { "termination requested" } else { "SIGTERM sent" }.into(),
         });
         Ok(json!({}))
     }

@@ -364,6 +364,8 @@ export const AgentRunPanel = memo(function AgentRunPanel({
     cursorEnd: number;
   } | null>(null);
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
+  // Keep the local ID for events and cancellation before run.start confirms ownership.
+  const [registeredRunId, setRegisteredRunId] = useState<string | null>(null);
   const [isRunning, setIsRunning] = useState(false);
   const [liveHistoryIncomplete, setLiveHistoryIncomplete] = useState(false);
   const [isAwaitingPromptResponse, setIsAwaitingPromptResponse] = useState(false);
@@ -637,8 +639,13 @@ export const AgentRunPanel = memo(function AgentRunPanel({
   }, [onRunStateChange]);
 
   useEffect(() => {
-    onRunStateChangeRef.current?.({ panelId, isRunning, activeRunId });
-  }, [activeRunId, isRunning, panelId]);
+    onRunStateChangeRef.current?.({
+      panelId,
+      isRunning,
+      activeRunId,
+      startPending: isRunning && activeRunId !== registeredRunId,
+    });
+  }, [activeRunId, isRunning, panelId, registeredRunId]);
 
   useEffect(() => {
     queuedPromptsRef.current = queuedPrompts;
@@ -1227,8 +1234,10 @@ export const AgentRunPanel = memo(function AgentRunPanel({
         panelId,
         options.idempotencyKey ? { idempotencyKey: options.idempotencyKey } : undefined,
       );
+      if (activeRunIdRef.current === runId) setRegisteredRunId(runId);
       return true;
     } catch (caughtError) {
+      if (activeRunIdRef.current !== runId) return false;
       setError(String(caughtError));
       setPrompt(goal);
       queuedPromptsRef.current = [];

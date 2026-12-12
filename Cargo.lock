@@ -6400,6 +6400,7 @@ dependencies = [
  "tokio",
  "tokio-tungstenite",
  "uuid",
+ "windows-sys 0.61.2",
  "workbench-protocol",
 ]
 
@@ -6463,6 +6464,7 @@ dependencies = [
  "tokio",
  "tokio-tungstenite",
  "uuid",
+ "windows-sys 0.61.2",
  "workbench-core",
  "workbench-protocol",
  "workbench-server",

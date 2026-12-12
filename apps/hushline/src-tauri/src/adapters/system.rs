@@ -64,54 +64,64 @@ impl SystemToolchain {
         Self
     }
 
-    fn candidates(name: &str) -> Vec<PathBuf> {
-        let mut values = vec![PathBuf::from(name)];
-        for base in ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"] {
-            values.push(Path::new(base).join(name));
+    fn find(names: &[&str]) -> Option<PathBuf> {
+        let path = env::var_os("PATH").unwrap_or_default();
+        let mut dirs: Vec<_> = env::split_paths(&path).filter(|p| p.is_absolute()).collect();
+        #[cfg(unix)]
+        dirs.extend(["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"].map(PathBuf::from));
+        if let Some(home) = env::home_dir() {
+            dirs.push(home.join(".local/bin"));
+            #[cfg(unix)]
+            dirs.push(home.join(".pyenv/shims"));
         }
-        if let Ok(home) = env::var("HOME") {
-            values.push(Path::new(&home).join(".local/bin").join(name));
-            values.push(Path::new(&home).join(".pyenv/shims").join(name));
+        #[cfg(windows)]
+        if let Some(dir) = env::current_exe().ok().and_then(|exe| exe.parent().map(|p| p.join("tools"))) {
+            dirs.push(dir);
         }
-        values
+        for name in names {
+            for dir in &dirs {
+                let file = dir.join(format!("{name}{}", env::consts::EXE_SUFFIX));
+                if !file.is_file() {
+                    continue;
+                }
+                #[cfg(unix)]
+                {
+                    use std::os::unix::fs::PermissionsExt;
+                    if !file.metadata().is_ok_and(|m| m.permissions().mode() & 0o111 != 0) {
+                        continue;
+                    }
+                }
+                return Some(file);
+            }
+        }
+        None
     }
 
-    fn find(names: &[&str]) -> Option<PathBuf> {
-        names
-            .iter()
-            .flat_map(|name| Self::candidates(name))
-            .find(|path| {
-                if path.components().count() > 1 {
-                    path.is_file()
-                } else {
-                    Command::new("which")
-                        .arg(path)
-                        .output()
-                        .map(|o| o.status.success())
-                        .unwrap_or(false)
-                }
-            })
-            .and_then(|path| {
-                if path.components().count() > 1 {
-                    Some(path)
-                } else {
-                    Command::new("which")
-                        .arg(path)
-                        .output()
-                        .ok()
-                        .and_then(|o| String::from_utf8(o.stdout).ok())
-                        .map(|s| PathBuf::from(s.trim()))
-                }
-            })
+    fn bundled_model(whisper: &Path, model: &str) -> Option<PathBuf> {
+        if whisper.file_stem()?.to_str()? != "whisper-cli" || !MODELS.contains(&model) {
+            return None;
+        }
+        let path = whisper.parent()?.join(format!("ggml-{model}.bin"));
+        path.is_file().then_some(path)
     }
 
     fn cache_dir() -> PathBuf {
-        env::var("XDG_CACHE_HOME")
+        env::var_os("XDG_CACHE_HOME")
             .map(|p| PathBuf::from(p).join("whisper"))
-            .or_else(|_| env::var("HOME").map(|h| Path::new(&h).join(".cache/whisper")))
-            .unwrap_or_else(|_| env::temp_dir().join("whisper"))
+            .or_else(|| env::home_dir().map(|h| h.join(".cache/whisper")))
+            .unwrap_or_else(|| env::temp_dir().join("whisper"))
     }
 
+    #[cfg(windows)]
+    fn whisper_python(whisper: &Path) -> Option<PathBuf> {
+        let scripts = whisper.parent()?;
+        [scripts.join("python.exe"), scripts.parent()?.join("python.exe")]
+            .into_iter()
+            .find(|p| p.is_file())
+            .or_else(|| Self::find(&["python", "python3"]))
+    }
+
+    #[cfg(not(windows))]
     fn whisper_python(whisper: &Path) -> Option<PathBuf> {
         let script = fs::read_to_string(whisper).ok()?;
         // 1) shebang이 실제 python이면 그대로 사용한다.
@@ -274,9 +284,9 @@ impl ToolchainPort for SystemToolchain {
     }
 
     fn default_output_dir(&self) -> PathBuf {
-        env::var("HOME")
-            .map(|h| Path::new(&h).join("Downloads/Hushline"))
-            .unwrap_or_else(|_| env::temp_dir().join("Hushline"))
+        env::home_dir()
+            .map(|h| h.join("Downloads/Hushline"))
+            .unwrap_or_else(|| env::temp_dir().join("Hushline"))
     }
 
     fn ensure_directory(&self, path: &Path) -> Result<(), String> {
@@ -316,6 +326,10 @@ impl ToolchainPort for SystemToolchain {
         let downloader =
             Self::find(&["yt-dlp", "youtube-dl"]).ok_or("yt-dlp를 찾지 못했습니다.")?;
         let mut command = Command::new(downloader);
+        #[cfg(windows)]
+        if let Some(ffmpeg) = Self::find(&["ffmpeg"]) {
+            command.arg("--ffmpeg-location").arg(ffmpeg);
+        }
         command
             .args([
                 "--no-playlist",
@@ -364,8 +378,11 @@ impl ToolchainPort for SystemToolchain {
             Self::find(&["whisper", "whisper-cli"]).ok_or("Whisper를 찾지 못했습니다.")?;
         let transcript_path = output_dir.join(format!("{base_name}.txt"));
         let mut command = Command::new(&whisper);
-        if whisper.file_name().and_then(|n| n.to_str()) == Some("whisper-cli") {
-            let model_path = env::var("WHISPER_MODEL_PATH").map_err(|_| "whisper.cpp 사용 시 WHISPER_MODEL_PATH 환경 변수에 ggml 모델 경로를 지정해 주세요.".to_string())?;
+        if whisper.file_stem().and_then(|n| n.to_str()) == Some("whisper-cli") {
+            let model_path = env::var_os("WHISPER_MODEL_PATH")
+                .map(PathBuf::from)
+                .or_else(|| Self::bundled_model(&whisper, model))
+                .ok_or_else(|| "whisper.cpp 사용 시 WHISPER_MODEL_PATH 환경 변수에 ggml 모델 경로를 지정해 주세요.".to_string())?;
             command
                 .arg("-m")
                 .arg(model_path)
@@ -463,10 +480,13 @@ impl ToolchainPort for SystemToolchain {
     }
 
     fn model_statuses(&self) -> Vec<ModelStatus> {
+        let executable = Self::find(&["whisper", "whisper-cli"]);
         MODELS
             .iter()
             .map(|name| {
-                let path = Self::cache_dir().join(model_file(name));
+                let path = executable.as_deref()
+                    .and_then(|exe| Self::bundled_model(exe, name))
+                    .unwrap_or_else(|| Self::cache_dir().join(model_file(name)));
                 ModelStatus {
                     name: (*name).into(),
                     downloaded: path.exists(),
