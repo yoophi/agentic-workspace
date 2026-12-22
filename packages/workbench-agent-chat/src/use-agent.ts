@@ -180,6 +180,14 @@ export function useAgent(options: AgentOptions, generation: number) {
     });
   }, [queue, run, session]);
 
+  /** Ends the running session mid-response. The binding stays, so the next message resumes the conversation. */
+  function stop() {
+    if (!run) return;
+    closing.current = live.current?.closeSession(run).catch(() => undefined);
+    setRun("");
+    setQueue([]);
+  }
+
   function respondPermission(permissionId: string, optionId: string) {
     live.current?.respondPermission(run, permissionId, optionId).then(output).catch(reason => setError(String(reason)));
   }
@@ -205,7 +213,7 @@ export function useAgent(options: AgentOptions, generation: number) {
     // How full the session's context window is, as the agent last reported it.
     usage: usage?.type === "usage" ? usage : undefined,
     limits, refreshLimits,
-    agents, agent, model, select, session, asking, queue, loading, submit, respondPermission,
+    agents, agent, model, select, session, asking, queue, loading, submit, stop, respondPermission,
     // shortcut: the server only reports this as a diagnostic message; match a typed event when it has one.
     mcpUnavailable: !!session?.events.some(({ event }) => event.type === "diagnostic" && event.message.includes("HTTP MCP")),
     // Why the document's earlier conversation could not be continued, when a new one was started instead.
