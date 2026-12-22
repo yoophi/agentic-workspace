@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createAgentChatClient, type AgentChatClient, type AgentChatSnapshot } from "@yoophi/workbench-agent-client";
-import { faultToString, type AgentDescriptor, type AgentUsage, type CallOutcome, type ConnectionInfo } from "@yoophi/workbench-client";
+import { faultToString, type AgentDescriptor, type AgentRunRequest, type AgentUsage, type CallOutcome, type ConnectionInfo } from "@yoophi/workbench-client";
 import { bindDocumentSession, documentSession, type DocumentSession } from "./document-session";
 import { allowMcpTools } from "./map-permission";
 import { withMentions, type Mention } from "./message";
@@ -13,6 +13,8 @@ export type AgentOptions = {
   sessionKey: string | null;
   /** The folder the agent works in. Read when the document opens. */
   cwd: () => string | Promise<string>;
+  /** How much the agent may do without asking. Read when a session starts; default "default". */
+  permissionMode?: AgentRunRequest["permissionMode"];
   /** The app's own MCP server, handed to each session; its tools are allowed without asking. */
   mcp?: { name: string; url: () => Promise<string | null> };
   /** Prefix of the localStorage keys, normally the app's name. */
@@ -140,7 +142,7 @@ export function useAgent(options: AgentOptions, generation: number) {
       output(await client.createSession({
         // Lets the agent read and edit the app's documents. The server drops it for agents without HTTP MCP.
         ...(mcp && url && { mcpServers: [{ type: "http" as const, name: mcp.name, url }] }),
-        runId, agentId: agent.id, modelId: model || null, permissionMode: "default",
+        runId, agentId: agent.id, modelId: model || null, permissionMode: current.current.permissionMode ?? "default",
         // A session belongs to one agent; another agent starts fresh and replaces the binding.
         ...(bound?.agent === agent.id && { resumeSessionId: bound.session, resumePolicy: "resumeIfAvailable" as const }),
       }));
