@@ -69,8 +69,15 @@ cargo package -p acp-agent-core -p workbench-protocol -p workbench-lifecycle -p 
 
 의존 순서대로 게시한다.
 
-1. npm: `workbench-client` → `workbench-agent-client` → `workbench-agent-chat`. `workspace:*`를 버전으로 바꾸도록 반드시 `pnpm publish`를 쓴다.
+1. GitHub Packages(npm): `workbench-client` → `workbench-agent-client` → `workbench-agent-chat`. `workspace:*`를 버전으로 바꾸도록 반드시 `pnpm publish`를 쓴다.
 2. crates.io: `workbench-protocol` → `workbench-lifecycle` → `workbench-desktop-client`. `acp-agent-core`는 순서와 무관하다.
+
+npm 패키지는 npmjs.com이 아니라 GitHub Packages에 올린다. 게시에는 `write:packages` 권한이 있는 토큰이 필요하다. 처음 게시한 패키지는 비공개일 수 있으니 GitHub의 패키지 설정에서 공개로 바꾼다. 공개 패키지도 설치하려면 `read:packages` 토큰으로 인증해야 한다. 쓰는 프로젝트의 `.npmrc`에는 아래처럼 적고, 토큰은 환경 변수로 넘긴다.
+
+```ini
+@yoophi:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
 
 crates.io의 버전은 지우거나 덮어쓸 수 없다. 버전은 앱의 CALVER와 별개로 SemVer를 쓴다.
 
