@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "description": "One agent chat session per document for desktop apps: React hook, stored choices and message helpers",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/yoophi/agentic-workspace.git",
