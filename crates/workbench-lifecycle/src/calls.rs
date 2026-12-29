@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 
 use std::time::Instant;
 
-use super::client::request_by;
+use crate::client::request_by;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CallError {

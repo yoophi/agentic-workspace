@@ -8,7 +8,7 @@ import {
   type EventEnvelope,
   type OperationMap,
 } from "@yoophi/workbench-client";
-import { applyRunEvent, newSession, readRunEvent } from "./conversation";
+import { applyRunEvent, newSession, readRunEvent } from "./conversation.js";
 import {
   AgentChatError,
   type AgentChatClient,
@@ -17,7 +17,7 @@ import {
   type ChatSession,
   type CommandOutcome,
   type SessionOptions,
-} from "./types";
+} from "./types.js";
 
 type Replay = OperationMap["run.replay"]["output"];
 function asVoid<T>(outcome: CallOutcome<T>): CommandOutcome {

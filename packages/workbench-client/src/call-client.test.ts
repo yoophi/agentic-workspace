@@ -5,8 +5,8 @@
 // - 401은 자격 증명을 한 번 갱신하고 같은 요청(같은 키)으로 한 번 더.
 import { describe, expect, it, vi } from "vitest";
 
-import { createWorkbenchClient, type ConnectionPort } from "./call-client";
-import { createConnection, type ConnectionInfo } from "./connection";
+import { createWorkbenchClient, type ConnectionPort } from "./call-client.js";
+import { createConnection, type ConnectionInfo } from "./connection.js";
 
 type Sent = { url: string; body: Record<string, unknown>; token: string };
 

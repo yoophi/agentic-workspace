@@ -12,7 +12,7 @@
 // - `subscriberLagged`·`shutdown`·연결 끊김: 같은 cursor로 다시 연결한다(backoff 250ms → 10s, jitter).
 // - 복구 상태 불변식(서버 세대, 재연결 cursor `delivered`, 실제 반영 `applied`, 수신자 세대·제거, 소켓 종결 대 스냅샷 적용)과
 //   `await` 완료 × 사건 전이 표: specs/043-frontend-http/reviews/implementation-review.md "복구 설계의 최종 불변식과 전이 표".
-import type { EventEnvelope, EventFrame, GapNotice, StreamCursor } from "./operation-map";
+import type { EventEnvelope, EventFrame, GapNotice, StreamCursor } from "./operation-map.js";
 
 export interface EventConnectionPort {
   credentials(): { baseUrl: string; token: string };

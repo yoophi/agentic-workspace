@@ -3,7 +3,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { resolve } from "node:path";
 
-import { createConnection, type Connection } from "../../connection";
+import { createConnection, type Connection } from "../../connection.js";
 
 const BINARY = resolve(__dirname, "../../../../../target/debug/examples/http_test_host");
 

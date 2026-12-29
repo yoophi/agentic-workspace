@@ -31,11 +31,12 @@ use crate::{
     mcp::capability_registry::CapabilityRegistry,
 };
 
-pub const WEBVIEW_ORIGINS: [&str; 7] = [
+pub const WEBVIEW_ORIGINS: [&str; 8] = [
     "http://localhost:1420",
     "http://localhost:1421",
     "http://localhost:1426",
     "http://localhost:1427",
+    "http://localhost:1428",
     "http://localhost:1430",
     "tauri://localhost",
     "http://tauri.localhost",

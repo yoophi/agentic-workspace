@@ -7,7 +7,7 @@ use std::{path::Path, time::Duration};
 
 use serde_json::{Value, json};
 
-use super::{
+use crate::{
     client::{request, verify_instance},
     descriptor::read_descriptor,
     lock::server_dir,

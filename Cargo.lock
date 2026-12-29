@@ -6440,9 +6440,11 @@ dependencies = [
  "serde_json",
  "tempfile",
  "tokio",
+ "url",
  "uuid",
  "workbench-core",
  "workbench-host",
+ "workbench-lifecycle",
  "workbench-protocol",
 ]
 
@@ -6464,8 +6466,22 @@ dependencies = [
  "tokio-tungstenite",
  "uuid",
  "workbench-core",
+ "workbench-lifecycle",
  "workbench-protocol",
  "workbench-server",
+]
+
+[[package]]
+name = "workbench-lifecycle"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "uuid",
+ "workbench-protocol",
 ]
 
 [[package]]

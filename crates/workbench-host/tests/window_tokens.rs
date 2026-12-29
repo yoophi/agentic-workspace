@@ -63,8 +63,8 @@ fn box_dev_webview_can_connect_with_its_own_origin_bound_window_token() {
 #[test]
 fn every_desktop_app_dev_origin_gets_a_window_token() {
     let server = Server::start();
-    // my-scapple, markdown-annotator, fluffy-mind, prompt-dag, box.md
-    for port in [1420, 1421, 1426, 1427, 1430] {
+    // fluffy-canvas, markdown-annotator, fluffy-mind, fluffy-dag, fluffy-docs, box.md·fluffy-github·agent-work-summary
+    for port in [1420, 1421, 1426, 1427, 1428, 1430] {
         let (status, issued) = server.owner_call(
             "desktop.issueWindowToken",
             json!({
@@ -75,7 +75,7 @@ fn every_desktop_app_dev_origin_gets_a_window_token() {
     }
     let (status, _) = server.owner_call(
         "desktop.issueWindowToken",
-        json!({"label":"main", "incarnation":"other", "origin":"http://localhost:1428"}),
+        json!({"label":"main", "incarnation":"other", "origin":"http://localhost:1429"}),
     );
     assert_eq!(status, 403);
     server.stop();

@@ -19,7 +19,7 @@ pub mod workbench;
 
 pub use call::{
     CallReply, CallRequest, IdempotencyKey, InvalidIdentifier, OperationId, RequestId,
-    CONTRACT_REVISION, PROTOCOL_VERSION,
+    CONTRACT_REVISION, PROTOCOL_VERSION, STORAGE_SCHEMA_VERSION,
 };
 pub use descriptor::{
     DescribeOutput, Effect, IdempotencyScope, OperationDescriptor, OperationKind,

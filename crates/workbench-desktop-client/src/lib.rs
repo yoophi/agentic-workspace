@@ -1,12 +1,17 @@
 //! 외부 서버 모드의 데스크톱 쪽 서버 연결(044 T028, research R5·R6·R9, contracts/desktop-client.md §1–§3).
 //!
-//! - `connect`: 안내 파일로 서버를 찾거나 띄운다(`workbench-host` `ensure`: 신원 증명 뒤 자격 증명). 처음 붙을 때 임대를
+//! - `connect`: 안내 파일로 서버를 찾거나 띄운다(`workbench-lifecycle` `ensure`: 신원 증명 뒤 자격 증명). 처음 붙을 때 임대를
 //!   잡고 10초마다 갱신한다. 서버가 바뀌면(재기동) 다음 호출이 다시 `ensure`한다.
 //! - 창 토큰: 소유자 자격 증명으로 `desktop.issueWindowToken`(창 주체·WebView 출처 묶음).
 //! - 작업대: 창 토큰(+ 그 출처)으로 `bench.open` — 작업대는 창 주체 소유다.
 //! - 창 폐기: `desktop.retireWindow{closeBench}`. 진행 중 폐기 수를 세어 종료 경로가 짧은 상한 안에 흘려보낸다.
 //!
 //! HTTP 호출은 루프백 blocking 클라이언트라 blocking pool에서 돈다.
+
+mod agent_windows;
+
+pub use agent_windows::{AgentWindows, WORKBENCH_DATA_DIR, own_origin};
+pub use url::Url;
 
 use std::{
     path::{Path, PathBuf},
@@ -19,7 +24,7 @@ use std::{
 
 use serde_json::{Value, json};
 use tokio::sync::{Mutex, Notify};
-use workbench_host::lifecycle::{
+use workbench_lifecycle::{
     calls::{CallError, call, call_with_idempotency_key},
     client::{verify, verify_instance},
     descriptor::{Descriptor, descriptor_path, read_descriptor},
@@ -387,7 +392,7 @@ impl DesktopConnection {
                 }
                 // 잠금을 잡을 수 있으면 서버가 없다(잡은 잠금은 곧바로 놓는다).
                 !matches!(
-                    workbench_host::lifecycle::lock::try_owner_lock(&data),
+                    workbench_lifecycle::lock::try_owner_lock(&data),
                     Ok(Some(_))
                 )
             })

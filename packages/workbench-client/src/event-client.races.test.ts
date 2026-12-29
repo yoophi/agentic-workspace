@@ -4,9 +4,9 @@
 // - 내려간 수신자의 재동기 재시도는 멈춘다.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { clientFor } from "./testing/event-client-harness";
-import type { EventEnvelope } from "./operation-map";
-import { FakeEventHub, until } from "./testing/fake-event-hub";
+import { clientFor } from "./testing/event-client-harness.js";
+import type { EventEnvelope } from "./operation-map.js";
+import { FakeEventHub, until } from "./testing/fake-event-hub.js";
 
 function deferred() {
   let resolve!: () => void;

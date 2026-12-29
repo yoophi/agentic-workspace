@@ -7,7 +7,7 @@ import {
   type SocketLike,
 } from "@yoophi/workbench-client";
 import { startHost } from "@yoophi/workbench-client/test-host";
-import { createAgentChatClient } from "./client";
+import { createAgentChatClient } from "./client.js";
 
 const cleanup: Array<() => void | Promise<void>> = [];
 afterEach(async () => {

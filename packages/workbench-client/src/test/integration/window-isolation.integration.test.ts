@@ -3,11 +3,11 @@
 // 토큰 폐기(창 Destroyed)는 core 시험 `http_window_tokens`(T005)가 운영 발급기로 확인한다.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { createWorkbenchClient } from "../../call-client";
-import { createEventClient } from "../../event-client";
-import type { OperationId } from "../../operation-map";
+import { createWorkbenchClient } from "../../call-client.js";
+import { createEventClient } from "../../event-client.js";
+import type { OperationId } from "../../operation-map.js";
 
-import { connectTo, startHost, type HostInfo } from "./host";
+import { connectTo, startHost, type HostInfo } from "./host.js";
 
 let cleanup: Array<() => Promise<void> | void> = [];
 afterEach(async () => {

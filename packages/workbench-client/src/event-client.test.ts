@@ -2,9 +2,9 @@
 // 대기열(상한 초과 시 cursor에서 다시 구독), 마지막 수신자가 떠나고 유예가 지나면 닫기.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { EventEnvelope } from "./operation-map";
-import { FakeEventHub, until } from "./testing/fake-event-hub";
-import { clientFor } from "./testing/event-client-harness";
+import type { EventEnvelope } from "./operation-map.js";
+import { FakeEventHub, until } from "./testing/fake-event-hub.js";
+import { clientFor } from "./testing/event-client-harness.js";
 
 function recorder() {
   const seen: number[] = [];

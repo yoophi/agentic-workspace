@@ -4,10 +4,10 @@
 // - 새 세대(서버 재기동, 같은 데이터·다른 포트): 클라이언트는 새 끝점을 찾아 연결하지만 그 변경을 새 서버로 보내지 않는다.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { createWorkbenchClient } from "../../call-client";
-import type { OperationId } from "../../operation-map";
+import { createWorkbenchClient } from "../../call-client.js";
+import type { OperationId } from "../../operation-map.js";
 
-import { connectTo, startHost, type Host, type HostInfo } from "./host";
+import { connectTo, startHost, type Host, type HostInfo } from "./host.js";
 
 let cleanup: Array<() => Promise<void> | void> = [];
 afterEach(async () => {

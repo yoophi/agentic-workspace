@@ -2,6 +2,8 @@
 
 box.md gh-3의 서브 task gh-21에서 AW의 `infrastructure/server_client.rs` 구현과 회귀 테스트를 `crates/workbench-desktop-client`로 이동했다. AW의 기존 파일에는 재수출과 앱별 실행 파일 탐색 Adapter만 남긴다. 두 앱이 연결 복구와 종료 절차를 같은 소스에서 소비한다.
 
+창마다 채팅을 붙이기만 하는 앱은 이 crate의 `AgentWindows`를 쓴다. 전체 구성은 [ACP 채팅 패키지](acp-chat-packages.md)에 있다.
+
 ## 소비 계약
 
 - `DesktopConnection::new(DesktopConnectionConfig)`는 서버 데이터 디렉토리, 실행 파일, Tokio runtime handle, 종료 대기 상한을 받는다. runtime은 연결 객체와 종료 처리가 끝날 때까지 살아 있어야 한다. 라이브러리에는 Tauri 의존성이 없다.

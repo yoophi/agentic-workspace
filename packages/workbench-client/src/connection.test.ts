@@ -2,7 +2,7 @@
 // 호출하지 않는다(SC-006). 끊김을 알리면 backoff로 handshake를 다시 하고, 세대가 바뀌면 알린다.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createConnection, type ConnectionInfo } from "./connection";
+import { createConnection, type ConnectionInfo } from "./connection.js";
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 

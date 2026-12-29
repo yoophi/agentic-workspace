@@ -1,7 +1,7 @@
 // 시험 전용(043 T029–T040): 042 event hub의 cursor 판정(`event_hub/stream.rs::decide_existing`·`decide_missing`)과 WS 프레임을
 // 흉내 내는 가짜 hub. 표 발급(`POST /v1/event-tickets`)은 가짜 fetch로, 연결(`/v1/events?ticket=`)은 가짜 소켓으로 받는다.
 // 전달은 시험이 `publish`를 부를 때 동기로 일어난다 — 시간 대기 없이 결정적으로 검사하기 위해서다.
-import type { EventEnvelope, EventFrame, StreamCursor } from "../operation-map";
+import type { EventEnvelope, EventFrame, StreamCursor } from "../operation-map.js";
 
 interface StreamLog {
   sequence: number;

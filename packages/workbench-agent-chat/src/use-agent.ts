@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { createAgentChatClient, type AgentChatClient, type AgentChatSnapshot } from "@yoophi/workbench-agent-client";
 import { faultToString, type AgentDescriptor, type AgentRunRequest, type AgentUsage, type CallOutcome, type ConnectionInfo } from "@yoophi/workbench-client";
-import { bindDocumentSession, documentSession, type DocumentSession } from "./document-session";
-import { allowMcpTools } from "./map-permission";
-import { withMentions, type Mention } from "./message";
-import { loadSelection, saveSelection, type Selection } from "./selection";
+import { bindDocumentSession, documentSession, type DocumentSession } from "./document-session.js";
+import { allowMcpTools } from "./map-permission.js";
+import { withMentions, type Mention } from "./message.js";
+import { loadSelection, saveSelection, type Selection } from "./selection.js";
 
 export type AgentOptions = {
   /** The Agentic Workbench server's address and token for this window, or null where there is no server (a plain browser). */
@@ -180,6 +180,14 @@ export function useAgent(options: AgentOptions, generation: number) {
     });
   }, [queue, run, session]);
 
+  /** Ends the running session mid-response. The binding stays, so the next message resumes the conversation. */
+  function stop() {
+    if (!run) return;
+    closing.current = live.current?.closeSession(run).catch(() => undefined);
+    setRun("");
+    setQueue([]);
+  }
+
   function respondPermission(permissionId: string, optionId: string) {
     live.current?.respondPermission(run, permissionId, optionId).then(output).catch(reason => setError(String(reason)));
   }
@@ -205,7 +213,7 @@ export function useAgent(options: AgentOptions, generation: number) {
     // How full the session's context window is, as the agent last reported it.
     usage: usage?.type === "usage" ? usage : undefined,
     limits, refreshLimits,
-    agents, agent, model, select, session, asking, queue, loading, submit, respondPermission,
+    agents, agent, model, select, session, asking, queue, loading, submit, stop, respondPermission,
     // shortcut: the server only reports this as a diagnostic message; match a typed event when it has one.
     mcpUnavailable: !!session?.events.some(({ event }) => event.type === "diagnostic" && event.message.includes("HTTP MCP")),
     // Why the document's earlier conversation could not be continued, when a new one was started instead.

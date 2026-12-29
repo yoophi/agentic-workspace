@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { threadRows } from "./thread";
+import { threadRows } from "./thread.js";
 
 test("answer pieces join into one row per turn, with a paragraph break after a tool call", () => {
   const rows = threadRows([

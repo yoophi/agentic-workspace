@@ -1,15 +1,25 @@
 {
   "name": "@yoophi/workbench-client",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "description": "Workbench v1 contract types, OperationMap, and the HTTP/WebSocket client for Agentic Workbench (043)",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yoophi/agentic-workspace.git",
+    "directory": "packages/workbench-client"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
     "./testing": "./src/testing/index.ts",
     "./test-host": "./src/test/integration/host.ts"
   },
   "scripts": {
+    "prepack": "tsc -p tsconfig.build.json",
     "generate": "cargo gc run -q -p workbench-protocol --bin export_openapi > ../../crates/workbench-protocol/openapi/workbench.openapi.json && openapi-typescript ../../crates/workbench-protocol/openapi/workbench.openapi.json -o src/generated/workbench.ts && cargo gc run -q -p workbench-protocol --bin export_operation_kinds > src/operation-kinds.ts",
     "check-types": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
@@ -20,5 +30,14 @@
     "typescript": "^5",
     "vitest": "^4.1.9",
     "@types/node": "^26.0.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
   }
 }

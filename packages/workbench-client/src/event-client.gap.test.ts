@@ -3,9 +3,9 @@
 // (상한 3회, 넘으면 오류 알림). hello만으로 성공으로 보지 않는다. epochChanged는 알린 뒤 새 세대 처음부터. evicted는 재설정 뒤 끝.
 import { describe, expect, it, vi } from "vitest";
 
-import type { EventEnvelope } from "./operation-map";
-import { clientFor } from "./testing/event-client-harness";
-import { FakeEventHub, until } from "./testing/fake-event-hub";
+import type { EventEnvelope } from "./operation-map.js";
+import { clientFor } from "./testing/event-client-harness.js";
+import { FakeEventHub, until } from "./testing/fake-event-hub.js";
 
 function deferred<T>() {
   let resolve!: (value: T) => void;

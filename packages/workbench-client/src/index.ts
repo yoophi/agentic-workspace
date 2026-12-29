@@ -1,5 +1,5 @@
 // 037–040: 생성 타입과 OperationMap. 043(4단계): 운영용 호출 클라이언트·연결 수명·오류 문자열.
-export type * from "./generated/workbench";
+export type * from "./generated/workbench.js";
 export type {
   AgentDescriptor,
   AgentUsage,
@@ -57,17 +57,17 @@ export type {
   WorktreeChanged,
   WorktreeFileEntry,
   WorktreeTextFile,
-} from "./operation-map";
-export { CALLS_PATH, PROTOCOL_VERSION } from "./operation-map";
-export { createWorkbenchClient } from "./call-client";
-export type { CallOptions, CallOutcome, ConnectionPort, WorkbenchClient } from "./call-client";
-export { createConnection, PROTOCOL_VERSIONS } from "./connection";
-export type { Connection, ConnectionInfo, ConnectionOptions, ConnectionState, Handshake } from "./connection";
-export { faultToString } from "./fault-string";
-export type { FaultFlavor } from "./fault-string";
-export { OPERATION_KINDS, isQueryOperation } from "./operation-kinds";
-export type { OperationKind } from "./operation-kinds";
-export { createEventClient } from "./event-client";
+} from "./operation-map.js";
+export { CALLS_PATH, PROTOCOL_VERSION } from "./operation-map.js";
+export { createWorkbenchClient } from "./call-client.js";
+export type { CallOptions, CallOutcome, ConnectionPort, WorkbenchClient } from "./call-client.js";
+export { createConnection, PROTOCOL_VERSIONS } from "./connection.js";
+export type { Connection, ConnectionInfo, ConnectionOptions, ConnectionState, Handshake } from "./connection.js";
+export { faultToString } from "./fault-string.js";
+export type { FaultFlavor } from "./fault-string.js";
+export { OPERATION_KINDS, isQueryOperation } from "./operation-kinds.js";
+export type { OperationKind } from "./operation-kinds.js";
+export { createEventClient } from "./event-client.js";
 export type {
   EventClient,
   EventClientOptions,
@@ -77,4 +77,4 @@ export type {
   StreamListener,
   ResetContext,
   SubscribeOptions,
-} from "./event-client";
+} from "./event-client.js";

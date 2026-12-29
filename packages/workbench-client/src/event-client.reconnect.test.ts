@@ -2,9 +2,9 @@
 // 빠짐·중복 없이 반영된다. 재연결 cursor는 반영 완료 최솟값이고, subscriberLagged gap은 같은 cursor로 다시 연결한다.
 import { describe, expect, it } from "vitest";
 
-import type { EventEnvelope } from "./operation-map";
-import { clientFor } from "./testing/event-client-harness";
-import { FakeEventHub, until } from "./testing/fake-event-hub";
+import type { EventEnvelope } from "./operation-map.js";
+import { clientFor } from "./testing/event-client-harness.js";
+import { FakeEventHub, until } from "./testing/fake-event-hub.js";
 
 /** 결정적 의사 난수(시험 재현성). */
 function rng(seed: number) {

@@ -2,6 +2,10 @@
 name = "acp-agent-core"
 version = "0.1.0"
 edition = "2021"
+description = "Run ACP (Agent Client Protocol) coding agents and stream their sessions, tool calls and permission requests"
+license-file = "../../LICENSE"
+repository = "https://github.com/yoophi/agentic-workspace"
+readme = "README.md"
 
 [lib]
 name = "acp_agent_core"

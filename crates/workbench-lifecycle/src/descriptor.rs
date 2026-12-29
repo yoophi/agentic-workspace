@@ -11,7 +11,7 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 
-use super::identity::OwnerIdentity;
+use crate::identity::OwnerIdentity;
 
 pub const DESCRIPTOR: &str = "server.json";
 pub const FORMAT_VERSION: u32 = 1;
@@ -65,7 +65,7 @@ impl Descriptor {
             base_url: base_url.to_owned(),
             server_version: server_version.to_owned(),
             protocol_versions: vec![workbench_protocol::PROTOCOL_VERSION],
-            storage_schema_version: workbench_core::infrastructure::sqlite_ledger::SCHEMA_VERSION,
+            storage_schema_version: workbench_protocol::STORAGE_SCHEMA_VERSION,
             owner_token: owner_token.to_owned(),
             started_at: chrono::Utc::now().to_rfc3339(),
         }
@@ -82,7 +82,7 @@ impl Descriptor {
             base_url: base_url.to_owned(),
             server_version: "test".into(),
             protocol_versions: vec![workbench_protocol::PROTOCOL_VERSION],
-            storage_schema_version: workbench_core::infrastructure::sqlite_ledger::SCHEMA_VERSION,
+            storage_schema_version: workbench_protocol::STORAGE_SCHEMA_VERSION,
             owner_token: owner_token.to_owned(),
             started_at: "1970-01-01T00:00:00Z".into(),
         }
