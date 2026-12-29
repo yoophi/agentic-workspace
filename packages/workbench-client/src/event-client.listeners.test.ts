@@ -3,9 +3,9 @@
 // 순번 최솟값이고, 이미 반영한 수신자에게는 다시 넘기지 않는다. 수신자가 바뀌는 중에 도착한 이벤트도 빠지지 않는다.
 import { describe, expect, it } from "vitest";
 
-import { clientFor } from "./testing/event-client-harness";
-import type { EventEnvelope } from "./operation-map";
-import { FakeEventHub, until } from "./testing/fake-event-hub";
+import { clientFor } from "./testing/event-client-harness.js";
+import type { EventEnvelope } from "./operation-map.js";
+import { FakeEventHub, until } from "./testing/fake-event-hub.js";
 
 function deferred() {
   let resolve!: () => void;

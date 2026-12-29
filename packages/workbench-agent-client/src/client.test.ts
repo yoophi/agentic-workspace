@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { until } from "@yoophi/workbench-client/testing";
-import type { AgentChatClient } from "./types";
-import { createAgentChatClient } from "./client";
-import { Fixture } from "./test/fixture";
+import type { AgentChatClient } from "./types.js";
+import { createAgentChatClient } from "./client.js";
+import { Fixture } from "./test/fixture.js";
 
 const clients: AgentChatClient[] = [];
 afterEach(() => {

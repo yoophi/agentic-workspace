@@ -1,5 +1,5 @@
 import type { RunEvent } from "@yoophi/workbench-client";
-import type { ChatSession, SessionStatus } from "./types";
+import type { ChatSession, SessionStatus } from "./types.js";
 
 export function newSession(
   id: string,

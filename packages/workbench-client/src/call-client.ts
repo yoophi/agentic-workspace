@@ -3,10 +3,10 @@
 // - notApplied: 연결이 이미 끊겨 보내지 않았다.
 // - unknown: 보내기를 시도한 뒤 답을 받지 못했다. 변경은 재연결 세대가 같을 때만 같은 멱등성 키로 한 번 더 보낸다 —
 //   세대가 바뀌었으면(서버 재기동, 세대 범위 멱등 기록이 사라짐) 다시 보내지 않는다. 조회는 새 요청으로 다시 보낸다.
-import type { Handshake } from "./connection";
-import { isQueryOperation } from "./operation-kinds";
-import type { OperationId, OperationMap, WorkbenchFault } from "./operation-map";
-import { CALLS_PATH, PROTOCOL_VERSION } from "./operation-map";
+import type { Handshake } from "./connection.js";
+import { isQueryOperation } from "./operation-kinds.js";
+import type { OperationId, OperationMap, WorkbenchFault } from "./operation-map.js";
+import { CALLS_PATH, PROTOCOL_VERSION } from "./operation-map.js";
 
 export interface ConnectionPort {
   state(): "connecting" | "connected" | "reconnecting" | "disconnected";

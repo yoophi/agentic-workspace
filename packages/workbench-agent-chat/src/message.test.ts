@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { readMessage, withMentions } from "./message";
+import { readMessage, withMentions } from "./message.js";
 
 const intro = '[fluffy-mind] 창 "main"의 문서입니다.\n\n';
 

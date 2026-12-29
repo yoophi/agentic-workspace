@@ -1,6 +1,6 @@
 import { FakeEventHub } from "@yoophi/workbench-client/testing";
 import type { RunEvent } from "@yoophi/workbench-client";
-import { createAgentChatClient } from "../client";
+import { createAgentChatClient } from "../client.js";
 
 export class Fixture {
   hub = new FakeEventHub();

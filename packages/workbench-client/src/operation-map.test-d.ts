@@ -28,7 +28,7 @@ import type {
   TitleChangeResult,
   WorktreeFileEntry,
   WorktreeTextFile,
-} from "./operation-map";
+} from "./operation-map.js";
 
 test("operation ids are exactly the registered operations (037 + 038 + 040 + 044)", () => {
   expectTypeOf<OperationId>().toEqualTypeOf<

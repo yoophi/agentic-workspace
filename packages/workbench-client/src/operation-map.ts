@@ -1,6 +1,6 @@
 // OperationMap: 생성된 OpenAPI 타입 위에 조건부 타입으로 operation ↔ input/output 상관관계를 고정한다.
 // 생성기는 하나(openapi-typescript)뿐이고, 이 파일은 그 출력을 해석만 한다(research R1).
-import type { components } from "./generated/workbench";
+import type { components } from "./generated/workbench.js";
 
 export type Schemas = components["schemas"];
 

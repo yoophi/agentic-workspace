@@ -1,8 +1,8 @@
 // 시험 전용: 가짜 hub에 붙은 이벤트 클라이언트.
 import { vi } from "vitest";
 
-import { createEventClient, type EventConnectionPort } from "../event-client";
-import type { FakeEventHub } from "./fake-event-hub";
+import { createEventClient, type EventConnectionPort } from "../event-client.js";
+import type { FakeEventHub } from "./fake-event-hub.js";
 
 export function connectionFor(hub: FakeEventHub): EventConnectionPort {
   return {

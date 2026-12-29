@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { bindDocumentSession, documentSession } from "./document-session";
-import { loadSelection, saveSelection } from "./selection";
+import { bindDocumentSession, documentSession } from "./document-session.js";
+import { loadSelection, saveSelection } from "./selection.js";
 
 function memory(initial: Record<string, string> = {}) {
   const values = new Map(Object.entries(initial));

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { createAgentChatClient, type AgentChatClient, type AgentChatSnapshot } from "@yoophi/workbench-agent-client";
 import { faultToString, type AgentDescriptor, type AgentRunRequest, type AgentUsage, type CallOutcome, type ConnectionInfo } from "@yoophi/workbench-client";
-import { bindDocumentSession, documentSession, type DocumentSession } from "./document-session";
-import { allowMcpTools } from "./map-permission";
-import { withMentions, type Mention } from "./message";
-import { loadSelection, saveSelection, type Selection } from "./selection";
+import { bindDocumentSession, documentSession, type DocumentSession } from "./document-session.js";
+import { allowMcpTools } from "./map-permission.js";
+import { withMentions, type Mention } from "./message.js";
+import { loadSelection, saveSelection, type Selection } from "./selection.js";
 
 export type AgentOptions = {
   /** The Agentic Workbench server's address and token for this window, or null where there is no server (a plain browser). */

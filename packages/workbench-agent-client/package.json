@@ -1,13 +1,23 @@
 {
   "name": "@yoophi/workbench-agent-client",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "description": "Shared HTTP agent sessions, conversation and permission state for desktop consumers",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yoophi/agentic-workspace.git",
+    "directory": "packages/workbench-agent-client"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts"
   },
   "scripts": {
+    "prepack": "tsc -p tsconfig.build.json",
     "check-types": "tsc --noEmit",
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts"
@@ -19,5 +29,14 @@
     "typescript": "^5",
     "vitest": "^4.1.9",
     "@types/node": "^26.0.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
   }
 }

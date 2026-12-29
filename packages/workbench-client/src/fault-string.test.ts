@@ -4,8 +4,8 @@
 // - orchestration: `details.orchestrationError`가 있으면 그 JSON 문자열, 없으면 message(`orchestration_fault_string`)
 import { describe, expect, it } from "vitest";
 
-import { faultToString } from "./fault-string";
-import type { WorkbenchFault } from "./operation-map";
+import { faultToString } from "./fault-string.js";
+import type { WorkbenchFault } from "./operation-map.js";
 
 function fault(message: string, details?: unknown): WorkbenchFault {
   return {

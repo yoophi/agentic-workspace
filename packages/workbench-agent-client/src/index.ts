@@ -1,6 +1,6 @@
-export { createAgentChatClient } from "./client";
+export { createAgentChatClient } from "./client.js";
 export type { AgentDescriptor, AgentUsage } from "@yoophi/workbench-client";
-export { AgentChatError } from "./types";
+export { AgentChatError } from "./types.js";
 export type {
   AgentChatClient,
   AgentChatOptions,
@@ -13,4 +13,4 @@ export type {
   MessageDelivery,
   SessionOptions,
   SessionStatus,
-} from "./types";
+} from "./types.js";

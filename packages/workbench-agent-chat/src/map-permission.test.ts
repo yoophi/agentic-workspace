@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { allowMcpTools } from "./map-permission";
+import { allowMcpTools } from "./map-permission.js";
 
 const options = [
   { optionId: "once", kind: "allow_once" },

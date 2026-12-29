@@ -1,6 +1,10 @@
-export { useAgent, type Agent, type AgentOptions } from "./use-agent";
-export { readMessage, withMentions, type Mention } from "./message";
-export { threadRows, type ThreadRow } from "./thread";
-export { allowMcpTools } from "./map-permission";
-export { bindDocumentSession, documentSession, type DocumentSession } from "./document-session";
-export type { Selection } from "./selection";
+export { useAgent, type Agent, type AgentOptions } from "./use-agent.js";
+export { useGeneration } from "./generation.js";
+export { agentState } from "./state.js";
+export { readMessage, withMentions, type Mention } from "./message.js";
+export { threadRows, type ThreadRow } from "./thread.js";
+export { toolCalls, type ToolCall } from "./tools.js";
+export { separateDirectives } from "./directives.js";
+export { allowMcpTools } from "./map-permission.js";
+export { bindDocumentSession, documentSession, type DocumentSession } from "./document-session.js";
+export type { Selection } from "./selection.js";

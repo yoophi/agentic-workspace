@@ -4,13 +4,13 @@
 // 클라이언트는 gap의 lastSequence로 live를 먼저 확보하고 스냅샷으로 재설정한 뒤, 이후 변경을 빠짐·중복 없이 받는다.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { createWorkbenchClient } from "../../call-client";
-import type { Connection } from "../../connection";
-import { createEventClient, type EventClient, type SnapshotSource } from "../../event-client";
-import { OPERATION_KINDS } from "../../operation-kinds";
-import type { EventEnvelope, OperationId } from "../../operation-map";
+import { createWorkbenchClient } from "../../call-client.js";
+import type { Connection } from "../../connection.js";
+import { createEventClient, type EventClient, type SnapshotSource } from "../../event-client.js";
+import { OPERATION_KINDS } from "../../operation-kinds.js";
+import type { EventEnvelope, OperationId } from "../../operation-map.js";
 
-import { connectTo, startHost, type Host } from "./host";
+import { connectTo, startHost, type Host } from "./host.js";
 
 let cleanup: Array<() => Promise<void> | void> = [];
 
