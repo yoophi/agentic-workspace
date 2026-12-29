@@ -18,7 +18,7 @@ use std::{
 
 use serde_json::{Value, json};
 
-use super::descriptor::Descriptor;
+use crate::descriptor::Descriptor;
 
 /// 요청 하나의 전체 시간 상한(연결·쓰기·읽기 합).
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(5);
@@ -148,7 +148,7 @@ fn verify_instance_by(
     let schema = handshake["storageSchemaVersion"]
         .as_i64()
         .unwrap_or_default();
-    if schema != workbench_core::infrastructure::sqlite_ledger::SCHEMA_VERSION {
+    if schema != workbench_protocol::STORAGE_SCHEMA_VERSION {
         return Err(VerifyError::Incompatible(format!(
             "storage schema {schema} is not supported"
         )));
@@ -175,7 +175,7 @@ pub fn require_serving_by(
     descriptor: &Descriptor,
     deadline: Option<Instant>,
 ) -> Result<(), VerifyError> {
-    let status = super::calls::call_by(
+    let status = crate::calls::call_by(
         &descriptor.base_url,
         &descriptor.owner_token,
         None,
@@ -195,7 +195,7 @@ pub fn require_serving_by(
 
 /// 신원·호환 확인을 통과한 안내의 실제 `server.status` 출력.
 pub fn server_status(descriptor: &Descriptor) -> Result<Value, VerifyError> {
-    super::calls::call(
+    crate::calls::call(
         &descriptor.base_url,
         &descriptor.owner_token,
         None,

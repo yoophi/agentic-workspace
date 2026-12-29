@@ -19,7 +19,7 @@ use crate::{
 
 /// v2(038, research R16): 자원 예약 unique index를 `pending` 행에만 적용한다. 종료 상태(applied/failed/unknown)는
 /// 예약을 해제하되 `reserved_resource_id` 값은 재시작 판정 증거로 남긴다.
-pub const SCHEMA_VERSION: i64 = 2;
+pub const SCHEMA_VERSION: i64 = workbench_protocol::STORAGE_SCHEMA_VERSION;
 /// 멱등성 결과 보존 기간. `pending`/`unknown`에는 적용하지 않는다.
 pub const RESULT_TTL: chrono::Duration = chrono::Duration::hours(24);
 

@@ -12,6 +12,7 @@ test-hooks = ["workbench-core/test-hooks"]
 workbench-core = { path = "../workbench-core" }
 workbench-protocol = { path = "../workbench-protocol" }
 workbench-server = { path = "../workbench-server" }
+workbench-lifecycle = { path = "../workbench-lifecycle" }
 acp-agent-core = { path = "../acp-agent-core" }
 anyhow = "1.0"
 axum = "0.7"

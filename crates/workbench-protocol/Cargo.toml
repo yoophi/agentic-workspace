@@ -3,6 +3,10 @@ name = "workbench-protocol"
 version = "0.1.0"
 edition = "2021"
 description = "Wire contract for the Agentic Workbench server-client seam: call/reply/fault types, operation descriptors, OpenAPI generation"
+license-file = "../../LICENSE"
+repository = "https://github.com/yoophi/agentic-workspace"
+readme = "README.md"
+exclude = ["fixtures/"]
 
 [dependencies]
 async-trait = "0.1"

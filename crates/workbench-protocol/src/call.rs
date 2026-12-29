@@ -7,6 +7,9 @@ use utoipa::ToSchema;
 
 /// generic call/event wire 호환성 축. 037은 1만 지원한다.
 pub const PROTOCOL_VERSION: u16 = 1;
+
+/// 서버 저장소의 schema 버전. handshake의 `storageSchemaVersion`으로 나가므로 클라이언트가 호환을 판단한다.
+pub const STORAGE_SCHEMA_VERSION: i64 = 2;
 /// operation 계약 revision. idempotency key namespace의 일부다.
 pub const CONTRACT_REVISION: u32 = 1;
 

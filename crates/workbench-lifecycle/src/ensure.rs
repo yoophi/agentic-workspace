@@ -18,7 +18,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use super::{
+use crate::{
     client::{VerifyError, require_serving_by, verify_by},
     descriptor::{Descriptor, read_descriptor, remove_stale_descriptor},
     lock::{ensure_server_dir, open_owner_only, startup_lock, try_owner_lock},
