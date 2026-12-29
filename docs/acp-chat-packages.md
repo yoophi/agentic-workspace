@@ -74,7 +74,7 @@ cargo package -p acp-agent-core -p workbench-protocol -p workbench-lifecycle -p 
 
 crates.io의 버전은 지우거나 덮어쓸 수 없다. 버전은 앱의 CALVER와 별개로 SemVer를 쓴다.
 
-현재 `LICENSE`는 사용을 허락하지 않는다. 다른 사람이 쓰게 하려면 게시 전에 라이선스를 정하고 `Cargo.toml`과 `package.json`의 표기도 바꿔야 한다.
+공개하는 crate 4개와 npm 패키지 3개는 MIT 라이선스이고, 각 디렉터리에 `LICENSE`가 있다. 저장소의 나머지는 루트 `LICENSE`를 따르며 사용을 허락하지 않는다.
 
 ## 제한
 

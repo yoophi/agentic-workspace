@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "description": "Workbench v1 contract types, OperationMap, and the HTTP/WebSocket client for Agentic Workbench (043)",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/yoophi/agentic-workspace.git",
