@@ -9,10 +9,10 @@ const options = [
 const allowance = allowMcpTools("fluffy-mind");
 
 test("the app's MCP tools are allowed without asking", () => {
-  expect(allowance("mcp__fluffy-mind__add_topic", options)).toBe("always");
-  expect(allowance("Tool: fluffy-mind/get_mind_map", options)).toBe("always");
-  expect(allowance("mcp.fluffy-mind.get_mind_map", options)).toBe("always");
-  expect(allowance("mcp__fluffy-mind__add_topic", options.slice(0, 1))).toBe("once");
+  expect(allowance("mcp__fluffy-mind__add_topic", options)).toBe("once");
+  expect(allowance("Tool: fluffy-mind/get_mind_map", options)).toBe("once");
+  expect(allowance("mcp.fluffy-mind.get_mind_map", options)).toBe("once");
+  expect(allowance("mcp__fluffy-mind__add_topic", options.slice(1))).toBe("always");
 });
 
 test("anything else still asks the user", () => {
@@ -26,6 +26,6 @@ test("anything else still asks the user", () => {
 
 test("a dot in the server name matches only itself", () => {
   const box = allowMcpTools("box.md");
-  expect(box("mcp__box.md__read_document", options)).toBe("always");
+  expect(box("mcp__box.md__read_document", options)).toBe("once");
   expect(box("mcp__boxxmd__read_document", options)).toBeNull();
 });

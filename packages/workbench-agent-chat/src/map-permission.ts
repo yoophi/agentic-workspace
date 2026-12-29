@@ -12,7 +12,8 @@ export function allowMcpTools(serverName: string) {
   const tool = new RegExp(`^(mcp__${name}__|mcp\\.${name}\\.|(Tool: )?${name}[./])[a-z_]+$`);
   return (title: string, options: readonly Option[]): string | null => {
     if (!tool.test(title)) return null;
-    const allow = options.find(option => option.kind === "allow_always") ?? options.find(option => option.kind === "allow_once");
+    // Once first: `allow_always` may leave a permission behind in the agent's own settings, outside this app.
+    const allow = options.find(option => option.kind === "allow_once") ?? options.find(option => option.kind === "allow_always");
     return allow?.optionId ?? null;
   };
 }
