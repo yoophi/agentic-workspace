@@ -175,7 +175,8 @@ fn login_shell_path() -> Option<String> {
         .spawn()
         .ok()?;
 
-    let deadline = Instant::now() + Duration::from_secs(2);
+    // nvm 같은 초기화가 든 셸은 평소에도 1.5초쯤 걸린다. 실패는 서버가 꺼질 때까지 캐시되므로 넉넉히 기다린다.
+    let deadline = Instant::now() + Duration::from_secs(5);
     loop {
         match child.try_wait() {
             Ok(Some(status)) => {
