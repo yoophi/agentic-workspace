@@ -78,6 +78,6 @@ crates.io의 버전은 지우거나 덮어쓸 수 없다. 버전은 앱의 CALVE
 
 ## 제한
 
-- 서버 실행 파일은 패키지에 없다. Agentic Workbench를 설치하거나 `agentic-workbench-server`를 따로 빌드해야 한다.
+- 서버 실행 파일은 패키지에 없다. Agentic Workbench를 설치하거나 [Homebrew로 서버만 설치](agentic-workbench-server-homebrew.md)해야 한다.
 - 데스크톱 crate는 macOS와 Linux만 지원한다.
 - 화면 문구는 한국어이고 CSS는 제공하지 않는다.
