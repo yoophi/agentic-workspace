@@ -10,7 +10,9 @@
 
 mod agent_windows;
 
-pub use agent_windows::{AgentWindows, WORKBENCH_DATA_DIR, own_origin};
+pub use agent_windows::{
+    AgentWindows, WORKBENCH_DATA_DIR, installed_server_executable, own_origin,
+};
 pub use url::Url;
 
 use std::{

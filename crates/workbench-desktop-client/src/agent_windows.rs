@@ -16,7 +16,12 @@ use crate::{
 /// Agentic Workbench의 데이터 디렉터리 이름. 서버와 provider 로그인을 AW와 함께 쓴다.
 pub const WORKBENCH_DATA_DIR: &str = "com.yoophi.agentic-workbench";
 
-const INSTALLED_APP: &str = "/Applications/Agentic Workbench.app/Contents/MacOS";
+/// 데스크톱 앱과 Homebrew(`agentic-workbench-server` formula)가 서버를 두는 곳. 앞에 있는 것을 먼저 쓴다.
+const INSTALLED_DIRS: [&str; 3] = [
+    "/Applications/Agentic Workbench.app/Contents/MacOS",
+    "/opt/homebrew/bin",
+    "/usr/local/bin",
+];
 
 /// 앱이 띄운 창들의 에이전트 서버 연결. 앱에 하나만 둔다.
 pub struct AgentWindows {
@@ -96,23 +101,37 @@ pub fn own_origin(url: &Url, dev_port: u16) -> Option<String> {
     }
 }
 
-/// `discover_server_executable`에서 찾지 못하면 설치된 Agentic Workbench의 서버를 쓴다.
-fn installed_server_executable(dev_target: &Path) -> PathBuf {
+/// `discover_server_executable`에서 찾지 못하면 설치된 서버를 쓴다. 어디에도 없으면 존재하지 않는 경로를 돌려준다.
+pub fn installed_server_executable(dev_target: &Path) -> PathBuf {
     let discovered = discover_server_executable(dev_target);
-    let installed = Path::new(INSTALLED_APP).join(SERVER_EXECUTABLE);
-    if discovered.is_file()
-        || std::env::var_os("AW_WORKBENCH_SERVER_PATH").is_some()
-        || !installed.is_file()
-    {
-        discovered
-    } else {
-        installed
+    if discovered.is_file() || std::env::var_os("AW_WORKBENCH_SERVER_PATH").is_some() {
+        return discovered;
     }
+    first_installed(&INSTALLED_DIRS.map(|dir| Path::new(dir).join(SERVER_EXECUTABLE)))
+        .unwrap_or(discovered)
+}
+
+fn first_installed(candidates: &[PathBuf]) -> Option<PathBuf> {
+    candidates.iter().find(|path| path.is_file()).cloned()
 }
 
 #[cfg(test)]
 mod tests {
-    use super::own_origin;
+    use std::path::PathBuf;
+
+    use super::{first_installed, own_origin};
+
+    #[test]
+    fn the_desktop_app_wins_over_homebrew() {
+        let dir = tempfile::tempdir().unwrap();
+        let [app, brew] = ["app", "brew"].map(|name| dir.path().join(name));
+        let candidates: [PathBuf; 2] = [app.clone(), brew.clone()];
+        assert_eq!(first_installed(&candidates), None);
+        std::fs::write(&brew, "").unwrap();
+        assert_eq!(first_installed(&candidates), Some(brew));
+        std::fs::write(&app, "").unwrap();
+        assert_eq!(first_installed(&candidates), Some(app));
+    }
 
     #[test]
     fn only_the_pages_of_this_app_are_its_own() {
