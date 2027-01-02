@@ -23,6 +23,9 @@ export type AgentOptions = {
   intro?: () => string;
 };
 
+/** What one message may ask of its session, over the app's options: other rights, or environment variables for the agent's process. */
+export type SessionSetup = Pick<AgentRunRequest, "permissionMode" | "agentEnv">;
+
 export type Agent = ReturnType<typeof useAgent>;
 
 const ended = ["failed", "closed", "lost", "uncertain"];
@@ -53,6 +56,8 @@ export function useAgent(options: AgentOptions, generation: number) {
   const runGeneration = useRef(-1);
   /** The close of the session a model change ended. The agent keeps the conversation locked until it is done. */
   const closing = useRef<Promise<unknown> | undefined>(undefined);
+  /** The setup of the running session, as JSON. */
+  const setUp = useRef("");
   const session = snapshot?.sessions.find(item => item.id === run);
   const over = !!session && ended.includes(session.status);
 
@@ -127,12 +132,13 @@ export function useAgent(options: AgentOptions, generation: number) {
     if (sessionKey) bindDocumentSession(storagePrefix, sessionKey, known.current);
   }, [session, sessionKey, generation]);
 
-  async function start() {
+  async function start(setup: SessionSetup) {
     const client = live.current;
     if (!client || !agent) return false;
     const runId = crypto.randomUUID();
     setRun(runId);
     runGeneration.current = generation;
+    setUp.current = JSON.stringify(setup);
     const { sessionKey, mcp } = current.current;
     const bound = sessionKey ? documentSession(storagePrefix, sessionKey) : known.current;
     try {
@@ -142,7 +148,7 @@ export function useAgent(options: AgentOptions, generation: number) {
       output(await client.createSession({
         // Lets the agent read and edit the app's documents. The server drops it for agents without HTTP MCP.
         ...(mcp && url && { mcpServers: [{ type: "http" as const, name: mcp.name, url }] }),
-        runId, agentId: agent.id, modelId: model || null, permissionMode: current.current.permissionMode ?? "default",
+        runId, agentId: agent.id, modelId: model || null, permissionMode: current.current.permissionMode ?? "default", ...setup,
         // A session belongs to one agent; another agent starts fresh and replaces the binding.
         ...(bound?.agent === agent.id && { resumeSessionId: bound.session, resumePolicy: "resumeIfAvailable" as const }),
       }));
@@ -153,14 +159,23 @@ export function useAgent(options: AgentOptions, generation: number) {
     }
   }
 
-  /** Queues a message; it is sent once the session is ready. Starts the session on the first message. */
-  async function submit(text: string, mentions: readonly Mention[] = []) {
+  /**
+   * Queues a message; it is sent once the session is ready. Starts the session on the first message.
+   * A session keeps its setup, so a message with another one continues the conversation in a new session, once the agent is done.
+   */
+  async function submit(text: string, mentions: readonly Mention[] = [], setup: SessionSetup = {}) {
     if (!text.trim() || busy.current || !live.current || !agent) return false;
+    const moves = !!run && !over && JSON.stringify(setup) !== setUp.current;
+    if (moves && (queue.length || session?.status !== "ready")) {
+      setError("다른 권한으로 하던 일이 끝난 뒤에 보내세요.");
+      return false;
+    }
     busy.current = true;
     setError("");
     try {
-      const fresh = !run || over;
-      if (fresh && !(await start())) return false;
+      if (moves) closing.current = live.current.closeSession(run).catch(() => undefined);
+      const fresh = !run || over || moves;
+      if (fresh && !(await start(setup))) return false;
       const message = withMentions(text, mentions);
       setQueue(list => [...list, fresh ? (current.current.intro?.() ?? "") + message : message]);
       return true;
@@ -209,7 +224,11 @@ export function useAgent(options: AgentOptions, generation: number) {
   // shortcut: like `mcpUnavailable`, the server reports a failed resume only as a diagnostic message.
   const fresh = session?.events.filter(({ event }) => event.type === "diagnostic" && event.message.includes("starting a new session")).pop()?.event;
 
+  const sessions = snapshot?.sessions ?? [];
+
   return {
+    // This conversation's sessions, oldest first: a stop, another model or another setup goes on in a new one.
+    sessions: sessions.slice(sessions.map(item => item.agentId === agent?.id).lastIndexOf(false) + 1),
     // How full the session's context window is, as the agent last reported it.
     usage: usage?.type === "usage" ? usage : undefined,
     limits, refreshLimits,

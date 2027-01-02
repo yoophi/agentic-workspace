@@ -1,4 +1,4 @@
-export { useAgent, type Agent, type AgentOptions } from "./use-agent.js";
+export { useAgent, type Agent, type AgentOptions, type SessionSetup } from "./use-agent.js";
 export { useGeneration } from "./generation.js";
 export { agentState } from "./state.js";
 export { readMessage, withMentions, type Mention } from "./message.js";
